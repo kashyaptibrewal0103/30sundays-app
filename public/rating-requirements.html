@@ -76,9 +76,19 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="kicker">REQUIREMENT · IN-APP STORE RATING · 23 NOV 2026</p>
+  <p class="kicker">REQUIREMENT · IN-APP STORE RATING · UPDATED 27 NOV 2026</p>
   <h1>Ask for a store rating at the right moment</h1>
-  <p class="lead">Show the App Store or Google Play rating card inside our app, at three happy moments, and never when something has just gone wrong. The card belongs to the store: people tap the stars and submit without leaving the app. The goal is to take both store ratings to 4.5.</p>
+  <p class="lead">Show the App Store or Google Play rating card inside our app to engaged leads: logged-in people who have not booked, from their fourth visit, while they look at an itinerary. The store card comes at most once in 4 months; our own rating prompt at most once a month, and never in the month of a store ask. The card belongs to the store: people tap the stars and submit without leaving the app. The goal is to take both store ratings to 4.5.</p>
+  <div class="box" style="margin-top:14px">
+    <b class="t">What changed on 27 Nov</b>
+    <ul style="margin-bottom:0">
+      <li>Engaged leads only. The two booked-customer moments are dropped.</li>
+      <li>No "never ask when" checks. The section and its checks are removed.</li>
+      <li>Logged-in only, and not before the third visit: the first ask can come on the fourth.</li>
+      <li>Store card at most once in 4 months. Our own rating prompt at most once a month, skipped in the month of a store ask. The store card comes first.</li>
+      <li>The "Rate 30 Sundays" row in Account opens our own rating, not the store.</li>
+    </ul>
+  </div>
 
   <div class="links">
     <a class="btn solid" href="/rating-prompts">Open the prototype</a>
@@ -87,7 +97,7 @@
   <p class="url">Prototype link: <span id="proto-url">/rating-prompts</span>. Pick iPhone or Android and tap through the card the way a customer would.</p>
 
   <nav class="toc">
-    <a href="#goal">Goal</a><a href="#scope">Scope</a><a href="#when">When to ask</a><a href="#never">Never ask</a><a href="#often">How often</a><a href="#flow">The flow</a><a href="#today">Today's prompt</a><a href="#account">Rate us row</a><a href="#kits">API kits</a><a href="#android">Google Play kit</a><a href="#ios">Apple kit</a><a href="#flutter">Flutter</a><a href="#logic">Decision logic</a><a href="#testing">Testing</a><a href="#rules">Store rules</a><a href="#tracking">Tracking</a><a href="#qa">Acceptance</a><a href="#questions">Open questions</a><a href="#sources">Sources</a>
+    <a href="#goal">Goal</a><a href="#scope">Scope</a><a href="#when">When to ask</a><a href="#often">How often</a><a href="#flow">The flow</a><a href="#today">Today's prompt</a><a href="#account">Rate us row</a><a href="#kits">API kits</a><a href="#android">Google Play kit</a><a href="#ios">Apple kit</a><a href="#flutter">Flutter</a><a href="#logic">Decision logic</a><a href="#testing">Testing</a><a href="#rules">Store rules</a><a href="#tracking">Tracking</a><a href="#qa">Acceptance</a><a href="#questions">Open questions</a><a href="#sources">Sources</a>
   </nav>
 
   <section id="goal">
@@ -98,7 +108,7 @@
       <div class="box"><b class="t">App Store, India</b><div class="stat">4.1 <small>from 68 ratings</small></div><p class="muted" style="margin:4px 0 0">Needs about 125 to 250 new ratings averaging 4.6 to 4.7. Ratings are counted per country.</p></div>
       <div class="box"><b class="t">Inside our app, 2.5.0</b><div class="stat">4.41 <small>from 455 people</small></div><p class="muted" style="margin:4px 0 0">People rate us well when we ask them. The stores mostly hear from people who went there on their own to complain.</p></div>
     </div>
-    <p style="margin-top:12px">At the three moments below, our own in-app ratings average <b>4.6 to 4.7, with about 80% five-star</b>. About 1,670 people a week reach one of them. If 1 in 20 rates, the App Store reaches 4.5 in about 3 to 6 weeks and Play in about 7 to 14. The 1 in 20 is an assumption; read the real rate in the store consoles two weeks after launch.</p>
+    <p style="margin-top:12px">Engaged leads rate us well when we ask: <b>4.78</b> on 2.5.0, 4.28 across all builds since August. About 730 leads a week reach the moment, fewer once the logged-in and third-visit rules apply. If 1 in 20 of them rates, that is at most about 35 new store ratings a week across both stores, so the App Store would take roughly 2 to 3 months to reach 4.5 and Play roughly 4 to 8. The 1 in 20 is an assumption; read the real rate in the store consoles two weeks after launch.</p>
   </section>
 
   <section id="scope">
@@ -107,10 +117,11 @@
       <div class="box">
         <b class="t">In this release</b>
         <ul>
-          <li>Show the store's rating card at three moments, iPhone and Android.</li>
-          <li>Skip the ask when a warning sign is present.</li>
-          <li>Ask each person once from our side, and remember it on the phone.</li>
-          <li>A permanent "Rate 30 Sundays" row in Account that opens the store page.</li>
+          <li>Show the store's rating card to engaged leads, iPhone and Android.</li>
+          <li>Logged-in people only, from their fourth app visit.</li>
+          <li>Store card at most once in 4 months per person; our own rating prompt at most once a month, never in a store month.</li>
+          <li>Remember every ask on the phone and on the server.</li>
+          <li>A permanent "Rate 30 Sundays" row in Account that opens our own rating.</li>
           <li>Stop today's in-app feedback prompt from firing right after login and repeating.</li>
           <li>Events for every ask and every tap on the Account row.</li>
         </ul>
@@ -118,6 +129,8 @@
       <div class="box">
         <b class="t">Not in this release</b>
         <ul>
+          <li>Booked customers, people on a trip or back from one.</li>
+          <li>"Never ask when" checks (support contact, payment, errors and so on).</li>
           <li>Our own star screen in front of the store card. Both stores forbid it.</li>
           <li>Any reward, discount or points for rating.</li>
           <li>Resetting the App Store rating. It would wipe the 68 ratings we have.</li>
@@ -129,47 +142,41 @@
 
   <section id="when">
     <h2>When to ask</h2>
-    <p class="muted">Three moments. Ask at the first one a person reaches, on a calm screen, 2 seconds after it has settled. Never in the middle of a task.</p>
+    <p class="muted">One moment: the engaged lead. Ask on a calm screen, 2 seconds after it has settled. Never in the middle of a task.</p>
     <div class="tablewrap"><table>
       <tr><th>Moment</th><th>Who</th><th>Exactly when</th><th>Avg (2.5.0)</th><th>Avg (since Aug)</th><th>People a week</th></tr>
-      <tr><td><b>1. Just booked</b></td><td>Booked customers</td><td>First app open 1 to 7 days after booking, on Home or the trip screen</td><td class="n">4.33</td><td class="n">4.41</td><td class="n">about 265</td></tr>
-      <tr><td><b>2. Trip coming up</b></td><td>Booked customers</td><td>Any app open while the trip is 8 to 60 days away, on Home or the trip screen</td><td class="n">4.45</td><td class="n">4.40</td><td class="n">about 675</td></tr>
-      <tr><td><b>3. Engaged lead</b></td><td>Leads, not booked</td><td>Opens an itinerary on a later day than their first app day, after 10 seconds on it</td><td class="n">4.78</td><td class="n">4.28</td><td class="n">about 730</td></tr>
-      <tr><td colspan="3"><b>All three, no warning sign, first ask</b></td><td class="n good">4.68</td><td class="n good">4.60</td><td></td></tr>
+      <tr><td><b>Engaged lead</b></td><td>Logged-in leads who have not booked</td><td>From their fourth app visit, when they open an itinerary, after 10 seconds on it</td><td class="n good">4.78</td><td class="n">4.28</td><td class="n">under 730</td></tr>
     </table></div>
-    <p class="note">Moment 3 is strong on 2.5.0 but weaker across older builds. Launch it behind a switch we can turn off without a release, and check its store average after two weeks.</p>
+    <ul>
+      <li><b>Logged in.</b> Nobody is asked before login, or while logged out.</li>
+      <li><b>Not before the third visit.</b> Visits one, two and three never show it. The first ask can come on the fourth.</li>
+      <li><b>A visit</b> is one time the app is opened. Coming back after 30 minutes or more away counts as a new visit; switching apps for a moment does not.</li>
+      <li><b>Not booked.</b> Once someone books, they are no longer an engaged lead and are not asked.</li>
+    </ul>
+    <p class="note">The lead moment is strong on 2.5.0 but weaker across older builds. Launch it behind a switch we can turn off without a release, and check its store average after two weeks.</p>
   </section>
 
-  <section id="never">
-    <h2>Never ask when</h2>
-    <p class="muted">Any one of these is enough to skip. Skipping is silent: nothing is shown and the moment is tried again on the next app open.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Warning sign</th><th>How the app knows</th><th>Avg rating when present</th></tr>
-      <tr><td>Contacted support or called an expert in the last 3 days</td><td>Taps on chat, call, WhatsApp or "Talk to expert"</td><td class="n bad">2.38</td></tr>
-      <tr><td>Opened a payment link or pending instalments in the last 24 hours</td><td>Payment screen or payment link opened</td><td class="n bad">2.57 to 3.88</td></tr>
-      <tr><td>Saw an app error in the last 24 hours</td><td>Any error screen or failed request shown to the user</td><td class="n bad">3.78</td></tr>
-      <tr><td>On the trip, or the trip starts within 7 days</td><td>Trip start and end dates of their booking</td><td class="n bad">3.33 to 4.14</td></tr>
-      <tr><td>Back from the trip (any time after it starts)</td><td>Trip start date has passed</td><td class="n bad">3.92 to 4.15</td></tr>
-      <tr><td>Booking cancelled, refund open, or payment failed</td><td>Booking status from our servers</td><td class="n">not measured</td></tr>
-      <tr><td>Already asked by us (on this phone or account)</td><td>Saved flag, see How often</td><td class="n bad">falls with each ask</td></tr>
-      <tr><td>Saw our in-app feedback prompt in this session</td><td>Session flag</td><td class="n">not measured</td></tr>
-      <tr><td>First app open, login or onboarding</td><td>Session and login state</td><td class="n">first-impression ratings</td></tr>
-    </table></div>
-  </section>
 
   <section id="often">
     <h2>How often</h2>
+    <p class="muted">Two prompts, with their own limits. The store card always comes first.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Prompt</th><th>At most</th><th>Rule</th></tr>
+      <tr><td><b>Store card</b> (App Store or Google Play)</td><td>Once in 4 months per person</td><td>Next ask no sooner than 120 days after the last one.</td></tr>
+      <tr><td><b>Our own rating prompt</b> ("How are we doing?")</td><td>Once a month per person</td><td>Next one no sooner than 30 days after the last. Not shown in the 30 days after a store ask.</td></tr>
+    </table></div>
     <ul>
-      <li><b>Once per person from our side.</b> After we ask, we never ask that person again, on any moment. Every repeat ask in our data rated lower.</li>
-      <li><b>The store has its own limit on top.</b> Apple shows the card at most 3 times a year per person. Google shows it about once a month, on a limit it does not publish. When the store says no, nothing appears and the app just carries on.</li>
-      <li><b>Remember it for the account, not only the phone.</b> Save "asked on" with the date, moment and app version on the phone, and on the server against the customer, so a reinstall or a second phone does not ask again.</li>
-      <li><b>Never from a button.</b> The card may not appear, which would look broken. Buttons open the store page instead (see the Account row).</li>
+      <li><b>The store card comes first.</b> When both are due on the same visit, show the store card. Our own prompt waits, and then skips that month.</li>
+      <li><b>A year for one person</b> looks like: store card in month 1, our prompt in months 2, 3 and 4, store card again in month 5, and so on. About 3 store asks and 9 of ours a year, never both in one month.</li>
+      <li><b>The store has its own limit on top.</b> Apple shows the card at most 3 times a year per person, which our 4 months fits inside. Google shows it about once a month, on a limit it does not publish. When the store says no, nothing appears and the app just carries on; it still counts as our ask for that 4 months.</li>
+      <li><b>Remember it for the account, not only the phone.</b> Save "store asked on" and "own prompt shown on", each with the date and app version, on the phone and on the server against the customer, so a reinstall or a second phone keeps to the same limits.</li>
+      <li><b>The store card is never from a button.</b> It may not appear, which would look broken. The Account row opens our own rating instead.</li>
     </ul>
   </section>
 
   <section id="flow">
     <h2>The flow</h2>
-    <p class="muted">The card is drawn by the store, so it looks slightly different across phone and OS versions. The prototype shows it over a booked trip screen.</p>
+    <p class="muted">The card is drawn by the store, so it looks slightly different across phone and OS versions. The flow is unchanged; the prototype shows it over a trip screen.</p>
     <h3>iPhone: App Store</h3>
     <div class="row" data-shots="ios-1:Our screen:A calm screen. 2 seconds after it settles, the app asks Apple.|ios-2:Apple's card:Enjoying 30 Sundays? Tap a star, or Not Now.|ios-3:Stars picked:Cancel or Submit.|ios-4:Submitted:Apple thanks them and offers Write a Review."></div>
     <h3>Android: Google Play</h3>
@@ -192,8 +199,9 @@
       <div class="box">
         <b class="t">From this release</b>
         <ul>
-          <li>Keep it only as a feedback question, shown once per person, never at login.</li>
-          <li>Never in the same session as the store card.</li>
+          <li>Keep it as our own rating, for the same people: logged-in engaged leads, from their fourth visit. Never at login.</li>
+          <li>At most once a month per person, and never in the month of a store ask.</li>
+          <li>Also opens from the "Rate 30 Sundays" row in Account, any time.</li>
           <li>Never send only its 5-star raters on to the store. That is the filtering both stores ban.</li>
           <li>Never show it right before the store card, as a "do you like us?" gate.</li>
         </ul>
@@ -203,12 +211,12 @@
 
   <section id="account">
     <h2>"Rate 30 Sundays" row in Account</h2>
-    <p>A permanent row in Account, near Help. Tapping it opens our page in the store with the review box ready. It has no limit and catches people who want to rate on their own.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Phone</th><th>Opens</th></tr>
-      <tr><td>iPhone</td><td><code>https://apps.apple.com/app/id6749570798?action=write-review</code> (the App Store, straight to Write a Review)</td></tr>
-      <tr><td>Android</td><td><code>https://play.google.com/store/apps/details?id=com.thirtysundays.app</code> (our Play Store page)</td></tr>
-    </table></div>
+    <p>A permanent row in Account, near Help. Tapping it opens <b>our own rating</b>, the same "How are we doing?" stars, not the store. It has no limit and catches people who want to rate on their own.</p>
+    <ul>
+      <li>It opens for anyone who taps it, whatever their visit count or when they were last asked.</li>
+      <li>A rating given here counts as that month's own rating, so the automatic prompt skips the next 30 days.</li>
+      <li>It does not change when the store card is due.</li>
+    </ul>
   </section>
 
   <section id="kits">
@@ -260,7 +268,7 @@ manager.requestReviewFlow().addOnCompleteListener { request -&gt;
         <dt>Dependency</dt><dd>None. StoreKit ships with iOS.</dd>
         <dt>Calls</dt><dd><code>AppStore.requestReview(in: windowScene)</code> on iOS 16+, or <code>@Environment(\.requestReview)</code> (<code>RequestReviewAction</code>) in SwiftUI. The older <code>SKStoreReviewController.requestReview(in:)</code> is deprecated from iOS 18; it still works but should only be the fallback for iOS 14 to 15.</dd>
         <dt>Limits</dt><dd>At most 3 times per person in 365 days. Someone who already rated sees it again only on a new app version and a year after their last review. People can switch these prompts off for every app in Settings. Apple decides each time whether it shows.</dd>
-        <dt>Write a review link</dt><dd><code>https://apps.apple.com/app/id6749570798?action=write-review</code> for the Account row. Allowed, and has no limit.</dd>
+        <dt>Write a review link</dt><dd><code>https://apps.apple.com/app/id6749570798?action=write-review</code>. Allowed and has no limit, but not used in this release: the Account row opens our own rating.</dd>
         <dt>Docs</dt><dd><a href="https://developer.apple.com/documentation/storekit/requesting-app-store-reviews">Requesting App Store reviews</a> · <a href="https://developer.apple.com/documentation/storekit/requestreviewaction">RequestReviewAction</a> · <a href="https://developer.apple.com/documentation/storekit/skstorereviewcontroller">SKStoreReviewController</a> · <a href="https://developer.apple.com/design/human-interface-guidelines/ratings-and-reviews">Ratings and reviews (HIG)</a></dd>
       </dl>
       <p class="label">Native iOS, for reference (Swift)</p>
@@ -284,7 +292,7 @@ requestReview()</code></pre>
         <dt>Package</dt><dd><a href="https://pub.dev/packages/in_app_review">in_app_review 2.0.12</a>, published 15 May 2026, verified publisher.</dd>
         <dt>Underneath on Android</dt><dd>Play In-App Review <code>2.0.2</code>: <code>ReviewManagerFactory</code>, <code>requestReviewFlow</code>, <code>launchReviewFlow</code>. Min SDK 21.</dd>
         <dt>Underneath on iOS</dt><dd><code>AppStore.requestReview(in:)</code> on iOS 16+, the current non-deprecated call. Falls back to <code>SKStoreReviewController</code> on iOS 14 to 15. Package supports iOS 12+.</dd>
-        <dt>Calls we use</dt><dd><code>isAvailable()</code>, <code>requestReview()</code> for the three moments, <code>openStoreListing(appStoreId:)</code> for the Account row.</dd>
+        <dt>Calls we use</dt><dd><code>isAvailable()</code> and <code>requestReview()</code> for the engaged lead moment. <code>openStoreListing</code> is not used: the Account row opens our own rating.</dd>
       </dl>
       <p class="label">Add the package (pubspec.yaml)</p>
 <pre><code>dependencies:
@@ -294,57 +302,59 @@ requestReview()</code></pre>
 
 final _review = InAppReview.instance;
 
-Future&lt;void&gt; askForStoreRating(String moment) async {
-  if (!await RatingGuard.canAsk(moment)) return;   // checks below
-  if (!await _review.isAvailable()) return;
-  await Future.delayed(const Duration(seconds: 2));  // let the screen settle
-  await _review.requestReview();                     // the store decides
-  await RatingGuard.markAsked(moment);               // never ask again
-  track('rating_prompt_requested', {'moment': moment});
+// Runs 10 seconds into an itinerary, once the screen has settled.
+Future&lt;void&gt; onEngagedLeadMoment() async {
+  if (await RatingGuard.canAskStore()) {             // the store card comes first
+    if (!await _review.isAvailable()) return;
+    await Future.delayed(const Duration(seconds: 2)); // let the screen settle
+    await _review.requestReview();                    // the store decides
+    await RatingGuard.markStoreAsked();               // next one in 4 months
+    track('rating_prompt_requested', {'moment': 'engaged_lead'});
+  } else if (await RatingGuard.canShowOwn()) {
+    showOwnRating(source: 'auto');                    // our "How are we doing?"
+  }
 }</code></pre>
       <p class="label">The Account row</p>
 <pre><code>onTap: () {
-  track('rating_store_link_tapped', {});
-  _review.openStoreListing(appStoreId: '6749570798');
+  track('rating_account_row_tapped', {});
+  showOwnRating(source: 'account_row');   // our own rating, not the store
 }</code></pre>
     </div>
   </section>
 
   <section id="logic">
     <h2>Decision logic</h2>
-    <p class="muted">Runs when Home, the trip screen or an itinerary has settled. All must pass, in this order, before the store is asked.</p>
+    <p class="muted">Runs 10 seconds into an itinerary, once the screen has settled. No other checks apply.</p>
 <pre><code>class RatingGuard {
-  static Future&lt;bool&gt; canAsk(String moment) async {
+  // Who: logged-in engaged leads, from their fourth visit.
+  static bool _engagedLead(RatingState s) =&gt;
+      s.isLoggedIn &amp;&amp; !s.isBooked &amp;&amp; s.appVisits &gt;= 4
+      &amp;&amp; s.secondsOnItinerary &gt;= 10 &amp;&amp; Remote.leadMomentOn;
+
+  // Store card: at most once in 4 months. It comes first.
+  static Future&lt;bool&gt; canAskStore() async {
     final s = await RatingState.load();   // phone + server copy
+    if (!_engagedLead(s)) return false;
+    return !s.lastStoreAsk.within(days: 120);
+  }
 
-    if (s.everAsked) return false;                      // once per person
-    if (s.isFirstAppOpen || s.inLoginOrOnboarding) return false;
-    if (s.feedbackPromptShownThisSession) return false;
-    if (s.lastSupportContact.within(days: 3)) return false;
-    if (s.lastPaymentScreen.within(hours: 24)) return false;
-    if (s.lastErrorShown.within(hours: 24)) return false;
-    if (s.bookingCancelled || s.refundOpen || s.paymentFailed) return false;
-
-    switch (moment) {
-      case 'just_booked':      // 1 to 7 days after booking
-        return s.isBooked &amp;&amp; s.daysSinceBooking.between(1, 7);
-      case 'trip_coming_up':   // trip 8 to 60 days away
-        return s.isBooked &amp;&amp; s.daysToTrip.between(8, 60);
-      case 'engaged_lead':     // itinerary seen on a later day, 10s on it
-        return !s.isBooked &amp;&amp; s.appDaysCount &gt;= 2
-            &amp;&amp; s.secondsOnItinerary &gt;= 10 &amp;&amp; Remote.leadMomentOn;
-    }
-    return false;
+  // Our own rating: at most once a month, never in a store month.
+  static Future&lt;bool&gt; canShowOwn() async {
+    final s = await RatingState.load();
+    if (!_engagedLead(s)) return false;
+    if (await canAskStore()) return false;               // store card first
+    if (s.lastStoreAsk.within(days: 30)) return false;   // the store's month
+    return !s.lastOwnPrompt.within(days: 30);
   }
 }</code></pre>
     <h3>What the app needs to know</h3>
     <div class="tablewrap"><table>
       <tr><th>Fact</th><th>Where from</th></tr>
-      <tr><td>Booked or not, booking date, trip start and end dates</td><td>The customer's deal, already loaded for My Plans and the trip screen</td></tr>
-      <tr><td>Booking cancelled, refund open, payment failed</td><td>Deal status from our servers</td></tr>
-      <tr><td>Last support or expert contact, last payment screen, last error</td><td>Saved on the phone with a time each time it happens</td></tr>
-      <tr><td>Days the app was used, time on an itinerary</td><td>Saved on the phone</td></tr>
-      <tr><td>Asked already (date, moment, app version)</td><td>Saved on the phone and on the server against the customer</td></tr>
+      <tr><td>Logged in or not</td><td>Login state, already known to the app</td></tr>
+      <tr><td>Booked or not</td><td>The customer's deals, already loaded for My Plans</td></tr>
+      <tr><td>Number of app visits</td><td>Counted on the phone and on the server against the customer; a new visit after 30 minutes or more away</td></tr>
+      <tr><td>Time on an itinerary</td><td>Counted on the phone while the itinerary is open</td></tr>
+      <tr><td>Last store ask, last own prompt (date and app version each)</td><td>Saved on the phone and on the server against the customer</td></tr>
       <tr><td>Lead moment on or off</td><td>Remote setting, so it can be switched off without a release</td></tr>
     </table></div>
   </section>
@@ -367,12 +377,11 @@ Future&lt;void&gt; askForStoreRating(String moment) async {
         <ul>
           <li>A <b>development build</b> on a phone or simulator always shows the alert, and Submit does nothing.</li>
           <li><b>TestFlight never shows it.</b> Do not log that as a bug.</li>
-          <li>Test the Account row on a real iPhone; the simulator has no App Store.</li>
-          <li>On a live build, Apple decides; it may not show even when we ask.</li>
+                    <li>On a live build, Apple decides; it may not show even when we ask.</li>
         </ul>
       </div>
     </div>
-    <p class="note">QA tests our logic (does the app ask at the right moment, and not when a warning sign is present) by watching the <code>rating_prompt_requested</code> event, not by waiting for the card.</p>
+    <p class="note">QA tests our logic (does the app ask at the right moment, keep to the 4-month and monthly limits, and put the store card first) by watching the <code>rating_prompt_requested</code> and <code>rating_own_prompt_shown</code> events, not by waiting for the card. Moving the device date forward checks the limits.</p>
   </section>
 
   <section id="rules">
@@ -395,15 +404,16 @@ Future&lt;void&gt; askForStoreRating(String moment) async {
     <p class="muted">The stores never tell us whether the card showed or what was rated, so we log every ask and read results in the store consoles.</p>
     <div class="tablewrap"><table>
       <tr><th>Event</th><th>When</th><th>Properties</th></tr>
-      <tr><td><code>rating_prompt_requested</code></td><td>Right after <code>requestReview()</code> is called</td><td>moment, platform, app_version, is_booked, days_since_booking, days_to_trip</td></tr>
-      <tr><td><code>rating_prompt_skipped</code></td><td>A moment was reached but a check failed</td><td>moment, reason (support, payment, error, trip, asked, session, first_open)</td></tr>
-      <tr><td><code>rating_store_link_tapped</code></td><td>Tap on the Account row</td><td>platform, app_version</td></tr>
+      <tr><td><code>rating_prompt_requested</code></td><td>Right after <code>requestReview()</code> is called</td><td>moment, platform, app_version, app_visits, days_since_last_store_ask</td></tr>
+      <tr><td><code>rating_prompt_skipped</code></td><td>The moment was reached but the store card was not due</td><td>reason (not_logged_in, booked, visits, store_4_months)</td></tr>
+      <tr><td><code>rating_own_prompt_shown</code></td><td>Our own rating prompt is shown</td><td>source (auto, account_row), platform, app_version, app_visits</td></tr>
+      <tr><td><code>rating_account_row_tapped</code></td><td>Tap on the Account row</td><td>platform, app_version</td></tr>
     </table></div>
     <h3>Watch every week</h3>
     <ul>
       <li>New ratings and their average, per store, in Play Console and App Store Connect (India).</li>
-      <li>Asks per moment, and skips per reason, from our events.</li>
-      <li>Two weeks after launch: if the store average of new ratings is below 4.5, drop the weakest moment (likely the lead one).</li>
+      <li>Store asks and own prompts shown, and skips per reason, from our events.</li>
+      <li>Two weeks after launch: if the store average of new ratings is below 4.5, review the lead moment (its all-build average is 4.28).</li>
       <li>Every 1 to 3 star review replied to within 2 days.</li>
     </ul>
   </section>
@@ -411,25 +421,26 @@ Future&lt;void&gt; askForStoreRating(String moment) async {
   <section id="qa">
     <h2>Acceptance criteria</h2>
     <ul class="check">
-      <li>A booked customer opening the app 1 to 7 days after booking is asked once, 2 seconds after Home or the trip screen settles.</li>
-      <li>A booked customer whose trip is 8 to 60 days away is asked once, if not asked before.</li>
-      <li>A lead is asked on an itinerary only on a later day than their first, after 10 seconds, and only while the remote switch is on.</li>
-      <li>No ask within 3 days of a support or expert contact, 24 hours of a payment screen or an error, during the trip or the 7 days before it, or after the trip starts.</li>
-      <li>No ask on first open, during login or onboarding, or in a session where our feedback prompt showed.</li>
-      <li>After one ask, the same person is never asked again, after reinstall or on a second phone too.</li>
+      <li>Only logged-in leads who have not booked are asked. Booked customers and logged-out people never are.</li>
+      <li>Nothing shows on a person's first, second or third visit. The first ask can come on the fourth.</li>
+      <li>The ask comes 10 seconds into an itinerary and 2 seconds after it settles, and only while the remote switch is on.</li>
+      <li>The store card shows at most once in 4 months per person, after reinstall or on a second phone too.</li>
+      <li>Our own rating prompt shows at most once a month, and never in the 30 days after a store ask.</li>
+      <li>When both are due, the store card shows and our own prompt does not.</li>
       <li>Nothing breaks or shows an error when the store shows no card.</li>
       <li>The person returns to the same screen, same scroll, after the card closes.</li>
-      <li>The Account row opens Write a Review on iPhone and our Play page on Android.</li>
-      <li>Our in-app feedback prompt no longer shows at login and shows at most once per person.</li>
-      <li>All three events fire with their properties.</li>
+      <li>The Account row opens our own rating, on iPhone and Android, with no limit.</li>
+      <li>Our in-app feedback prompt no longer shows at login.</li>
+      <li>All four events fire with their properties.</li>
     </ul>
   </section>
 
   <section id="questions">
     <h2>Open questions</h2>
     <ul>
-      <li>Can the app read trip start and end dates, and cancelled, refund or failed payment status, from what it already loads?</li>
-      <li>Can "asked already" be saved on the server against the customer, so it holds across phones?</li>
+      <li>Is "a visit" one app open, with 30 minutes away starting a new one? And is the fourth visit right, or should the third visit itself already qualify?</li>
+      <li>Can the visit count and "last asked" dates be saved on the server against the customer, so they hold across phones?</li>
+      <li>Should our own monthly prompt also go to booked customers, or only to engaged leads as written here?</li>
       <li>Who replies to store reviews, and do they have the right App Store Connect role?</li>
       <li>Where does the Account row sit: above Help, or in a "More" group?</li>
     </ul>

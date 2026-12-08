@@ -35,7 +35,8 @@ function VideoTile({ video, height, onOpen }) {
         border: "none", cursor: "pointer", display: "block",
         borderRadius: R.hero, overflow: "hidden", background: "#111",
       }}>
-      {failed ? (
+      {/* A place with no film of its own yet shows its lead photo here. */}
+      {failed || !video.src ? (
         <img src={video.poster} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
       ) : (
         <video
@@ -92,7 +93,7 @@ export default function MediaHeader({ hotel, onBack, onGallery, onShare }) {
           padding: `0 ${PAD}px`, WebkitOverflowScrolling: "touch",
         }}
       >
-        <VideoTile video={hotel.video} height={H} onOpen={() => onGallery("Videos")} />
+        <VideoTile video={hotel.video} height={H} onOpen={() => onGallery(hotel.video?.src ? "Videos" : "All")} />
 
         {pairs.map((pair, pi) => (
           <div key={pi} style={{ display: "flex", flexDirection: "column", gap: 7, flexShrink: 0 }}>

@@ -184,7 +184,7 @@ export default function MaldivesDestination() {
 
       {/* Sticky CTA */}
       <div style={{ margin: "20px 16px 0" }}>
-        <Link to="/plan" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 15, fontWeight: 600, color: "#fff", background: C.p600, border: "none", borderRadius: 12, padding: "14px 0", textDecoration: "none", boxShadow: "0 4px 16px rgba(227,27,83,0.3)" }}>
+        <Link to="/build?dest=Maldives" style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontSize: 15, fontWeight: 600, color: "#fff", background: C.p600, border: "none", borderRadius: 12, padding: "14px 0", textDecoration: "none", boxShadow: "0 4px 16px rgba(227,27,83,0.3)" }}>
           Plan my Maldives trip <ArrowRight size={16} />
         </Link>
       </div>

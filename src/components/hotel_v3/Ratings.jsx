@@ -336,9 +336,11 @@ export default function Ratings({ hotel }) {
           <ScoreCard hotel={hotel} onOpen={() => setAllOpen(true)} />
         </div>
 
-        <div style={{ marginTop: 14 }}>
-          <Summary hotel={hotel} />
-        </div>
+        {hotel.reviewSummary && (
+          <div style={{ marginTop: 14 }}>
+            <Summary hotel={hotel} />
+          </div>
+        )}
       </div>
 
       <div className="hs" style={{ gap: 11, padding: `14px ${PAD}px 2px` }}>

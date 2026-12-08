@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Destination Page Requirement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --pink: #E31B53; --ink: #181D27; --sub: #535862; --line: #E9EAEB; --bg: #FFFFFF; --soft: #FAFAFA; --green: #027A48; --gfill: #ECFDF3; --amber: #B54708; --afill: #FFFAEB; --blue: #175CD3; --bfill: #EFF8FF; --purple: #5925DC; --pfill: #F4F3FF; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; --blue: #84CAFF; --bfill: #102A43; --purple: #BDB4FE; --pfill: #1F1A3D; }
+  }
+  :root[data-theme="dark"] { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; --blue: #84CAFF; --bfill: #102A43; --purple: #BDB4FE; --pfill: #1F1A3D; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; line-height: 22px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 72px; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .7px; color: var(--pink); margin: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin: 6px 0 8px; letter-spacing: -.4px; }
+  h2 { font-size: 21px; line-height: 27px; margin: 0 0 6px; letter-spacing: -.2px; }
+  h3 { font-size: 16px; margin: 26px 0 6px; }
+  h4 { font-size: 13.5px; margin: 16px 0 4px; }
+  p { margin: 0 0 10px; }
+  a { color: var(--pink); }
+  .lead { color: var(--sub); max-width: 820px; }
+  .muted { color: var(--sub); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 13.5px; text-decoration: none; }
+  .btn.solid { background: var(--pink); color: #fff; }
+  .btn.outline { border: 1.5px solid var(--pink); color: var(--pink); }
+  .url { font-size: 12.5px; color: var(--sub); margin-top: 6px; word-break: break-all; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
+  .toc a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .toc a:hover { color: var(--pink); }
+  section { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .part { margin-top: 30px; padding-top: 20px; border-top: 1px dashed var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .box b.t { display: block; font-size: 14px; margin-bottom: 4px; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13.5px; line-height: 19px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 11.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--sub); font-weight: 800; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  table.spec td:first-child { width: 150px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .tablewrap { overflow-x: auto; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding: 14px 2px 10px; scroll-snap-type: x mandatory; }
+  .shot { flex: 0 0 220px; scroll-snap-align: start; margin: 0; }
+  .shot img { width: 100%; display: block; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(16,24,40,.10); background: #fff; }
+  figcaption { margin-top: 8px; font-size: 12.5px; color: var(--sub); line-height: 18px; }
+  figcaption b { color: var(--ink); display: block; font-size: 13.5px; }
+  .note { border-left: 3px solid var(--pink); padding: 2px 0 2px 12px; margin: 12px 0; }
+  .find { border: 1px solid var(--line); border-left: 3px solid var(--amber); border-radius: 0 12px 12px 0; padding: 10px 14px; margin: 12px 0; background: var(--soft); }
+  .find b.t { display: block; font-size: 12px; letter-spacing: .4px; text-transform: uppercase; color: var(--amber); margin-bottom: 2px; }
+  .find p:last-child, .find ul:last-child { margin-bottom: 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .chip.g { background: var(--gfill); color: var(--green); border: 1px solid rgba(2,122,72,.25); }
+  .chip.a { background: var(--afill); color: var(--amber); border: 1px solid rgba(181,71,8,.25); }
+  .chip.b { background: var(--bfill); color: var(--blue); border: 1px solid rgba(23,92,211,.25); }
+  .chip.p { background: var(--pfill); color: var(--purple); border: 1px solid rgba(89,37,220,.25); }
+  .chip.n { background: var(--soft); color: var(--sub); border: 1px solid var(--line); }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 14px 0; }
+  .step { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; position: relative; }
+  .step .n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; font-weight: 800; font-size: 12.5px; margin-bottom: 6px; }
+  .step b { display: block; font-size: 14px; }
+  .step p { font-size: 13px; line-height: 19px; color: var(--sub); margin: 4px 0 0; }
+  code { font-size: 12.5px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+  .asof { display: inline-block; font-size: 12px; color: var(--sub); border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; margin-top: 6px; }
+  @media (max-width: 860px) { .flow { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 760px) { .grid2, .grid3, .flow { grid-template-columns: 1fr; } h1 { font-size: 24px; line-height: 30px; } table.spec td:first-child { width: 110px; white-space: normal; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="kicker">REQUIREMENT · DESTINATION PAGE</p>
+  <h1>Destination page: every section, and where its data comes from</h1>
+  <p class="lead">The new destination page has about twenty sections. This document goes through each one, top to bottom: what it shows, where each piece of it comes from, the rule that fills it, and what happens when there is nothing to show. It also defines the itinerary rows (most booked, relaxed, offbeat and the rest) and says how the data behind them should be built. The design itself is not covered here; the prototype is the reference for that.</p>
+  <div class="links">
+    <a class="btn solid" href="https://30sundays-app.vercel.app/destination/Bali" target="_blank" rel="noopener">Open the prototype (Bali)</a>
+    <a class="btn outline" href="https://30sundays-app.vercel.app/destination/Thailand" target="_blank" rel="noopener">Thailand</a>
+    <a class="btn outline" href="https://30sundays-app.vercel.app/destination/Vietnam" target="_blank" rel="noopener">Vietnam</a>
+    <a class="btn outline" href="https://30sundays-app.vercel.app/destination/Maldives" target="_blank" rel="noopener">Maldives</a>
+  </div>
+  <p class="url">Prototype: https://30sundays-app.vercel.app/destination/Bali</p>
+  <span class="asof">Booking numbers in this document were checked against our booking records on 26 November 2026</span>
+
+  <nav class="toc">
+    <a href="#summary">In short</a>
+    <a href="#glance">The page at a glance</a>
+    <a href="#blocks">What a route is</a>
+    <a href="#card">The trip card and its price</a>
+    <a href="#rows">The itinerary rows, defined</a>
+    <a href="#sections">Section by section</a>
+    <a href="#build">How to build the data</a>
+    <a href="#trailix">What Trailix must hold</a>
+    <a href="#dests">Destination by destination</a>
+    <a href="#thin">When data is thin</a>
+    <a href="#samples">What is a sample today</a>
+    <a href="#tracking">Tracking</a>
+    <a href="#questions">Open questions</a>
+  </nav>
+
+  <!-- ───────────────────────── In short ───────────────────────── -->
+  <section id="summary">
+    <h2>In short</h2>
+    <div class="grid2">
+      <div class="box">
+        <b class="t">Four kinds of data fill the page</b>
+        <ul>
+          <li><span class="chip p">Trailix</span> Photos, vibes, places, activities, hotels, the intro and all fixed text. Managed by the content team.</li>
+          <li><span class="chip g">Bookings</span> What customers actually bought: routes, nights, hotels, when they booked and when they travelled. This ranks every itinerary row.</li>
+          <li><span class="chip b">Pricing</span> The price on each card, worked out by the same engine that prices a new itinerary.</li>
+          <li><span class="chip a">Customer</span> The customer's own wishlist, city and travel month, when we know them.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <b class="t">The main decisions this document asks for</b>
+        <ul>
+          <li>A <b>route</b> is the cities a trip stays in, in order. Nights do not change the route. Most booked is ranked on this.</li>
+          <li><b>Relaxed</b> means every stop is three nights or more. For Bali that is 25 in 100 trips.</li>
+          <li><b>Offbeat</b> cannot come from bookings alone. Only one Bali town has enough trips. The content team picks the towns; bookings give the honest count.</li>
+          <li><b>Luxury</b> cannot come from bookings alone either. Only 3 in 100 Bali trips are 5-star at every stop. We build these trips from the top routes and the top 5-star hotels.</li>
+          <li>One nightly job prepares everything, so the app only has to show it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── At a glance ───────────────────────── -->
+  <section id="glance">
+    <h2>The page at a glance</h2>
+    <p class="muted">Top to bottom, as in the prototype. "Live" means it changes by itself as bookings come in. "Curated" means someone on the team sets it.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Section</th><th>What it shows</th><th>Comes from</th><th>Live or curated</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><a href="#s-nav">Section bar</a></td><td>Itineraries, Places, Best time, Things to do, Getting there, Reviews</td><td><span class="chip n">Fixed</span></td><td>Fixed</td></tr>
+          <tr><td>2</td><td><a href="#s-photos">Photos</a></td><td>Swipeable photos of the destination, and the full gallery</td><td><span class="chip p">Trailix</span></td><td>Curated</td></tr>
+          <tr><td>3</td><td><a href="#s-title">Title, rating, intro</a></td><td>Name, flag, Google rating, review count, a short intro</td><td><span class="chip p">Trailix</span> <span class="chip n">Google</span></td><td>Curated, rating refreshed weekly</td></tr>
+          <tr><td>4</td><td><a href="#s-vibes">The vibes</a></td><td>Four to six things the place is known for, each a view out of a plane window</td><td><span class="chip p">Trailix</span></td><td>Curated</td></tr>
+          <tr><td>5</td><td><a href="#s-most">Most booked itineraries</a></td><td>The eight routes bought most, ranked, with trips sold</td><td><span class="chip g">Bookings</span> <span class="chip b">Pricing</span></td><td>Live</td></tr>
+          <tr><td>6</td><td><a href="#s-recent">Recently booked itineraries</a></td><td>Real bookings from the last few days, with a first name and how long ago</td><td><span class="chip g">Bookings</span> <span class="chip b">Pricing</span></td><td>Live, hourly</td></tr>
+          <tr><td>7</td><td><a href="#s-wish">Wishlist</a></td><td>What this customer has saved for the destination, and a way to swipe through more</td><td><span class="chip a">Customer</span> <span class="chip p">Trailix</span></td><td>Live, per customer</td></tr>
+          <tr><td>8</td><td><a href="#s-relaxed">Relaxed itineraries</a></td><td>Trips with fewer hotel changes</td><td><span class="chip g">Bookings</span> <span class="chip b">Pricing</span></td><td>Live</td></tr>
+          <tr><td>9</td><td><a href="#s-offbeat">Offbeat</a></td><td>Trips with a stop most itineraries skip</td><td><span class="chip p">Trailix</span> <span class="chip g">Bookings</span> <span class="chip b">Pricing</span></td><td>Curated towns, live counts</td></tr>
+          <tr><td>10</td><td><a href="#s-explore">Explore: map, places, trips with a place</a></td><td>The places to stay on a map, and the trips that stay in the place in view</td><td><span class="chip p">Trailix</span> <span class="chip g">Bookings</span></td><td>Curated places, live trips</td></tr>
+          <tr><td>11</td><td><a href="#s-weather">Itineraries by weather</a></td><td>Rain and temperature by month, the season, and trips that suit the month picked</td><td><span class="chip p">Trailix</span> <span class="chip g">Bookings</span> <span class="chip b">Pricing</span></td><td>Fixed weather, live trips</td></tr>
+          <tr><td>12</td><td><a href="#s-budget">On a budget</a></td><td>The lowest priced trips, in price ranges</td><td><span class="chip g">Bookings</span> <span class="chip b">Pricing</span></td><td>Live</td></tr>
+          <tr><td>13</td><td><a href="#s-luxury">Luxury Escapes</a></td><td>Trips with a 5-star hotel at every stop, each hotel named</td><td><span class="chip p">Trailix</span> <span class="chip g">Bookings</span> <span class="chip b">Pricing</span></td><td>Built by rule, reviewed</td></tr>
+          <tr><td>14</td><td><a href="#s-todo">Things to do, trips with an activity</a></td><td>The top activities, and trips that include the one in view</td><td><span class="chip p">Trailix</span> <span class="chip g">Bookings</span></td><td>Live order</td></tr>
+          <tr><td>15</td><td><a href="#s-getting">Getting there</a></td><td>Flights from Indian cities, airports, visa, money</td><td><span class="chip p">Trailix</span></td><td>Curated, checked monthly</td></tr>
+          <tr><td>16</td><td><a href="#s-school">Sunday School</a></td><td>Short videos that compare the destination's activities</td><td><span class="chip p">Trailix</span></td><td>Curated</td></tr>
+          <tr><td>17</td><td><a href="#s-compare">Compare with similar places</a></td><td>This destination beside two others: price, flight, visa, best months</td><td><span class="chip p">Trailix</span> <span class="chip b">Pricing</span></td><td>Mostly reused from above</td></tr>
+          <tr><td>18</td><td><a href="#s-faq">Common questions</a></td><td>Five questions, answered for this destination</td><td><span class="chip p">Trailix</span></td><td>Curated</td></tr>
+          <tr><td>19</td><td><a href="#s-reviews">Traveller reviews</a></td><td>Rating, what people liked and did not, traveller photos, three reviews</td><td><span class="chip n">Google</span> <span class="chip n">Feedback</span> <span class="chip p">Trailix</span></td><td>Curated, refreshed quarterly</td></tr>
+          <tr><td>20</td><td><a href="#s-bar">Bottom bar</a></td><td>"Trips from" price and Plan my trip</td><td><span class="chip b">Pricing</span></td><td>Live</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── Routes ───────────────────────── -->
+  <section id="blocks">
+    <h2>What a route is</h2>
+    <p class="lead">Nine of the twenty sections show trips, and every one of them depends on the same idea: the route. Getting this definition right matters more than anything else on the page.</p>
+
+    <div class="note"><p><b>A route is the list of places a trip stays in, in the order it stays in them.</b> "Seminyak, then Ubud" is one route whether it is 3 nights and 2, or 4 nights and 3. The number of nights does not change the route.</p></div>
+
+    <h3>How a route is read from a booked trip</h3>
+    <ol>
+      <li><b>Take booked trips only.</b> A trip counts when it is booked, not cancelled, and not a test. Use the final version of the trip that was booked, not earlier quotes.</li>
+      <li><b>Read its hotel stays in order.</b> Each stay has a place and a number of nights. That list, in order, is the route.</li>
+      <li><b>Clean the place names.</b> On bookings today the place is typed text, so the same place appears under several spellings. Each must be matched to one place in Trailix. Known ones: "Kuta, Bali" is Kuta; "Gilli" is Gili Trawangan; Selat is Sidemen (the same valley); every Phi Phi spelling is Phi Phi; Patong is Phuket; the three Halong names are one.</li>
+      <li><b>Two hotels in the same place, back to back, are one stop.</b> A trip that changes hotel inside Ubud still went "Seminyak, then Ubud". Add the nights together.</li>
+      <li><b>Order matters.</b> "Seminyak, then Ubud" and "Ubud, then Seminyak" are two routes. Customers choose where to start on purpose, and the day plans differ.</li>
+    </ol>
+
+    <div class="find">
+      <b class="t">What the bookings say (Bali, booked since 1 May 2026, 1,606 trips)</b>
+      <ul>
+        <li>Step 4 matters: without it, "Seminyak, then Ubud" loses 46 trips to odd-looking routes such as "Seminyak, Ubud, Ubud".</li>
+        <li>Step 5 matters: Seminyak then Ubud sold 686 times, Ubud then Seminyak 71 times. They are different products.</li>
+        <li>One route hides many night splits. Seminyak then Ubud was sold in 21 different splits. The top four: 3 and 2 nights (239 trips), 3 and 3 (203), 4 and 3 (72), 4 and 2 (51).</li>
+      </ul>
+    </div>
+
+    <h3>Route, and route with nights</h3>
+    <p>Because one route has many night splits, the page needs two levels, and each row says which one it uses.</p>
+    <div class="grid2">
+      <div class="box">
+        <b class="t">Route</b>
+        <p>The places in order, nights ignored. Used where the question is "where do people go": Most booked, Trips with a place, Itineraries by weather.</p>
+        <p class="muted">The card still has to show nights. It shows the split that was booked most for that route.</p>
+      </div>
+      <div class="box">
+        <b class="t">Route with nights</b>
+        <p>The places in order with the nights at each. Used where nights decide whether a trip belongs: Relaxed (nights per stop), Budget (shorter is cheaper), Recently booked (exactly what was bought), Luxury.</p>
+        <p class="muted">The same route can appear twice in such a row with different nights. Seminyak 3N, Ubud 3N and Seminyak 3N, Ubud 4N are two cards.</p>
+      </div>
+    </div>
+
+    <h3>Rules every trip row follows</h3>
+    <ul>
+      <li>A row shows up to <b>eight</b> cards.</li>
+      <li>A row with <b>fewer than two</b> cards is not shown at all, title included.</li>
+      <li>No card appears twice in one row. The same trip may appear in different rows.</li>
+      <li>Every row has a small "i" beside its title that says in one line what the row is. The lines are listed with each row below.</li>
+      <li>Under every row: "*Flights not included".</li>
+      <li>Rows are prepared once a night. Recently booked is prepared every hour.</li>
+    </ul>
+  </section>
+
+  <!-- ───────────────────────── Card ───────────────────────── -->
+  <section id="card">
+    <h2>The trip card and its price</h2>
+    <p class="lead">One card is used in every trip row. Three rows dress it differently (rank and trips sold on Most booked, the hidden stop on Offbeat, the hotels on Luxury), but the parts below are always there.</p>
+    <div class="row" data-shots="03-most:Ranked card:Most booked|04-recent:With who booked:Recently booked|07-offbeat:Offbeat card:A hidden stop|11-luxury:Luxury card:Hotel at every stop"></div>
+    <div class="tablewrap">
+      <table class="spec">
+        <thead><tr><th>Part</th><th>Where it comes from, and the rule</th></tr></thead>
+        <tbody>
+          <tr><td>Photo</td><td><span class="chip p">Trailix</span> A photo of a place on the route: an island stop if the route has one, otherwise the last place. One row never shows the same photo twice. Never a customer's own photo. Never a photo of something we tell travellers to skip (the Bali swing, the Handara gate). On Luxury the photo is of the first hotel.</td></tr>
+          <tr><td>Route line</td><td><span class="chip g">Bookings</span> The first two places with their nights, then "+1 city" or "+2 cities". Always one line. A long name is cut at eight letters ("Nusa Pe…"). Offbeat and Luxury cards show every place in full.</td></tr>
+          <tr><td>Nights</td><td>The total nights of the trip, right-aligned: "6 nights".</td></tr>
+          <tr><td>Price</td><td><span class="chip b">Pricing</span> Per person, with a star that points to "*Flights not included". See the price rule below.</td></tr>
+          <tr><td>Heart</td><td><span class="chip a">Customer</span> Saves this route with these nights to the customer's wishlist. Two cards with the same places but different nights save separately.</td></tr>
+          <tr><td>On tap</td><td>Opens a ready itinerary for exactly this route and these nights: the day plan, the hotels, the price. From there the customer can make it theirs. See "the ready itinerary" below.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The price on a card</h3>
+    <p>The card says "₹48,498* per person". For that to be a number we can stand behind, it needs one definition used everywhere.</p>
+    <div class="tablewrap">
+      <table class="spec">
+        <tbody>
+          <tr><td>What it is</td><td>The lowest price per person at which this route and these nights can be bought in the coming 90 days.</td></tr>
+          <tr><td>Who it is for</td><td>Two adults sharing one room.</td></tr>
+          <tr><td>What is inside</td><td>Hotels, transfers and activities of the ready itinerary. Flights are left out. Whether taxes are inside is an <a href="#questions">open question</a>; the recommendation is yes, so the card never undercuts the final price.</td></tr>
+          <tr><td>Hotel level</td><td>The level our planner picks by default (4-star). Budget cards use the lowest level we sell. Luxury cards use the named 5-star hotels.</td></tr>
+          <tr><td>Who works it out</td><td>The same pricing engine that prices a new itinerary, so a card and the trip it opens can never disagree.</td></tr>
+          <tr><td>How often</td><td>Once a night.</td></tr>
+          <tr><td>Same everywhere</td><td>One route with the same nights shows the same price in every row it appears in. The one exception is the weather row, see there.</td></tr>
+          <tr><td>If it cannot be priced</td><td>Use the middle (median) price customers paid for that route and nights in the last 90 days. If there is none either, the card is dropped.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>The ready itinerary behind each card</h3>
+    <p>A card is a promise that the trip exists. So for every route with nights that can appear on the page, we keep one ready itinerary: hotels, day plans, transfers. It is what the card opens and what the price is worked out on.</p>
+    <ul>
+      <li><b>Built from bookings:</b> at each stop, the hotel booked most at the default level; on each day, the activities booked most by trips on that route. A person reviews it once before it goes live.</li>
+      <li><b>Kept fresh:</b> if a hotel or activity is switched off in Trailix, the ready itinerary swaps in the next most booked one that night.</li>
+      <li><b>How many:</b> about 40 to 60 per large destination. That covers every row on the page.</li>
+    </ul>
+    <div class="find">
+      <b class="t">Different from the prototype</b>
+      <p>In the prototype a card opens the nearest trip in the old catalogue, which may have other places or nights than the card says. In the build, a card must open exactly what it shows.</p>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── Rows defined ───────────────────────── -->
+  <section id="rows">
+    <h2>The itinerary rows, defined</h2>
+    <p class="lead">All nine trip rows in one table. The detail, the reasoning and the real numbers for each are in the next part.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Row</th><th>A card is</th><th>A trip belongs when</th><th>Order</th><th>Looks back</th></tr></thead>
+        <tbody>
+          <tr><td><b>Most booked</b></td><td>A route</td><td>It is one of the routes sold most</td><td>Most trips sold first</td><td>6 months</td></tr>
+          <tr><td><b>Recently booked</b></td><td>A real booking</td><td>It was booked in the last 30 days</td><td>Newest first</td><td>30 days</td></tr>
+          <tr><td><b>Relaxed</b></td><td>A route with nights</td><td>Every stop is 3 nights or more, and there are at least 2 stops</td><td>Most trips sold first</td><td>12 months</td></tr>
+          <tr><td><b>Offbeat</b></td><td>A hidden town, with its best route</td><td>The town is in fewer than 3 in 100 trips, and the content team has picked it</td><td>New picks first, then most sold</td><td>18 months</td></tr>
+          <tr><td><b>Trips with a place</b></td><td>A route</td><td>The route has a stay in the place in view</td><td>Most trips sold first</td><td>6 months</td></tr>
+          <tr><td><b>By weather</b></td><td>A route</td><td>Customers travelled it in the month picked</td><td>Most travelled in that month first</td><td>24 months, by travel month</td></tr>
+          <tr><td><b>On a budget</b></td><td>A route with nights</td><td>Its price falls in the price range picked</td><td>Cheapest first</td><td>12 months</td></tr>
+          <tr><td><b>Luxury Escapes</b></td><td>A route with a named hotel at each stop</td><td>Every stop has a 5-star hotel or a luxury villa</td><td>Most booked routes first</td><td>12 months</td></tr>
+          <tr><td><b>Trips with an activity</b></td><td>A route with nights</td><td>Its ready itinerary includes the activity in view</td><td>Most trips sold first</td><td>6 months</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">A route needs at least <b>10 booked trips</b> in the look-back period to appear in a live row, so one unusual booking never becomes a recommendation. Offbeat and Luxury are the exceptions, explained in their sections. Destinations with few bookings use longer look-backs, see <a href="#dests">destination by destination</a>.</p>
+  </section>
+
+  <!-- ───────────────────────── Section by section ───────────────────────── -->
+  <section id="sections">
+    <h2>Section by section</h2>
+    <p class="lead">Each section in page order. Screenshots are from the Bali prototype.</p>
+
+    <!-- 1 nav -->
+    <div class="part" id="s-nav">
+      <h3>1. Section bar</h3>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>Six tabs that stay at the top while scrolling: Itineraries, Places, Best time, Things to do, Getting there, Reviews. The tab of the section in view is lit. A tap scrolls to that section.</td></tr>
+        <tr><td>Comes from</td><td><span class="chip n">Fixed</span> The same six on every destination.</td></tr>
+        <tr><td>When missing</td><td>If a section is not shown on a destination (for example no places for the Maldives), its tab is not shown either.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 2 photos -->
+    <div class="part" id="s-photos">
+      <h3>2. Photos</h3>
+      <div class="row" data-shots="01-top:Top of the page:Photos, title, rating, intro|01b-gallery:Gallery:Every photo, vibe photos named"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>A swipeable set of large photos, with at most five dots. Back, share and heart on top. A tap on a photo opens the gallery: every photo in a grid, with the vibe photos carrying their name.</td></tr>
+        <tr><td>Comes from</td><td><span class="chip p">Trailix</span> The destination's photo set.</td></tr>
+        <tr><td>Rule</td><td>Up to 28 photos, in this order: the destination's main photo, the vibe photos, photos of its top activities, then up to four traveller photos (only ones with consent). No photo twice. None of the banned subjects.</td></tr>
+        <tr><td>Needed in Trailix</td><td>One main photo per destination that works tall (the page crops it to a tall frame), and an order for the rest.</td></tr>
+        <tr><td>When missing</td><td>A destination needs at least 6 photos to go live. Below that, the page is not published.</td></tr>
+        <tr><td>Heart</td><td>Saves the destination itself to the wishlist.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 3 title -->
+    <div class="part" id="s-title">
+      <h3>3. Title, rating and intro</h3>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>The destination name and flag. The Google rating and number of reviews. An intro of about 60 words, three lines showing, with "Read more".</td></tr>
+        <tr><td>Name, flag, intro</td><td><span class="chip p">Trailix</span> Written by the content team. The intro says what kinds of holiday the place offers and why it is easy for an Indian traveller.</td></tr>
+        <tr><td>Rating and count</td><td><span class="chip n">Google</span> See the finding below. The count is rounded down and shown as "1,000+".</td></tr>
+        <tr><td>Refresh</td><td>Rating and count weekly. Text when the content team changes it.</td></tr>
+      </tbody></table>
+      <div class="find">
+        <b class="t">To decide</b>
+        <p>Google gives one rating for 30 Sundays as a company, not one per destination. The prototype shows a different rating for each destination (Bali 4.6, Vietnam 4.7, Maldives 4.8). Either show the one company rating on every destination, or work out a rating per destination from the reviews that name it. The first is simple and exact. The second needs every review tagged with a destination. Recommendation: company rating now, per destination later.</p>
+      </div>
+    </div>
+
+    <!-- 4 vibes -->
+    <div class="part" id="s-vibes">
+      <h3>4. The vibes</h3>
+      <div class="row" data-shots="02-vibes:The vibes:Views out of plane windows"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>"The Vibes of Bali": a looping row of plane windows, each with a view and a one or two word label (Islands, Temples, Beaches, Rice terraces, Volcanoes, Nightlife). Each window has a blind that can be pulled down. Pull it shut and open it again, and a different photo of the same vibe is there.</td></tr>
+        <tr><td>Comes from</td><td><span class="chip p">Trailix</span> A list of vibes per destination. Each vibe has a label and one to three photos.</td></tr>
+        <tr><td>Rule</td><td>Four to six vibes per destination. A photo must really show its label. A destination with few good photos gets fewer vibes, never a photo of something else. Order is set by the content team. The row loops when there are more than three.</td></tr>
+        <tr><td>On tap</td><td>Opens the gallery at that photo. Pulling the blind does not open anything.</td></tr>
+        <tr><td>When missing</td><td>Fewer than three vibes: the whole band is hidden.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 5 most booked -->
+    <div class="part" id="s-most">
+      <h3>5. Most booked itineraries</h3>
+      <div class="row" data-shots="03-most:Most booked:Rank and trips sold|03b-most-tip:The i:What the row is"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>The eight routes sold most, as ranked cards. Each has a large rank number and "920 trips since May".</td></tr>
+        <tr><td>A card is</td><td>A <b>route</b>. Trips with the same places in the same order count together, whatever their nights.</td></tr>
+        <tr><td>Rank</td><td><span class="chip g">Bookings</span> By the number of booked trips on that route in the last 6 months. A tie goes to the route with the more recent booking.</td></tr>
+        <tr><td>Nights on the card</td><td>The night split booked most for that route in the same period.</td></tr>
+        <tr><td>"Trips since May"</td><td>The real count for the period. Rounded down to the nearest 10 above 100 ("680 trips"), exact below. The month named is the first month of the period, so it moves forward by itself: in December it reads "since June".</td></tr>
+        <tr><td>Counted by</td><td>The date the trip was booked, not the date of travel.</td></tr>
+        <tr><td>To qualify</td><td>At least 10 booked trips in the period.</td></tr>
+        <tr><td>The i says</td><td>"The Bali routes our travellers book most often."</td></tr>
+      </tbody></table>
+
+      <h4>What this row would show for Bali today</h4>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Rank</th><th>Route</th><th class="num">Trips since 1 May</th><th class="num">Share</th><th>Nights shown on the card (most booked split)</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Seminyak, Ubud</td><td class="num">686</td><td class="num">43%</td><td>3N, 2N (239 trips). Next: 3N, 3N (203)</td></tr>
+            <tr><td>2</td><td>Seminyak, Gili Trawangan, Ubud</td><td class="num">156</td><td class="num">10%</td><td>3N, 2N, 3N</td></tr>
+            <tr><td>3</td><td>Seminyak, Nusa Penida, Ubud</td><td class="num">145</td><td class="num">9%</td><td>2N, 1N, 3N</td></tr>
+            <tr><td>4</td><td>Seminyak, Nusa Penida, Gili Trawangan, Ubud</td><td class="num">107</td><td class="num">7%</td><td>2N, 1N, 2N, 3N</td></tr>
+            <tr><td>5</td><td>Ubud, Seminyak</td><td class="num">71</td><td class="num">4%</td><td>3N, 3N</td></tr>
+            <tr><td>6</td><td>Kuta, Ubud</td><td class="num">42</td><td class="num">3%</td><td>3N, 2N</td></tr>
+            <tr><td>7</td><td>Ubud, Nusa Penida, Seminyak</td><td class="num">33</td><td class="num">2%</td><td>3N, 1N, 3N</td></tr>
+            <tr><td>8</td><td>Nusa Dua, Ubud</td><td class="num">31</td><td class="num">2%</td><td>3N, 3N</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">These eight routes are 79 in 100 of all Bali trips booked since May. After them the list thins out fast: the ninth route has 23 trips.</p>
+      <div class="find">
+        <b class="t">Different from the prototype</b>
+        <p>The counts in the prototype (920, 340, 230, 200, 70, 60, 40, 30) are samples, and its order differs slightly: in the real numbers the Gili route is second, ahead of the Nusa Penida route. The build must show real counts.</p>
+      </div>
+    </div>
+
+    <!-- 6 recently booked -->
+    <div class="part" id="s-recent">
+      <h3>6. Recently booked itineraries</h3>
+      <div class="row" data-shots="04-recent:Recently booked:A first name and how long ago"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>Real bookings from the last days. On the photo, a green dot and "Diya booked 2d ago".</td></tr>
+        <tr><td>A card is</td><td>One real booking: its route and its nights, exactly as booked.</td></tr>
+        <tr><td>Which bookings</td><td><span class="chip g">Bookings</span> The eight most recent bookings for this destination in the last 30 days, <b>newest first</b>. If two have the same route and nights, only the newer is shown, so the row is eight different trips.</td></tr>
+        <tr><td>Name</td><td>First name only. Never a surname, photo or city. A booking with no usable first name is skipped.</td></tr>
+        <tr><td>How long ago</td><td>Under a day: "3h ago". Then "yesterday". Then "2d ago" up to 6 days. Then "1w ago" up to 4 weeks. Nothing older than 30 days is shown.</td></tr>
+        <tr><td>Price</td><td><span class="chip b">Pricing</span> Today's price for that route and nights, by the card price rule. <b>Not</b> what that customer paid.</td></tr>
+        <tr><td>Left out</td><td>Cancelled bookings, tests, and a booking made in the last hour (it may still be reversed).</td></tr>
+        <tr><td>Refresh</td><td>Every hour.</td></tr>
+        <tr><td>When missing</td><td>Fewer than two bookings in 30 days: the row is hidden.</td></tr>
+        <tr><td>The i says</td><td>"Bali trips other travellers booked with us lately."</td></tr>
+      </tbody></table>
+      <div class="find">
+        <b class="t">What the bookings say</b>
+        <p>Bookings in the last 30 days: Thailand 362, Vietnam 343, Bali 263, Maldives 81, Mauritius 73, New Zealand 23, Japan 18, Sri Lanka 0. So "3h ago" is honest for the big three (about nine Bali bookings a day), the row will run in days and weeks for New Zealand, and it will be hidden for Sri Lanka today.</p>
+      </div>
+      <div class="find">
+        <b class="t">To decide</b>
+        <p>Showing a customer's first name beside their booking needs their agreement. Either add a line to the booking terms, or show the row without names ("Booked 3h ago"). The prototype shows the cards in no particular order; the build should show the newest first.</p>
+      </div>
+    </div>
+
+    <!-- 7 wishlist -->
+    <div class="part" id="s-wish">
+      <h3>7. Wishlist</h3>
+      <div class="row" data-shots="05-wishlist:With saves:Counts and Swipe through more|05b-wishlist-empty:No saves yet:Start your wishlist"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows, with saves</td><td>"Your Bali wishlist": a collage of what they saved, counts by kind (5 regions, 2 stays, 3 things to do, 1 place to eat), "See all", and "Swipe through more of Bali".</td></tr>
+        <tr><td>Shows, no saves</td><td>"Start your Bali wishlist": a small moving stack of cards, one line on what to do, and "Glimpses of Bali".</td></tr>
+        <tr><td>Comes from</td><td><span class="chip a">Customer</span> Their saved items for this destination. The four kinds counted are regions, stays, things to do and places to eat. Saved trips are kept but not counted here.</td></tr>
+        <tr><td>Collage</td><td>Photos of their three most recent saves.</td></tr>
+        <tr><td>See all</td><td>Opens their wishlist board for this destination.</td></tr>
+        <tr><td>Swipe through / Glimpses</td><td><span class="chip p">Trailix</span> Opens a full-screen deck of the destination's places, stays and things to do, one at a time. Swipe right to save, left to skip. The deck leaves out what they already saved.</td></tr>
+        <tr><td>Not signed in</td><td>Shows the "no saves" version. A save asks them to sign in first.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 8 relaxed -->
+    <div class="part" id="s-relaxed">
+      <h3>8. Relaxed itineraries</h3>
+      <div class="row" data-shots="06-relaxed:Relaxed:Fewer hotel changes"></div>
+      <p>The row promises "fewer hotel changes, more time to slow down". So the definition should be about exactly that: how long the trip stays in each place.</p>
+      <div class="note"><p><b>A trip is Relaxed when every stop is three nights or more, and it has at least two stops.</b></p></div>
+      <table class="spec"><tbody>
+        <tr><td>A card is</td><td>A <b>route with nights</b>. Relaxed depends on nights, so the same route can be relaxed at 3N and 3N and not relaxed at 3N and 2N.</td></tr>
+        <tr><td>Order</td><td><span class="chip g">Bookings</span> Most booked first, over the last 12 months.</td></tr>
+        <tr><td>To qualify</td><td>At least 5 booked trips with those exact nights in the period.</td></tr>
+        <tr><td>The i says</td><td>"Fewer hotel changes, more time to slow down."</td></tr>
+        <tr><td>When missing</td><td>Fewer than two qualifying trips: the row is hidden.</td></tr>
+      </tbody></table>
+
+      <h4>Why this definition</h4>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Definition considered</th><th>What happens with Bali bookings</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td><b>Every stop 3 nights or more</b></td><td>396 of 1,606 trips (25 in 100). A clear, slower quarter of what we sell.</td><td><span class="chip g">Recommended</span></td></tr>
+            <tr><td>Three nights a stop on average</td><td>545 trips (34 in 100). But it lets in trips like 5 nights then 1 night, and a one-night stop is the opposite of relaxed.</td><td>Too loose</td></tr>
+            <tr><td>Few activities a day</td><td>Bali trips have a tour on about 6 days in 10, and almost every trip sits close to that. It does not separate trips well, and the hours on activities are not recorded reliably.</td><td>Not yet</td></tr>
+            <tr><td>A "Relaxed" label set by hand on each trip</td><td>Works for the old catalogue, but there is no such label on booked trips, and it would not keep up with what sells.</td><td>Only where bookings are thin</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">For context: the typical Bali trip stays 2.5 nights a stop, and 25 in 100 trips have a one-night stop.</p>
+
+      <h4>What this row would show for Bali today</h4>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>#</th><th>Route with nights</th><th class="num">Trips since 1 May</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Seminyak 3N, Ubud 3N</td><td class="num">203</td></tr>
+            <tr><td>2</td><td>Seminyak 4N, Ubud 3N</td><td class="num">72</td></tr>
+            <tr><td>3</td><td>Ubud 3N, Seminyak 3N</td><td class="num">23</td></tr>
+            <tr><td>4</td><td>Seminyak 3N, Ubud 4N</td><td class="num">19</td></tr>
+            <tr><td>5</td><td>Nusa Dua 3N, Ubud 3N</td><td class="num">15</td></tr>
+            <tr><td>6</td><td>Seminyak 4N, Ubud 4N</td><td class="num">8</td></tr>
+            <tr><td>7</td><td>Kuta 3N, Ubud 3N</td><td class="num">7</td></tr>
+            <tr><td>8</td><td>Ubud 4N, Seminyak 4N</td><td class="num">6</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted">This is very close to what the prototype shows, which is a good sign that the rule matches the intent. Note that relaxed Bali trips are almost all two-stop trips. A three-stop trip at 3 nights each is 9 nights, and few customers go that long.</p>
+      <p><b>The number of nights is a setting per destination.</b> Three is right for Bali, Thailand and Vietnam. A road-trip destination such as New Zealand, where trips have five or more stops, may need "no one-night stops" instead. See <a href="#questions">open questions</a>.</p>
+    </div>
+
+    <!-- 9 offbeat -->
+    <div class="part" id="s-offbeat">
+      <h3>9. Offbeat</h3>
+      <div class="row" data-shots="07-offbeat:Offbeat band:A hidden stop on each card"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>A dark green band: "Offbeat Bali. Real trips with a stop most Bali itineraries skip." Tall cards, each for one hidden town: a count tag ("1 in 84 Bali trips"), the town name, one line about it, then a route through it with price and nights. A traveller quote sits under the row.</td></tr>
+        <tr><td>A card is</td><td>One <b>hidden town</b>, shown with one route that goes through it.</td></tr>
+        <tr><td>Which towns</td><td><span class="chip p">Trailix</span> <span class="chip g">Bookings</span> A town can be offbeat when fewer than 3 in 100 booked trips stay there (last 18 months). From those, the content team picks the ones worth showing and marks them Offbeat in Trailix. Both are needed: the numbers say it is rare, a person says it is good.</td></tr>
+        <tr><td>The count tag</td><td><span class="chip g">Bookings</span> The real count, worded two ways. At 1 in 100 trips or more: "1 in 45 Bali trips". Below that: "Only 6 trips in 18 months". Zero trips: no tag, the card says "New".</td></tr>
+        <tr><td>The line</td><td><span class="chip p">Trailix</span> The town's one-line description, at most 60 letters.</td></tr>
+        <tr><td>The route</td><td>If the town has 5 or more booked trips: the route booked most that includes it. Otherwise: a route the team builds and approves, because one or two bookings are not enough to copy from.</td></tr>
+        <tr><td>Order</td><td>Towns the content team marks "new" first (at most two), then by trips sold.</td></tr>
+        <tr><td>Kicker and quote</td><td><span class="chip p">Trailix</span> "NEW · TRENDING ON OUR INSTAGRAM" is a switch per destination. The quote is one real review that mentions an offbeat stop, with the name as on the review. Both optional.</td></tr>
+        <tr><td>When missing</td><td>Fewer than two offbeat towns with a route: the whole band is hidden.</td></tr>
+      </tbody></table>
+      <h4>What the bookings say for Bali (3,322 trips booked in the last 18 months)</h4>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Town</th><th class="num">Trips with a stay</th><th>Tag it would carry</th><th>Enough to copy a route from?</th></tr></thead>
+          <tbody>
+            <tr><td>Sidemen (with Selat, the same valley)</td><td class="num">73</td><td>1 in 45 Bali trips</td><td>Yes</td></tr>
+            <tr><td>Sebatu</td><td class="num">6</td><td>Only 6 trips in 18 months</td><td>Just</td></tr>
+            <tr><td>Kintamani</td><td class="num">4</td><td>Only 4 trips in 18 months</td><td>No, team builds it</td></tr>
+            <tr><td>Munduk</td><td class="num">3</td><td>Only 3 trips in 18 months</td><td>No, team builds it</td></tr>
+            <tr><td>Nusa Lembongan</td><td class="num">3</td><td>Only 3 trips in 18 months</td><td>No, team builds it</td></tr>
+            <tr><td>Amed</td><td class="num">1</td><td>Only 1 trip in 18 months</td><td>No, team builds it</td></tr>
+            <tr><td>Lovina</td><td class="num">1</td><td>Only 1 trip in 18 months</td><td>No, team builds it</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="find">
+        <b class="t">Different from the prototype</b>
+        <ul>
+          <li>The prototype's tags are worked out on 6,053 Bali trips. Our booking records hold 3,322 booked Bali trips in 18 months. Its town counts are also higher than the records show (Munduk 6 against 3, Kintamani 8 against 4). The build must work the tags out fresh.</li>
+          <li>The prototype shows Sidemen and Selat as two towns. They are the same valley and no trip has both. They should be one card, which leaves seven Bali towns.</li>
+          <li>Canggu (60 trips) and Uluwatu (60 trips) are each under 2 in 100 trips, so by the numbers they qualify. They are well-known names, so the content team would likely leave them out. This is why a person has the final say.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 10 explore -->
+    <div class="part" id="s-explore">
+      <h3>10. Explore: the map, the places, and trips with a place</h3>
+      <div class="row" data-shots="08-explore:Explore Bali:Map and place cards|08b-explore-trips:Trips with Ubud:Follows the place in view"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>A map with a pin for each place, and only our places named on it. Under it, a looping row of place cards. The card in the middle is the place "in view": its pin lights up, and the row below becomes "Trips with Ubud".</td></tr>
+        <tr><td>A place card</td><td><span class="chip p">Trailix</span> Photo, name, how long to stay ("2-3 nights" or "Day trip"), up to three tags (Rice terraces, Yoga, Art), a heart, and "9 activities to do" which opens the place's own page.</td></tr>
+        <tr><td>Which places</td><td>The places marked "show on destination page" in Trailix, at most eight. Suggested by bookings (the share of trips that stay there), confirmed by the content team.</td></tr>
+        <tr><td>Order</td><td>By the share of booked trips that stay there, highest first. The content team can pin a place higher.</td></tr>
+        <tr><td>How long to stay</td><td><span class="chip g">Bookings</span> The range most trips stay there (the middle half of bookings), for example "2-3 nights". A place nobody stays overnight in shows "Day trip".</td></tr>
+        <tr><td>Activity count</td><td><span class="chip p">Trailix</span> The number of live activities attached to that place. It must equal the number on the place's own page.</td></tr>
+        <tr><td>Map</td><td>Each place needs its position. The map zooms to fit all the pins. A place a flight away (Labuan Bajo for Bali) is marked "off the map" so it does not shrink everything else. The map cannot be dragged or zoomed.</td></tr>
+        <tr><td>Trips with a place</td><td><span class="chip g">Bookings</span> Routes with a stay in that place, most booked first, up to eight. Same card and price as everywhere else.</td></tr>
+        <tr><td>The i says</td><td>"Trips that stay in the place shown above."</td></tr>
+        <tr><td>When missing</td><td>A place with no trips still shows its card; only the trips row under it is hidden. Fewer than two places: the whole section is hidden.</td></tr>
+      </tbody></table>
+      <div class="find">
+        <b class="t">What the bookings say for Bali (share of trips with a stay, last 18 months)</b>
+        <p>Ubud 98 in 100 · Seminyak 85 · Nusa Penida 31 · Gili Trawangan 27 · Kuta 8 · Nusa Dua 8 · Sidemen 2 · Uluwatu 2 · Canggu 2 · Labuan Bajo 5 trips in all · Sanur none.</p>
+        <p>The prototype shows Ubud, Seminyak, Sanur, Canggu, Uluwatu, Nusa Penida, Gili Trawangan and Labuan Bajo. Two things to settle: Kuta and Nusa Dua are our fifth and sixth most stayed-in places and are not on the list, while Sanur and Labuan Bajo are on it with almost no bookings. A place with no bookings will always have an empty "Trips with" row.</p>
+      </div>
+    </div>
+
+    <!-- 11 weather -->
+    <div class="part" id="s-weather">
+      <h3>11. Itineraries by weather</h3>
+      <div class="row" data-shots="09-weather:Opens on this month:November, off season|09b-weather-july:July picked:Peak season, other trips"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>Twelve bars, one a month, as tall as that month's rain. Wet months are blue, dry months sand. Under them: "Taller bar = more rain" and "Dry season: Apr to Oct". Tap a month to see its temperature, its season, a line about its weather, and trips for it.</td></tr>
+        <tr><td>Rain and temperature</td><td><span class="chip p">Trailix</span> Long-term monthly averages for the destination: rain, lowest and highest temperature. Loaded once, they do not change.</td></tr>
+        <tr><td>Sky and weather line</td><td>Each month is one of four: sunny ("Dry, sunny days."), cloudy ("Mostly dry, with a shower here and there."), light rain ("Some rain, worth packing for."), rainy ("Afternoon downpours."). Set from the month's rain. Sunny and cloudy months are the "dry season".</td></tr>
+        <tr><td>Season</td><td>Peak, Mid or Off, from our own season calendar, the same one the planner and pricing use. With a line: "Highest demand, peak rates", "Fewer crowds, better rates", "Quietest time, base rates".</td></tr>
+        <tr><td>Month it opens on</td><td><span class="chip a">Customer</span> Their travel month if they have told us (in the lead form or a plan). Otherwise the current month.</td></tr>
+        <tr><td>Trips for the month</td><td><span class="chip g">Bookings</span> The routes customers actually <b>travelled</b> in that month, most travelled first, over the last 24 months. Up to eight.</td></tr>
+        <tr><td>Safety rule</td><td><span class="chip p">Trailix</span> A place can carry "avoid in" months (for example a boat crossing in rough-sea months). A route through it is left out in those months. Set by the operations team, used sparingly.</td></tr>
+        <tr><td>Price</td><td><span class="chip b">Pricing</span> The price for travel in the month picked, since the customer has told us when. This is the one row where a card may show a different price from other rows. See <a href="#questions">open questions</a>.</td></tr>
+        <tr><td>The i says</td><td>"Trips that suit the weather of the month you pick."</td></tr>
+        <tr><td>When missing</td><td>A month with fewer than two routes shows the top Most booked routes instead. A destination with no weather data: the section is hidden.</td></tr>
+      </tbody></table>
+      <div class="find">
+        <b class="t">What the bookings say, and why the rule differs from the prototype</b>
+        <p>The prototype uses a hard rule for Bali: in wet months only trips that stay on the mainland, in dry months only trips with an island. Real travel is not that clean. Of Bali trips that travelled in the wet months (November to January), 35 in 100 still included Nusa Penida or the Gilis. In the dry months it was 41 to 49 in 100, so more than half of dry-season trips had no island at all. A hard rule would hide the most booked route (Seminyak, Ubud) for seven months of the year. Ranking by what people travelled in that month keeps the lean toward islands in dry months without hiding anything.</p>
+        <p class="muted">Based on 2,224 Bali trips with a recorded travel date. Older trips have no clean travel date, see <a href="#build">how to build the data</a>.</p>
+      </div>
+    </div>
+
+    <!-- 12 budget -->
+    <div class="part" id="s-budget">
+      <h3>12. On a budget</h3>
+      <div class="row" data-shots="10-budget:Under ₹40K:The first range|10b-budget-2:₹40-50K:The next range"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>"Bali on a budget", with price ranges as pills under the title: Under ₹40K, ₹40-50K, ₹50-60K. One is always on. The cards are the trips in that range.</td></tr>
+        <tr><td>A card is</td><td>A <b>route with nights</b>, priced at the lowest hotel level we sell.</td></tr>
+        <tr><td>Which trips</td><td><span class="chip g">Bookings</span> <span class="chip b">Pricing</span> Every route with nights that has at least 5 booked trips in the last 12 months, each with its current price.</td></tr>
+        <tr><td>The ranges</td><td>Worked out from the prices, not typed in:
+          <ul>
+            <li>Steps of ₹10,000. Steps of ₹50,000 once the cheapest trip is over ₹1 lakh.</li>
+            <li>The first range starts at the cheapest trip and reads "Under ₹40K".</li>
+            <li>A range needs at least two trips. If it has fewer it joins the next one ("₹30-50K").</li>
+            <li>At most four ranges. Ranges never overlap, so a trip sits in exactly one.</li>
+          </ul></td></tr>
+        <tr><td>Where it stops</td><td>Recommended: the last range ends at the middle price customers pay for the destination. Above that it is not a budget trip. See the finding below.</td></tr>
+        <tr><td>Order</td><td>Cheapest first inside a range. Up to eight.</td></tr>
+        <tr><td>The i says</td><td>"Bali trips under ₹40K per person." or "Bali trips at ₹40-50K per person.", for the range picked.</td></tr>
+        <tr><td>When missing</td><td>Fewer than two ranges: no pills, just the eight cheapest trips, and the i says "Our lowest-priced Bali trips, under ₹40K per person."</td></tr>
+      </tbody></table>
+      <div class="find">
+        <b class="t">What the bookings say for Bali (trips booked since May, price per person without flights)</b>
+        <p>Under ₹40K: 33 in 100 trips · ₹40-50K: 25 · ₹50-60K: 18 · ₹60-80K: 15 · over ₹80K: 9. The middle trip costs about ₹47,000 a person.</p>
+        <p>So the prototype's first two ranges are well placed: together they are 58 in 100 of what we sell. The third, ₹50-60K, is above the middle price. Calling that "budget" may read oddly, which is why the recommendation is to stop at the middle price.</p>
+        <p class="muted">Approximate: it assumes two travellers a trip, because the number of travellers is not held beside the price today.</p>
+      </div>
+    </div>
+
+    <!-- 13 luxury -->
+    <div class="part" id="s-luxury">
+      <h3>13. Luxury Escapes</h3>
+      <div class="row" data-shots="11-luxury:Luxury Escapes:The 5-star hotel at each stop"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>A gold band: "5-STAR HOTELS ONLY. Luxury Escapes. Every night in a 5-star resort or private pool villa." Each card names the hotel at every stop, with its stars, under an "Every stay" tag.</td></tr>
+        <tr><td>A card is</td><td>A <b>route with nights and a named hotel at each stop</b>.</td></tr>
+        <tr><td>Which routes</td><td><span class="chip g">Bookings</span> Start from the most booked routes for the destination, in order.</td></tr>
+        <tr><td>Which hotels</td><td><span class="chip p">Trailix</span> <span class="chip g">Bookings</span> At each stop, the 5-star hotel (or villa marked Luxury) booked most in that place over the last 12 months, with a guest rating of 8.5 or more. A route is skipped if any stop has no such hotel.</td></tr>
+        <tr><td>Variety</td><td>A hotel appears on one card only. If the top hotel is taken, the next most booked is used. That is how eight cards show sixteen or more different hotels.</td></tr>
+        <tr><td>Photo</td><td><span class="chip p">Trailix</span> The main photo of the first hotel.</td></tr>
+        <tr><td>Price</td><td><span class="chip b">Pricing</span> The ready itinerary priced with exactly these hotels.</td></tr>
+        <tr><td>Review</td><td>Hotels named on the page are a brand statement. A person approves the list once, and again whenever it changes.</td></tr>
+        <tr><td>When missing</td><td>Fewer than two cards: the band is hidden.</td></tr>
+      </tbody></table>
+      <div class="find">
+        <b class="t">What the bookings say for Bali (1,606 trips booked since May)</b>
+        <ul>
+          <li>Only <b>45 trips (3 in 100)</b> had a 5-star hotel at every stop. Spread over routes and nights, the most booked one has 5 trips. A live "most booked luxury trips" row cannot be filled, which is why the row is built from top routes and top hotels instead.</li>
+          <li><b>528 trips (33 in 100)</b> had a 5-star hotel at one stop or more. So there is plenty to learn which 5-star hotels customers pick in each place.</li>
+          <li><b>339 trips (21 in 100)</b> have a hotel with no star rating recorded. These are mostly private pool villas on our own contracts, and hotels the guest booked themselves. Many of the villas are exactly what this row should show. They need a star rating or a Luxury mark in Trailix before the row can find them.</li>
+        </ul>
+      </div>
+      <div class="find">
+        <b class="t">Different from the prototype</b>
+        <p>The hotels in the prototype are samples chosen by name (The Mulia, Capella Ubud, Mandapa). Some may not be hotels we sell or can price. The build shows only hotels we have booked.</p>
+      </div>
+    </div>
+
+    <!-- 14 things to do -->
+    <div class="part" id="s-todo">
+      <h3>14. Things to do, and trips with an activity</h3>
+      <div class="row" data-shots="12-todo:Things to do:Five activities, See all 38|12b-todo-trips:Trips with Sacred Monkey Forest:Follows the activity in view"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>Five tall activity cards in a looping row: photo, name, place, heart. "See all 38" opens the full list. The card in the middle is "in view", and the row below becomes "Trips with Sacred Monkey Forest".</td></tr>
+        <tr><td>Which activities</td><td><span class="chip p">Trailix</span> Live activities for the destination that have a photo. Transfers and free days are not activities.</td></tr>
+        <tr><td>The five</td><td><span class="chip g">Bookings</span> The most booked over the last 12 months, with two limits: at most two from one place, so the row covers the destination; and activities that have trips to show come first.</td></tr>
+        <tr><td>Name on the card</td><td><span class="chip p">Trailix</span> A short display name ("Sacred Monkey Forest"), not the long selling title. Needs a field in Trailix.</td></tr>
+        <tr><td>Photo</td><td>One per activity, no photo twice in the row.</td></tr>
+        <tr><td>On tap</td><td>A tap on the middle card opens the activity's own screen. A tap on a side card brings it to the middle.</td></tr>
+        <tr><td>See all</td><td>Every live activity with a photo, most booked first. The number on the button is the length of this list.</td></tr>
+        <tr><td>Trips with an activity</td><td><span class="chip g">Bookings</span> Routes with nights whose ready itinerary includes that activity, most booked first, up to eight.</td></tr>
+        <tr><td>The i says</td><td>"Trips that include the activity shown above."</td></tr>
+        <tr><td>Never shown</td><td>Activities we tell travellers to skip (the Bali swing, the Handara gate), in name or photo.</td></tr>
+        <tr><td>When missing</td><td>An activity with no trips: only the trips row under it is hidden. Fewer than three activities: the section is hidden.</td></tr>
+      </tbody></table>
+      <div class="find">
+        <b class="t">Different from the prototype</b>
+        <p>For Bali the prototype shows, under an activity, every trip that stays in the activity's town. So "Trips with Sacred Monkey Forest" is really "trips that stay in Ubud", which is 98 in 100 Bali trips, and the row is the same for every Ubud activity. The build should show trips that actually include the activity.</p>
+      </div>
+    </div>
+
+    <!-- 15 getting there -->
+    <div class="part" id="s-getting">
+      <h3>15. Getting there</h3>
+      <div class="row" data-shots="13-getting:Flights and airports:Pick your city|13b-getting-2:Visa and money:With the date of the rates"></div>
+      <table class="spec"><tbody>
+        <tr><td>Flights</td><td><span class="chip p">Trailix</span> A pill for each Indian city we list (three or four per destination). For the city picked: the two airport codes, the flying time ("about 7 hrs"), and "Direct" or "1 layover". If no city flies direct, a line says "No direct flights from India".</td></tr>
+        <tr><td>City picked first</td><td><span class="chip a">Customer</span> Their departure city if we know it and it is listed. Otherwise the first city in the list.</td></tr>
+        <tr><td>Airports</td><td><span class="chip p">Trailix</span> Each international airport with one line ("Bali's only international airport, in the south").</td></tr>
+        <tr><td>Visa</td><td><span class="chip p">Trailix</span> A title ("Visa on arrival") and two short lines: how long you can stay and how to get it. Also a short label ("On arrival") reused in Compare and in the first question.</td></tr>
+        <tr><td>Money</td><td><span class="chip p">Trailix</span> Currency name, two conversions written the way people say them ("₹1 = Rp 188", "$1 = Rp 16,500"), one line of advice, and "Rates as of November 2026".</td></tr>
+        <tr><td>Kept right</td><td>Visa rules change often and a wrong one costs a customer their trip. Each destination's visa lines carry a "last checked" date. Operations re-checks every month; if a check is more than 45 days old, the team is alerted. Currency rates refresh on the first of each month and the date under them updates by itself. Flight facts are checked every quarter.</td></tr>
+        <tr><td>Prices</td><td>No flight prices here. They change too fast to be shown as a fact on this page.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 16 sunday school -->
+    <div class="part" id="s-school">
+      <h3>16. Sunday School</h3>
+      <div class="row" data-shots="14-school:Sunday School:Bali activities, compared"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>"Sunday School · Learn first, Book second. Bali activities, compared." A row of short videos, each with a cover, a length and a title.</td></tr>
+        <tr><td>Comes from</td><td><span class="chip p">Trailix</span> Our own videos, each tagged with a destination and a topic.</td></tr>
+        <tr><td>Rule</td><td>Up to six videos tagged to this destination, newest first. The same block as on the home page, filtered to the destination.</td></tr>
+        <tr><td>On tap</td><td>Plays the video.</td></tr>
+        <tr><td>When missing</td><td>Fewer than two videos: the section is hidden. In the prototype the videos are placeholders made from activity names; they do not play.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 17 compare -->
+    <div class="part" id="s-compare">
+      <h3>17. Compare with similar places</h3>
+      <div class="row" data-shots="15-compare:Compare:Bali beside Thailand and Vietnam"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>A small table: this destination and two others side by side. A tap on another destination opens its page.</td></tr>
+        <tr><td>Which two</td><td><span class="chip p">Trailix</span> Set per destination by the team. Bali: Thailand, Vietnam. Maldives: Mauritius, Bali.</td></tr>
+        <tr><td>Trips from</td><td><span class="chip b">Pricing</span> The same number as the bottom bar of each destination's own page.</td></tr>
+        <tr><td>Flight from Delhi</td><td>The Delhi line from each destination's Getting there. Shown from the customer's city instead when we know it and all three destinations list it.</td></tr>
+        <tr><td>Visa</td><td>The short visa label from Getting there.</td></tr>
+        <tr><td>Best months</td><td>The peak months from our season calendar, written as a range ("May to Sep").</td></tr>
+        <tr><td>Rule</td><td>Nothing in this table is typed in for this table. Every cell is reused from elsewhere on the page, so the two can never disagree.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 18 faq -->
+    <div class="part" id="s-faq">
+      <h3>18. Common questions</h3>
+      <div class="row" data-shots="16-faq:Common questions:The first one open"></div>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>Five questions, the first one open: Are flights and visa included in the price? Can I go solo, or with family and friends? What kind of hotels can I expect? How do payments work? Can I change the plan after booking?</td></tr>
+        <tr><td>Comes from</td><td><span class="chip p">Trailix</span> One set of questions for all destinations. The answers have blanks filled per destination: its name, and its visa line in the first answer.</td></tr>
+        <tr><td>Rule</td><td>The visa sentence is taken from Getting there, not typed again. A destination can add up to two questions of its own (for example seaplanes for the Maldives).</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 19 reviews -->
+    <div class="part" id="s-reviews">
+      <h3>19. Traveller reviews</h3>
+      <div class="row" data-shots="17-reviews:Traveller reviews:Rating, liked, photos, reviews"></div>
+      <table class="spec"><tbody>
+        <tr><td>Rating card</td><td><span class="chip n">Google</span> The same rating and count as under the title, with "Verified on Google".</td></tr>
+        <tr><td>Liked / Didn't like</td><td><span class="chip n">Feedback</span> Three things travellers liked and two they did not ("Long drives between areas", "Crowds at the popular spots"). Summarised from our own post-trip feedback and reviews for this destination, then approved by a person. Refreshed every quarter. The two honest negatives are deliberate and must stay.</td></tr>
+        <tr><td>Traveller photos</td><td><span class="chip p">Trailix</span> Up to six photos from customers who agreed to share, each with the names as given ("Ayushi &amp; Kaustubh") and the destination.</td></tr>
+        <tr><td>Reviews</td><td><span class="chip n">Google</span> Three reviews that mention this destination: name, stars, text. Four stars and above, at least 80 letters long, newest first, reviewed by a person. Never one that praises something we tell travellers to skip.</td></tr>
+        <tr><td>When missing</td><td>No photos: the photo row is hidden. Fewer than two reviews for the destination: show company-wide reviews instead.</td></tr>
+      </tbody></table>
+    </div>
+
+    <!-- 20 bar -->
+    <div class="part" id="s-bar">
+      <h3>20. Bottom bar</h3>
+      <table class="spec"><tbody>
+        <tr><td>Shows</td><td>Always on screen: a line of reassurance ("Our team builds the trip with you. Nothing is booked yet."), "Trips from ₹49K/person", and the one pink button, "Plan my trip".</td></tr>
+        <tr><td>Trips from</td><td><span class="chip b">Pricing</span> The lowest card price among the destination's Most booked routes. Not the cheapest trip that could ever be built, so the number is one a customer is likely to end up near. Shown short: ₹49K, ₹1.65L.</td></tr>
+        <tr><td>Plan my trip</td><td>Opens trip planning with this destination already chosen. For the Maldives it opens the Maldives trip form.</td></tr>
+      </tbody></table>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── Build ───────────────────────── -->
+  <section id="build">
+    <h2>How to build the data</h2>
+    <p class="lead">The page should not work anything out while a customer waits. One job runs each night, prepares every row for every destination, and stores the result. The app asks for a destination and gets the whole page back, ready to show.</p>
+    <div class="flow">
+      <div class="step"><span class="n">1</span><b>Trip summaries</b><p>One clean line for every booked trip.</p></div>
+      <div class="step"><span class="n">2</span><b>Route table</b><p>Trips added up by route, and by route with nights.</p></div>
+      <div class="step"><span class="n">3</span><b>Ready itineraries</b><p>One bookable itinerary for each route that can appear.</p></div>
+      <div class="step"><span class="n">4</span><b>Prices</b><p>Each ready itinerary priced by the pricing engine.</p></div>
+      <div class="step"><span class="n">5</span><b>The page</b><p>Rows picked by the rules, joined with Trailix content, stored per destination.</p></div>
+    </div>
+
+    <h3>Step 1. A summary of every booked trip</h3>
+    <p>Everything starts here. Today these facts sit inside the full itinerary of each booking and have to be dug out. They should be written once, cleanly, when a trip is booked or changed.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Fact</th><th>Used by</th><th>State today</th></tr></thead>
+        <tbody>
+          <tr><td>Destination</td><td>Everything</td><td><span class="chip g">There</span> Needs the spellings tidied to one name each.</td></tr>
+          <tr><td>Booked date, and whether cancelled</td><td>Every look-back period, Recently booked</td><td><span class="chip g">There</span></td></tr>
+          <tr><td>Stops in order: place and nights</td><td>Routes, Relaxed, Offbeat, Places</td><td><span class="chip a">Needs work</span> There, but the place is typed text with several spellings. Each stop should point to a Trailix place.</td></tr>
+          <tr><td>Hotel at each stop, with star level</td><td>Luxury</td><td><span class="chip a">Needs work</span> No star level on 21 in 100 Bali trips (our contracted villas, guest-booked hotels).</td></tr>
+          <tr><td>Activities on each day</td><td>Things to do order, Trips with an activity</td><td><span class="chip g">There</span></td></tr>
+          <tr><td>Travel start date</td><td>Itineraries by weather</td><td><span class="chip a">Needs work</span> A clean date only on newer trips. Older ones need it brought over from the sales system.</td></tr>
+          <tr><td>Number of travellers</td><td>Price per person, Budget</td><td><span class="chip a">Needs work</span> Not held beside the price today.</td></tr>
+          <tr><td>Price paid, without flights</td><td>Fallback card price, Budget ranges</td><td><span class="chip g">There</span></td></tr>
+          <tr><td>Customer first name</td><td>Recently booked</td><td><span class="chip g">There</span> Consent to show it is an open question.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Step 2. The route table</h3>
+    <p>From the summaries, for every destination, one line per route and one per route with nights:</p>
+    <ul>
+      <li>Trips booked in the last 30 days, 6 months, 12 months, 18 months.</li>
+      <li>Trips travelled in each of the twelve months (last 24 months).</li>
+      <li>Most booked night split, for a route.</li>
+      <li>Whether every stop is 3 nights or more (Relaxed).</li>
+      <li>Which places it stays in, and whether any is marked Offbeat.</li>
+      <li>The most recent booking, with first name and time.</li>
+    </ul>
+    <p>And one line per place: the share of trips that stay there and how long they stay. And one per hotel and per activity: how often it was booked.</p>
+
+    <h3>Step 3 and 4. Ready itineraries and their prices</h3>
+    <p>For every route with nights that passes a row's rule, make sure a ready itinerary exists (see <a href="#card">the trip card</a>), then price it for the coming 90 days and for each of the twelve months. A new route that climbs into a row gets its ready itinerary built automatically and waits for a person's approval before it shows. Until then the row shows the next route down.</p>
+
+    <h3>Step 5. The page, ready to show</h3>
+    <p>Pick each row by its rule, attach photos and text from Trailix, and store one finished page per destination. On top of that page, the app adds only what is personal: the wishlist, the customer's city, their travel month.</p>
+
+    <h3>When things refresh</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>What</th><th>How often</th></tr></thead>
+        <tbody>
+          <tr><td>Recently booked</td><td>Every hour</td></tr>
+          <tr><td>All other trip rows, counts, prices, "Trips from"</td><td>Every night</td></tr>
+          <tr><td>Photos, vibes, places, text</td><td>As soon as the content team publishes a change in Trailix</td></tr>
+          <tr><td>Google rating and count</td><td>Every week</td></tr>
+          <tr><td>Currency rates</td><td>First of each month</td></tr>
+          <tr><td>Visa lines</td><td>Checked by a person every month</td></tr>
+          <tr><td>Liked and didn't like, the three reviews</td><td>Every quarter</td></tr>
+          <tr><td>Weather averages, season calendar</td><td>Once a year</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">If the nightly job fails, the page keeps showing yesterday's result. It never shows an empty or half-built page.</p>
+  </section>
+
+  <!-- ───────────────────────── Trailix ───────────────────────── -->
+  <section id="trailix">
+    <h2>What Trailix must hold</h2>
+    <p class="lead">A checklist for the content team, by what each item is attached to. "New" means the page needs it and, as far as we could see, Trailix does not hold it in this form yet. To be confirmed with the Trailix team.</p>
+    <div class="grid2">
+      <div class="box">
+        <b class="t">For each destination</b>
+        <ul>
+          <li>Name, flag, intro (about 60 words)</li>
+          <li>Main photo that works tall, and the ordered photo set</li>
+          <li>Vibes: label and one to three photos each <span class="chip a">New</span></li>
+          <li>Flights from Indian cities: city, airports, time, direct or not, a note <span class="chip a">New</span></li>
+          <li>Airports with one line each <span class="chip a">New</span></li>
+          <li>Visa: title, two lines, short label, last checked date <span class="chip a">New</span></li>
+          <li>Money: currency, two conversions, advice line <span class="chip a">New</span></li>
+          <li>Monthly rain and temperature; season calendar</li>
+          <li>The two destinations to compare with <span class="chip a">New</span></li>
+          <li>Liked (3) and didn't like (2) <span class="chip a">New</span></li>
+          <li>Extra questions, if any; the Offbeat kicker switch and quote <span class="chip a">New</span></li>
+          <li>The Relaxed nights setting <span class="chip a">New</span></li>
+        </ul>
+      </div>
+      <div class="box">
+        <b class="t">For each place</b>
+        <ul>
+          <li>Name, and the other spellings that mean the same place <span class="chip a">New</span></li>
+          <li>Position on the map</li>
+          <li>Photo, and a one-line description</li>
+          <li>Up to three tags</li>
+          <li>"Show on destination page", and a pinned order if wanted <span class="chip a">New</span></li>
+          <li>"Offbeat", and "new" <span class="chip a">New</span></li>
+          <li>"Off the map" for places a flight away <span class="chip a">New</span></li>
+          <li>"Avoid in" months <span class="chip a">New</span></li>
+        </ul>
+        <b class="t" style="margin-top:12px">For each hotel</b>
+        <ul>
+          <li>The place it is in, as a Trailix place</li>
+          <li>Star level for every hotel, our contracted villas included</li>
+          <li>"Luxury" mark for villas without a star level <span class="chip a">New</span></li>
+          <li>Guest rating, main photo</li>
+        </ul>
+        <b class="t" style="margin-top:12px">For each activity</b>
+        <ul>
+          <li>Short display name <span class="chip a">New</span></li>
+          <li>The place it belongs to, a photo, live or not</li>
+          <li>"Never show" for the ones we tell travellers to skip <span class="chip a">New</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="find">
+      <b class="t">Photos are the first thing to fix</b>
+      <p>When checked on 19 November 2026, 1,283 of 1,377 places in Trailix had no photo at all. The most booked places all have a main photo, but several are thin: Gili Trawangan (in 27 in 100 Bali trips) has 3 photos, Nusa Dua 2, Phi Phi 1. Trip cards never repeat a photo in a row, so each place that appears on the page needs at least 6 good photos.</p>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── Destinations ───────────────────────── -->
+  <section id="dests">
+    <h2>Destination by destination</h2>
+    <p class="lead">The rules above assume enough bookings to learn from. That is true for some destinations and not for others, so each destination runs in one of three ways.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Destination</th><th class="num">Booked, last 12 months</th><th class="num">Last 30 days</th><th>How its trip rows are filled</th></tr></thead>
+        <tbody>
+          <tr><td>Vietnam</td><td class="num">2,759</td><td class="num">343</td><td><span class="chip g">From bookings</span> All rules as written.</td></tr>
+          <tr><td>Bali</td><td class="num">2,651</td><td class="num">263</td><td><span class="chip g">From bookings</span> All rules as written.</td></tr>
+          <tr><td>Thailand</td><td class="num">2,430</td><td class="num">362</td><td><span class="chip g">From bookings</span> All rules as written.</td></tr>
+          <tr><td>Maldives</td><td class="num">727</td><td class="num">81</td><td><span class="chip b">By resort</span> No routes. See below.</td></tr>
+          <tr><td>Mauritius</td><td class="num">442</td><td class="num">73</td><td><span class="chip b">By resort</span> for now. Trailix holds one place for Mauritius, so routes cannot be read yet. Once its areas are set up it moves to "from bookings".</td></tr>
+          <tr><td>New Zealand</td><td class="num">176</td><td class="num">23</td><td><span class="chip a">From bookings, relaxed limits</span> Look back 18 months everywhere. A route needs 5 trips, not 10.</td></tr>
+          <tr><td>Sri Lanka</td><td class="num">100</td><td class="num">0</td><td><span class="chip n">Set by the team</span> Only 12 bookings in the last 6 months. Rows are hand-picked until bookings pick up.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Rule of thumb: a destination is filled from bookings when it has 300 or more booked trips in the last 12 months. It moves between the three ways by itself as bookings change.</p>
+
+    <h3>The Maldives (and Mauritius for now)</h3>
+    <div class="row" data-shots="20-maldives:Maldives prototype:Routes that do not exist in bookings|20-sri-lanka:Sri Lanka prototype:Sample counts"></div>
+    <p>A Maldives trip is a resort, not a route. Bookings record the resort and nights; there is no "Malé 2N, then Addu 3N". The prototype shows such routes, and they cannot be filled from real data. For these destinations the trip card becomes a resort card, and the rows change like this:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Row</th><th>For a resort destination</th></tr></thead>
+        <tbody>
+          <tr><td>Most booked</td><td>The eight resorts booked most, with "N stays since May". The card shows the resort, its most booked nights, and price per person.</td></tr>
+          <tr><td>Recently booked</td><td>The same, with resort in place of route.</td></tr>
+          <tr><td>Relaxed, Offbeat, Trips with a place</td><td>Hidden. They have no meaning without stops.</td></tr>
+          <tr><td>Explore</td><td>Hidden, or later a map of atolls.</td></tr>
+          <tr><td>By weather</td><td>The weather part stays. The trips are the resorts most stayed at in that month.</td></tr>
+          <tr><td>On a budget</td><td>Resorts by price range. Steps of ₹50,000.</td></tr>
+          <tr><td>Luxury Escapes</td><td>The most booked 5-star resorts. One resort a card.</td></tr>
+          <tr><td>Trips with an activity</td><td>Hidden. Things to do stays.</td></tr>
+          <tr><td>On tap</td><td>Opens the resort's page from the Maldives flow, where they can add it to a plan.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── Thin ───────────────────────── -->
+  <section id="thin">
+    <h2>When data is thin</h2>
+    <p>The same order of fallbacks everywhere, so the page degrades the same way on every destination.</p>
+    <ol>
+      <li><b>Not enough trips for a row's rule:</b> look further back (6 months becomes 12, then 18).</li>
+      <li><b>Still not enough:</b> fill the row from trips the team has picked for that row in Trailix. Such a card shows no count.</li>
+      <li><b>Still fewer than two cards:</b> hide the row, and its tab in the section bar if it was the only thing under that tab.</li>
+    </ol>
+    <ul>
+      <li>A count is only ever shown when it is real. No rounding up, no stand-in numbers.</li>
+      <li>A card with no price is never shown.</li>
+      <li>A card with no photo of its own places uses another photo of the destination, never a blank and never the same photo as its neighbour.</li>
+      <li>The page never shows an empty title with nothing under it.</li>
+    </ul>
+  </section>
+
+  <!-- ───────────────────────── Samples ───────────────────────── -->
+  <section id="samples">
+    <h2>What is a sample in the prototype today</h2>
+    <p class="lead">So that nobody builds from a number that was only there to make the design look real.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>In the prototype</th><th>Real?</th><th>In the build</th></tr></thead>
+        <tbody>
+          <tr><td>The Bali routes in Most booked</td><td><span class="chip g">Real routes</span></td><td>Same routes, real order (see section 5).</td></tr>
+          <tr><td>"920 trips since May" and the other counts</td><td><span class="chip a">Sample</span></td><td>Real counts. Bali's top route is 686.</td></tr>
+          <tr><td>Counts on other destinations (410, 260, 180...)</td><td><span class="chip a">Sample</span></td><td>Real counts, or no count where the team picked the trip.</td></tr>
+          <tr><td>Names and times in Recently booked</td><td><span class="chip a">Sample</span></td><td>Real bookings.</td></tr>
+          <tr><td>Every price on a card</td><td><span class="chip a">Sample</span></td><td>From the pricing engine.</td></tr>
+          <tr><td>Offbeat town counts ("1 in 84", "Only 6 trips")</td><td><span class="chip a">Do not match records</span></td><td>Worked out fresh (see section 9).</td></tr>
+          <tr><td>Hotels in Luxury Escapes</td><td><span class="chip a">Sample</span></td><td>Hotels we have booked.</td></tr>
+          <tr><td>Where a card opens</td><td><span class="chip a">Stand-in</span></td><td>The ready itinerary for that exact route and nights.</td></tr>
+          <tr><td>Trips under an activity (Bali)</td><td><span class="chip a">Stand-in</span></td><td>Trips that include the activity.</td></tr>
+          <tr><td>Weather trips rule (islands only in dry months)</td><td><span class="chip a">Stand-in</span></td><td>Most travelled in that month.</td></tr>
+          <tr><td>Rating per destination</td><td><span class="chip a">Sample</span></td><td>To decide (section 3).</td></tr>
+          <tr><td>Visa, flights, currency facts</td><td><span class="chip a">Unchecked</span></td><td>Checked by operations before launch.</td></tr>
+          <tr><td>Sunday School videos</td><td><span class="chip a">Placeholder</span></td><td>Real videos, or hidden.</td></tr>
+          <tr><td>Maldives routes ("Malé 2N, Addu 3N")</td><td><span class="chip a">Cannot exist</span></td><td>Resort cards.</td></tr>
+          <tr><td>Weather, seasons, places, activities, photos</td><td><span class="chip g">From the app's own data</span></td><td>Moved into Trailix.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ───────────────────────── Tracking ───────────────────────── -->
+  <section id="tracking">
+    <h2>Tracking</h2>
+    <p class="lead">What to record, so we can tell which sections earn their place. Every event carries the destination.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Event</th><th>When</th><th>Also records</th></tr></thead>
+        <tbody>
+          <tr><td><code>dest_page_view</code></td><td>The page opens</td><td>Where they came from</td></tr>
+          <tr><td><code>dest_section_view</code></td><td>A section has been on screen for a second</td><td>Section name</td></tr>
+          <tr><td><code>dest_nav_tap</code></td><td>A tab in the section bar is tapped</td><td>Tab</td></tr>
+          <tr><td><code>dest_gallery_open</code></td><td>The gallery opens</td><td>From a photo or from a vibe, which one</td></tr>
+          <tr><td><code>dest_vibe_blind</code></td><td>A blind is pulled shut</td><td>Vibe</td></tr>
+          <tr><td><code>dest_row_swipe</code></td><td>A trip row is swiped</td><td>Row, how far</td></tr>
+          <tr><td><code>dest_trip_tap</code></td><td>A trip card is tapped</td><td>Row, position, route, nights, price</td></tr>
+          <tr><td><code>dest_trip_save</code></td><td>The heart on a trip card</td><td>Row, route, nights, saved or removed</td></tr>
+          <tr><td><code>dest_info_open</code></td><td>The "i" beside a row title</td><td>Row</td></tr>
+          <tr><td><code>dest_place_view</code></td><td>A place comes into the middle</td><td>Place, by swipe or by pin</td></tr>
+          <tr><td><code>dest_place_open</code></td><td>"9 activities to do" is tapped</td><td>Place</td></tr>
+          <tr><td><code>dest_month_pick</code></td><td>A month is tapped</td><td>Month, season</td></tr>
+          <tr><td><code>dest_budget_pick</code></td><td>A price range is tapped</td><td>Range</td></tr>
+          <tr><td><code>dest_activity_open</code></td><td>An activity opens</td><td>Activity, from the row or the full list</td></tr>
+          <tr><td><code>dest_activities_all</code></td><td>"See all" is tapped</td><td>Count</td></tr>
+          <tr><td><code>dest_city_pick</code></td><td>A city pill in Getting there</td><td>City</td></tr>
+          <tr><td><code>dest_video_play</code></td><td>A Sunday School video plays</td><td>Video</td></tr>
+          <tr><td><code>dest_compare_tap</code></td><td>Another destination is tapped in Compare</td><td>Which one</td></tr>
+          <tr><td><code>dest_question_open</code></td><td>A question is opened</td><td>Which one</td></tr>
+          <tr><td><code>dest_wishlist_open</code></td><td>"See all" on the wishlist</td><td>Number saved</td></tr>
+          <tr><td><code>dest_glimpses_open</code></td><td>"Swipe through more" or "Glimpses"</td><td>With or without saves</td></tr>
+          <tr><td><code>dest_share</code>, <code>dest_save</code></td><td>Share or heart on the top photo</td><td></td></tr>
+          <tr><td><code>dest_plan_tap</code></td><td>Plan my trip</td><td>The section on screen at that moment</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>The numbers to watch:</b> how many visitors tap Plan my trip; how many tap a trip card, and from which row; how far down the page people get. A row that few people reach and fewer tap is a candidate to move up or remove.</p>
+  </section>
+
+  <!-- ───────────────────────── Questions ───────────────────────── -->
+  <section id="questions">
+    <h2>Open questions</h2>
+    <p class="lead">Each needs an answer before the build starts. A recommendation is given for each.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Question</th><th>Recommendation</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>Is "Seminyak, Ubud" a different route from "Ubud, Seminyak"?</td><td>Yes. The prototype shows them apart, and customers choose the order on purpose.</td></tr>
+          <tr><td>2</td><td>Is Relaxed "every stop 3 nights or more"? And what should it be for New Zealand and Sri Lanka, where trips have many short stops?</td><td>Yes for Bali, Thailand, Vietnam. For road-trip destinations: "no one-night stops". Kept as a setting per destination.</td></tr>
+          <tr><td>3</td><td>Does the card price include taxes?</td><td>Yes, so it is never lower than what the customer sees later. The star then only means "flights not included".</td></tr>
+          <tr><td>4</td><td>Should the weather row show the price for the month picked, even if that differs from the same card elsewhere on the page?</td><td>Yes, with the month said on the card ("in July"). If that is too much for the first release, use the one price everywhere.</td></tr>
+          <tr><td>5</td><td>Can we show a customer's first name on Recently booked?</td><td>Add it to the booking terms. Until then, show the row without names.</td></tr>
+          <tr><td>6</td><td>One company rating, or a rating per destination?</td><td>Company rating now.</td></tr>
+          <tr><td>7</td><td>Should "On a budget" stop at the middle price for the destination?</td><td>Yes. For Bali that means two ranges: Under ₹40K and ₹40-50K.</td></tr>
+          <tr><td>8</td><td>Which places are on the Bali list? Kuta and Nusa Dua are missing; Sanur and Labuan Bajo have almost no bookings.</td><td>Add Kuta and Nusa Dua. Keep Sanur and Labuan Bajo only if we want to grow them, knowing their trips row will be empty.</td></tr>
+          <tr><td>9</td><td>Who approves Offbeat towns, Luxury hotels and new ready itineraries, and how fast?</td><td>One owner in the content team. New items wait for approval; the page shows the next best until then.</td></tr>
+          <tr><td>10</td><td>"920 trips since May": a fixed 6 months, or since a fixed date?</td><td>Rolling 6 months, with the month name moving forward by itself.</td></tr>
+          <tr><td>11</td><td>What does a trip card open: a full itinerary page, or a shorter preview first?</td><td>The full ready itinerary, as the regular trip page shows it, with one button to make it theirs.</td></tr>
+          <tr><td>12</td><td>Should the page change for someone who already has a plan or a booking for this destination?</td><td>Not in the first release. Later: "Continue your Bali plan" in place of Plan my trip.</td></tr>
+          <tr><td>13</td><td>Is a route with only one stop (for example 5 nights in Seminyak) allowed in Most booked?</td><td>Yes if it has the bookings. It is left out of Relaxed, which needs two stops.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <p class="muted" style="margin-top:40px;font-size:12.5px">Numbers are from booked, non-cancelled trips in our booking records, read on 26 November 2026. "Since May" means booked on or after 1 May 2026. Price figures assume two travellers a trip.</p>
+</div>
+
+<script>
+  document.querySelectorAll("[data-shots]").forEach((row) => {
+    row.innerHTML = row.dataset.shots.split("|").map((x) => {
+      const [file, name, sub] = x.split(":");
+      return `<figure class="shot"><img src="destination-shots/${file}.jpg?v=1" alt="${name}" loading="lazy" /><figcaption><b>${name}</b>${sub || ""}</figcaption></figure>`;
+    }).join("");
+  });
+</script>
+</body>
+</html>

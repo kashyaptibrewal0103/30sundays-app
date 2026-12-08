@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { Play, Check, ChevronLeft, Clock, Map, BedDouble, Compass, Receipt } from "lucide-react";
+import { Play, Check, ChevronLeft, Clock, Map, BedDouble, Compass, Receipt, ArrowLeftRight } from "lucide-react";
 import { C } from "../data";
 import { BRAND, BRAND_TINT } from "../data/brand";
 import { recommendedRoute, destMeta } from "../data/buildData";
@@ -37,12 +37,23 @@ const TEAL = BRAND.lagoonBliss;
 const TEAL_TINT = BRAND_TINT.lagoonBliss;
 const INK = C.head;
 
-const AREAS = [
+const AREAS_ONE = [
   { key: "route", label: "Route", icon: Map },
   { key: "stays", label: "Stays", icon: BedDouble },
   { key: "exp", label: "Experiences", icon: Compass },
   { key: "timing", label: "Timing", icon: Clock },
   { key: "price", label: "Price", icon: Receipt },
+];
+
+// The same wait when two trips are being put together to choose between: no
+// single itinerary is being timed yet, so the steps are the ones that pick and
+// price two routes and set them side by side.
+const AREAS_TWO = [
+  { key: "routes", label: "Routes", icon: Map },
+  { key: "stays", label: "Stays", icon: BedDouble },
+  { key: "exp", label: "Experiences", icon: Compass },
+  { key: "price", label: "Prices", icon: Receipt },
+  { key: "compare", label: "Compare", icon: ArrowLeftRight },
 ];
 
 // The checks. Written as things that are true of every itinerary, not as
@@ -54,7 +65,7 @@ export const CHECKS = [
 ];
 
 // ─── Top bar ───
-function TopBar({ dest, onBack }) {
+function TopBar({ dest, onBack, twoTrips }) {
   return (
     <div style={{ display: "flex", alignItems: "center", padding: "10px 16px 8px", background: C.white }}>
       {onBack
@@ -64,7 +75,7 @@ function TopBar({ dest, onBack }) {
         : <span style={{ width: 28, flexShrink: 0 }} />}
       {/* The title centres on the bar, with the back button's width mirrored on
           the right so it stays centred with nothing over there. */}
-      <span style={{ flex: 1, textAlign: "center", fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.3px" }}>Building your {dest} trip</span>
+      <span style={{ flex: 1, textAlign: "center", fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.3px" }}>{twoTrips ? `Finding your ${dest} trips` : `Building your ${dest} trip`}</span>
       <span style={{ width: 28, flexShrink: 0 }} />
     </div>
   );
@@ -76,7 +87,8 @@ function TopBar({ dest, onBack }) {
 // with a tick, the live one is lit, the rest wait in grey. This is paced off
 // the countdown, not off the build, and the last one holds until it is ready.
 const STEP_S = 12;
-const Pulse = memo(function Pulse({ elapsed }) {
+const Pulse = memo(function Pulse({ elapsed, twoTrips, areas }) {
+  const AREAS = areas || (twoTrips ? AREAS_TWO : AREAS_ONE);
   const at = Math.min(AREAS.length - 1, Math.floor(elapsed / STEP_S));
   return (
     <div style={{ display: "flex", alignItems: "flex-start", marginTop: 8 }}>
@@ -119,7 +131,7 @@ const Pulse = memo(function Pulse({ elapsed }) {
   );
 });
 
-const StatusCard = memo(function StatusCard({ dest, startAt, onLeave }) {
+const StatusCard = memo(function StatusCard({ dest, startAt, onLeave, twoTrips, areas }) {
   const [elapsed, setElapsed] = useState(startAt);
   useEffect(() => {
     const t = setInterval(() => setElapsed((s) => s + 1), 1000);
@@ -144,7 +156,7 @@ const StatusCard = memo(function StatusCard({ dest, startAt, onLeave }) {
         </span>
       )}
 
-      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: C.sub }}>{late ? "Nearly there" : "Your itinerary will be ready in"}</p>
+      <p style={{ margin: 0, fontSize: 13.5, fontWeight: 600, color: C.sub }}>{late ? "Nearly there" : twoTrips ? "Your 2 trips will be ready in" : "Your itinerary will be ready in"}</p>
       <p style={{ margin: "2px 0 0", fontSize: late ? 26 : 36, lineHeight: late ? "32px" : "40px", fontWeight: 800, letterSpacing: "-1.2px", color: late ? C.wText : INK, fontVariantNumeric: "tabular-nums" }}>
         {late ? "A bit longer ⏳" : <>{left} <span style={{ fontSize: 20, letterSpacing: "-0.4px" }}>sec</span></>}
       </p>
@@ -166,7 +178,7 @@ const StatusCard = memo(function StatusCard({ dest, startAt, onLeave }) {
           </button>}
         </>
       ) : (
-        <Pulse elapsed={elapsed} />
+        <Pulse elapsed={elapsed} twoTrips={twoTrips} areas={areas} />
       )}
     </div>
   );
@@ -212,6 +224,37 @@ function Tile({ clip, onOpen, height, wide }) {
   );
 }
 
+// ─── Photos, where a place has no reels yet ───
+// Same card, same two staggered columns, with stills in place of the clips.
+// The Maldives uses it for the resorts being looked at.
+const StillGallery = memo(function StillGallery({ stills }) {
+  return (
+    <div style={{ ...CARD, padding: "10px 14px 16px" }}>
+      <div style={{ width: 36, height: 4, borderRadius: 2, background: C.icon, margin: "0 auto 10px" }} />
+      <div style={{ marginBottom: 10, padding: "0 4px" }}>
+        <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: INK, letterSpacing: "-0.3px" }}>{stills.title}</h2>
+        {stills.sub && <p style={{ margin: "3px 0 0", fontSize: 13, color: C.sub }}>{stills.sub}</p>}
+      </div>
+      <div style={{ display: "flex", gap: 10 }}>
+        {[0, 1].map((col) => (
+          <div key={col} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 10 }}>
+            {stills.items.map((it, i) => (i % 2 === col ? (
+              <div key={it.url + i} style={{ position: "relative", borderRadius: 16, overflow: "hidden", background: C.icon, height: (i + col) % 3 === 1 ? 232 : 190 }}>
+                <img src={it.url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 96, background: "linear-gradient(0deg, rgba(6,12,20,0.84), transparent)" }} />
+                <div style={{ position: "absolute", left: 12, right: 12, bottom: 11, color: "#fff" }}>
+                  {it.kicker && <span style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.9px", textTransform: "uppercase", color: "rgba(255,255,255,0.8)" }}>{it.kicker}</span>}
+                  <p style={{ margin: "3px 0 0", fontSize: 13, fontWeight: 700, lineHeight: "17px", letterSpacing: "-0.2px" }}>{it.title}</p>
+                </div>
+              </div>
+            ) : null))}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
 const Gallery = memo(function Gallery({ dest, clips, onOpen }) {
   // Two columns from the first row. No hero: the video sits behind two other sections, so no single clip earns the space.
   return (
@@ -243,7 +286,9 @@ const Gallery = memo(function Gallery({ dest, clips, onOpen }) {
 // The screen without its routing, so the itinerary can show the same wait
 // over itself when a trip is built again. `checks={false}` leaves just the
 // timeline and the reels, which is what the wizard and every rebuild show.
-export function BuildingView({ dest, cities = [], startAt = 0, onBack, onLeave, checks = true }) {
+// `areas` swaps the five steps for a trip of another shape, and `stills`
+// shows photos in place of reels for a place that has none.
+export function BuildingView({ dest, cities = [], startAt = 0, onBack, onLeave, checks = true, twoTrips = false, areas, stills }) {
   const clips = useMemo(() => galleryForDest(dest, cities, 12), [dest, cities]);
   const [reelAt, setReelAt] = useState(null);
   const openReel = useCallback((i) => setReelAt(i), []);
@@ -259,12 +304,12 @@ export function BuildingView({ dest, cities = [], startAt = 0, onBack, onLeave, 
         @keyframes genBeat { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
       `}</style>
 
-      <TopBar dest={dest} onBack={onBack} />
+      <TopBar dest={dest} onBack={onBack} twoTrips={twoTrips} />
 
       <div style={{ padding: "8px 14px 28px", display: "flex", flexDirection: "column", gap: 10 }}>
-        <StatusCard dest={dest} startAt={startAt} onLeave={onLeave} />
+        <StatusCard dest={dest} startAt={startAt} onLeave={onLeave} twoTrips={twoTrips} areas={areas} />
         {checks && <Checks />}
-        <Gallery dest={dest} clips={clips} onOpen={openReel} />
+        {stills ? <StillGallery stills={stills} /> : <Gallery dest={dest} clips={clips} onOpen={openReel} />}
       </div>
 
       {reelAt !== null && <ReelPlayer clips={clips} dest={dest} start={reelAt} onClose={closeReel} />}

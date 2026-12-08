@@ -10,10 +10,11 @@ import { C, allItineraries } from "../data";
 import { activityRating } from "../data/activityRating";
 import { SEASON_LABEL, SEASON_COLOR } from "../components/seasonStyle";
 import {
-  BUILD_DESTS, destMeta, destAreas, MONTHS, monthRating,
+  destMeta, destAreas, MONTHS, monthRating,
   areaImg, destHero, topActivities, recommendedRoute, routeNights,
   activityPool, estimatePerPerson, formatINR, synthesizeItinerary,
-  destCaption, destSocial, visaShort, cityCoords, flatActivities,
+  destCaption, visaShort, cityCoords, flatActivities,
+  twoTripOptions, optionPrice,
 } from "../data/buildData";
 import {
   TIER_META, TIER_ORDER, getResortsByTier, getResortById, getStartingPrice,
@@ -40,6 +41,8 @@ const STEP_LABELS_DEFAULT = ["Destination", "Travelers", "Travel dates", "Cities
 const STEP_LABELS_MALDIVES = ["Destination", "Travelers", "Travel dates", "Resort", "Meal plan"];
 // Only these get the in-app itinerary wizard; other countries go to lead capture.
 const AUTO_ITINERARY_DESTS = ["Thailand", "Vietnam", "Bali"];
+// Maldives nights: 3 to 6 recommended, 4 laid out when a start date is tapped.
+const MV_NIGHTS = { min: 3, max: 6, ideal: 4 };
 
 // Deterministic "chosen by X% of Indian couples" from a route signature (55-88%).
 function couplePct(sig) {
@@ -137,7 +140,7 @@ function seedFromCurated(deal, version) {
   };
 }
 
-export default function Build({ userState = "new", otpVerified = false, setOtpVerified }) {
+export default function Build({ userState = "new", otpVerified = false, setOtpVerified, twoOptions = false }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const dealsCtx = useDeals();
@@ -180,18 +183,43 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
     : null;
   const quick = fromBoard === "saves" || !!boardItin;
   const { ofKind } = useWishlist();
+  // "Choose my own cities", from the two-options screen. Who is going and
+  // when is already answered there, so the wizard opens on the cities step
+  // with those answers carried over.
+  const ownDealId = twoOptions && !editMode ? params.get("own") : null;
+  const ownDeal = ownDealId ? dealsCtx.getDeal(ownDealId) : null;
+  const ownSeed = ownDeal?.pendingChoice
+    ? (ownDeal.versions.find((v) => v.optionKey)?.customizations?.builtItinerary || null)
+    : null;
+  const ownMode = !!ownSeed;
+  // ─── Changing a Maldives trip's dates or travellers ───
+  // From Customise on a Maldives trip: the same who-and-when steps, filled in
+  // from the version on screen (with any unsaved changes), opening on the
+  // dates. "Build my trip" builds it again as the next version.
+  const mvEditId = !editMode ? params.get("mvEdit") : null;
+  const mvEditDeal = mvEditId ? dealsCtx.getDeal(mvEditId) : null;
+  const mvEditVersion = mvEditDeal
+    ? (mvEditDeal.versions.find((v) => v.id === params.get("v")) || [...mvEditDeal.versions].sort((a, b) => b.num - a.num)[0])
+    : null;
+  const mvEditMv = mvEditVersion
+    ? (mvEditDeal.draft?.baseId === mvEditVersion.id ? mvEditDeal.draft.mv : mvEditVersion.mv)
+    : null;
+  const mvEdit = !!mvEditMv;
 
-  const [step, setStep] = useState(editMode ? editStep : (seedDest ? 1 : 0));
-  const [dest, setDest] = useState(editBuilt?.dest || seedDest || null);
-  const [party, setParty] = useState(editBuilt?.partySize
-    ? { ...editBuilt.partySize }
-    : { couples: 1, adults: 0, kids: 0 });
+  // ?step=2 on /build?dest=Maldives opens on the dates with a name filled in,
+  // so the one-page Maldives prototype can show that step on its own.
+  const demoDates = seedDest === "Maldives" && !mvEdit && params.get("step") === "2";
+  const [step, setStep] = useState(editMode ? editStep : ownSeed ? 3 : mvEdit || demoDates ? 2 : (seedDest ? 1 : 0));
+  const [dest, setDest] = useState(editBuilt?.dest || ownSeed?.dest || (mvEdit ? "Maldives" : null) || seedDest || null);
+  const [party, setParty] = useState(() => normParty(mvEdit
+    ? { adults: mvEditMv.adults, kids: mvEditMv.children || 0, ages: mvEditMv.childAges || [] }
+    : (editBuilt || ownSeed)?.partySize || { adults: 2, kids: 0 }));
   // Lead name captured on the Travellers step (like the lead form).
-  const [name, setName] = useState(editBuilt?.leadName || "");
+  const [name, setName] = useState(editBuilt?.leadName || ownSeed?.leadName || (mvEdit ? mvEditDeal.traveller?.name || "" : demoDates ? "Priya Kapoor" : ""));
   const [vibes, setVibes] = useState(editBuilt?._vibes || []);
-  const [startDate, setStartDate] = useState(editBuilt?.startDate || null);
-  // Maldives asks for a fixed 3 or 4 nights, so it starts unset (no default fill).
-  const [nights, setNights] = useState(editBuilt?.nights || boardItin?.nights || (seedDest && seedDest !== "Maldives" ? (destMeta[seedDest]?.defaultNights || 7) : null));
+  const [startDate, setStartDate] = useState(editBuilt?.startDate || ownSeed?.startDate || (mvEdit ? mvEditMv.start : null));
+  // The Maldives starts at 4 nights, the length we recommend there.
+  const [nights, setNights] = useState(editBuilt?.nights || ownSeed?.nights || (mvEdit ? mvEditMv.nights : null) || boardItin?.nights || (seedDest ? (seedDest === "Maldives" ? MV_NIGHTS.ideal : (destMeta[seedDest]?.defaultNights || 7)) : null));
   const [route, setRoute] = useState(editBuilt?.route || null);
   const [picks, setPicks] = useState(() => {
     // In edit mode, pre-select the activities already in the built itinerary so
@@ -215,12 +243,25 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   const [mealPrefs, setMealPrefs] = useState(() => new Set());
   const [detailDest, setDetailDest] = useState(null); // full-screen destination view
   const [building, setBuilding] = useState(false);
+  // ─── Two options, straight after the dates ───
+  //
+  // The cities and activities steps are where people left: five answers in,
+  // nothing to show for them yet, and two questions a first-timer cannot
+  // really answer. So the wizard stops asking after the dates and shows two
+  // trips. Picking the cities is still there, as a small way in on that
+  // screen, and a trip made that way is saved as it is, with nothing to
+  // choose between. `buildCities` is what the wait screen names as it builds.
+  const [buildCities, setBuildCities] = useState(null);
+  const [buildingTwo, setBuildingTwo] = useState(false);
   // End-of-flow OTP gate: shown on the final CTA for unverified users, the
   // pending build action runs right after a successful verification.
   const [showAuth, setShowAuth] = useState(false);
   const pendingBuildRef = useRef(null);
 
   const isMaldives = dest === "Maldives";
+  // The two options apply to a new trip. Edits, boards, ready-made trips,
+  // Maldives and a trip from their own cities keep their own endings.
+  const forkable = twoOptions && !editMode && !quick && !skipActivities && !isMaldives && !ownMode;
   const STEP_LABELS = isMaldives ? STEP_LABELS_MALDIVES : STEP_LABELS_DEFAULT;
   const travellers = party.couples * 2 + party.adults + party.kids;
 
@@ -228,7 +269,8 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
 
   // Entering with a pre-seeded destination (destination page "Plan my trip" or
   // a ready-made itinerary) for a non-wizard country → send to the lead form.
-  const leadRedirect = !!seedDest && !AUTO_ITINERARY_DESTS.includes(seedDest);
+  // The Maldives asks the same who and when here, then builds its own trip.
+  const leadRedirect = !!seedDest && !AUTO_ITINERARY_DESTS.includes(seedDest) && seedDest !== "Maldives";
   useEffect(() => {
     if (leadRedirect) navigate(`/plan?dest=${encodeURIComponent(seedDest)}`, { replace: true });
   }, [leadRedirect, seedDest]);
@@ -250,6 +292,11 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
 
   // ─── navigation ───
   const goBack = () => {
+    // Their own cities: the first screen is the cities, and behind it are
+    // the two trips they came from.
+    if (ownMode && step === 3) { navigate(-1); return; }
+    // Changing a Maldives trip: back is back to the trip.
+    if (mvEdit) { navigate(-1); return; }
     // Sequential edit: step back through the editable range; leave at the entry.
     if (editMode) {
       if (step > editFromStep) { setStep(s => s - 1); return; }
@@ -269,8 +316,7 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   // Reset the trip to a freshly-picked destination (nights, route, activities).
   const resetForDest = (d) => {
     setDest(d);
-    // Maldives asks for nights (3/4) on the dates step, so leave it unset.
-    setNights(d === "Maldives" ? null : (destMeta[d]?.defaultNights || 7));
+    setNights(d === "Maldives" ? MV_NIGHTS.ideal : (destMeta[d]?.defaultNights || 7));
     setRoute(null); setPicks(new Set()); setVibes([]);
     setTier(null); setPinnedResortId(null); setMealPrefs(new Set());
   };
@@ -282,9 +328,19 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   // continue into the customisation wizard; every other country goes to the
   // existing lead-generation form.
   const pickDestination = (d) => {
-    if (AUTO_ITINERARY_DESTS.includes(d)) chooseDest(d);
+    // The Maldives asks who and when here, like Bali, Vietnam and Thailand.
+    if (AUTO_ITINERARY_DESTS.includes(d) || d === "Maldives") chooseDest(d);
     else navigate(`/plan?dest=${encodeURIComponent(d)}`);
   };
+
+  // ─── Maldives: who and when, then the trip ───
+  const buildMaldivesTrip = () => navigate("/maldives/new", {
+    replace: mvEdit,
+    state: {
+      trip: { name: name.trim(), adults: party.adults, children: party.kids, childAges: party.ages, start: startDate, nights },
+      edit: mvEdit ? { dealId: mvEditDeal.id, versionId: mvEditVersion.id } : null,
+    },
+  });
 
   // ─── activities → build ───
   const picksByCity = useMemo(() => {
@@ -320,9 +376,52 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
       // The loader was the wait. What it built is saved as V1 on the spot,
       // rather than landing as a draft that asks to be saved again.
       dealsCtx.requestPricing(dealId, versionId, Number(String(it.price).replace(/,/g, "")) || 0);
+      // Made from their own cities: the two trips we suggested were never
+      // saved, and this one takes their place.
+      if (ownMode) dealsCtx.deleteDeal(ownDealId);
       // Skip the reveal: drop straight onto the itinerary screen. Replace so
       // Back from the itinerary doesn't return into the half-built wizard.
       navigate(`/itinerary/${it.id}?dealId=${dealId}&versionId=${versionId}&saved=1`, { replace: true });
+    }, BUILD_WAIT);
+  };
+
+  // ─── Two trips to choose between ───
+  // The two best sellers for the country, on their dates. Both are kept as
+  // one plan that waits on the choice, and the compare screen opens.
+  const doBuildOptions = () => {
+    const n = nights || targetNights;
+    const opts = twoTripOptions(dest, n);
+    // No one route to name on the wait screen: there are two on the way.
+    setBuildCities([]);
+    setBuildingTwo(opts.length > 1);
+    setBuilding(true);
+    setTimeout(() => {
+      const made = opts.map((o) => {
+        const it = synthesizeItinerary({
+          dest, nights: routeNights(o.route), route: o.route, picksByCity: o.picksByCity, vibes, startDate, party,
+        });
+        const price = optionPrice(dest, o.route);
+        it._vibes = vibes;
+        it.leadName = name;
+        it.pace = o.pace;
+        it.price = formatINR(price);
+        return {
+          key: o.key, label: o.label, note: o.note, itinerary: it, price,
+          title: o.route.map((r) => r.city).join(" · "),
+          customizations: { leadName: name, selectedDayOptions: {}, selectedHotels: {}, travelDates: { fromDate: startDate, nights: it.nights, travelers: travellers }, builtItinerary: it },
+        };
+      });
+      const { dealId, versionIds } = dealsCtx.createOptionsDeal({ dest, options: made });
+      // Only one sensible trip (a very short one): there is nothing to
+      // compare, so it is chosen and opened, the way a single trip always was.
+      if (made.length === 1) {
+        dealsCtx.chooseOption(dealId, versionIds[0]);
+        navigate(`/itinerary/${made[0].itinerary.id}?dealId=${dealId}&versionId=${versionIds[0]}&saved=1`, { replace: true });
+        return;
+      }
+      // A new trip always opens on the chosen look, whatever was tried before.
+      try { sessionStorage.removeItem("options_look"); } catch { /* private window */ }
+      navigate(`/options/${dealId}`, { replace: true });
     }, BUILD_WAIT);
   };
 
@@ -440,7 +539,7 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
 
   // ─── primary CTA per step ───
   // Couples only: groups must be an even number of adults (pairs of couples).
-  const partyOk = party.kids === 0 && !party.solo && (party.couples > 0 || party.adults % 2 === 0);
+  const partyOk = partyComplete(party);
   const nameOk = name.trim().length > 0; // Travellers step now also needs a name
   const ctaFor = () => {
     // Sequential edit: Continue through each editable step in order; the final
@@ -462,7 +561,8 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
     if (isMaldives) {
       switch (step) {
         case 1: return { label: "Continue", onClick: goNext, enabled: partyOk && nameOk };
-        case 2: return { label: "Continue", onClick: goNext, enabled: !!startDate && !!nights };
+        // Who and when are all a Maldives trip needs: it builds from here.
+        case 2: return { label: "Build my trip ✦", onClick: buildMaldivesTrip, enabled: !!startDate && !!nights };
         case 3: return { label: "Continue", onClick: goNext, enabled: !!tier || !!pinnedResortId };
         case 4: return mealPrefs.size > 0
           ? { label: "See my quote ✦", onClick: () => gatedBuild(doBuildMaldives), enabled: true }
@@ -474,6 +574,10 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
       case 1: return { label: "Continue", onClick: goNext, enabled: partyOk && nameOk };
       case 2: return quick
         ? { label: "Create my itinerary ✦", onClick: () => gatedBuild(boardItin ? doBuildFromItin : doBuildFromSaves), enabled: !!startDate && !!nights }
+        : forkable
+        // No mobile number here. Two trips to look at are the reason to give
+        // one, so it is asked when they save the trip they picked.
+        ? { label: "Show my trips ✦", onClick: () => doBuildOptions(), enabled: !!startDate && !!nights }
         : { label: "Continue", onClick: goNext, enabled: !!startDate && !!nights };
       case 3: return skipActivities
         ? { label: "Create my itinerary ✦", onClick: () => gatedBuild(doBuild), enabled: routeStepOk, onBlocked: nudgeRoute }
@@ -525,7 +629,7 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   // entry field up to the current step) to edit it again; forward still only via
   // Continue, and steps before the entry stay locked. Outside edit, tapping a
   // done stage jumps back; a pre-seeded destination keeps step 0 locked.
-  const canJump = (i) => editMode ? (i >= editFromStep && i <= step) : !(seedDest && i === 0);
+  const canJump = (i) => editMode ? (i >= editFromStep && i <= step) : ownMode ? i >= 3 : !(seedDest && i === 0);
   const jumpTo = (i) => { if (canJump(i)) setStep(i); };
   // Keep the current stage in view as the row scrolls.
   const stepBarRef = useRef(null);
@@ -553,20 +657,25 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   }
 
   if (leadRedirect) return null;
-  if (building) return <Building dest={dest} cities={(route || []).map((r) => r.city)} />;
+  if (building) return <Building dest={dest} cities={buildCities || (route || []).map((r) => r.city)} twoTrips={buildingTwo} />;
 
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column", background: C.white }}>
       {/* Header: back + segmented progress + running total */}
-      <div style={{ flexShrink: 0, padding: "12px 14px 10px", borderBottom: `1px solid ${C.div}` }}>
+      <div style={{ flexShrink: 0, padding: mvEdit ? "12px 14px 8px" : "12px 14px 10px", borderBottom: mvEdit ? "none" : `1px solid ${C.div}` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <button onClick={goBack} aria-label="Back" style={iconBtn}>
             <ArrowLeft size={20} color={C.head} />
           </button>
+          {/* Changing a Maldives trip's dates: the title sits beside the back
+              arrow, one line, rather than under an empty bar. */}
+          {mvEdit && <h1 style={{ ...titleStyle, fontSize: 22 }}>Select travel dates</h1>}
           {/* The standalone Select-destination page (step 0, fresh entry) shows no
               stepper - the wizard only appears once a wizard-eligible country is
               chosen. Edit mode keeps the stepper on step 0. */}
-          {(editMode || step > 0) && (
+          {/* Changing a Maldives trip's dates from Customise opens straight on
+              the dates, as a Bali, Vietnam or Thailand trip does: no steps. */}
+          {(editMode || step > 0) && !mvEdit && (
           /* ─── The stepper ───
               One line per stage, not two. It used to carry the stage's name
               and its answer stacked on top of each other, which is the same
@@ -581,13 +690,13 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
             {/* Activities is dropped for the edit flow and the ready-made-itinerary
                 flow (both non-Maldives end on Route). */}
             {/* From a board it is only who and when, so only those show. */}
-            {(quick && !isMaldives ? STEP_LABELS.slice(0, 3) : (editMode || skipActivities) && !isMaldives ? STEP_LABELS.slice(0, 4) : STEP_LABELS).map((label, i) => {
+            {((quick && !isMaldives) || forkable || (isMaldives && !editMode) ? STEP_LABELS.slice(0, 3) : (editMode || skipActivities) && !isMaldives ? STEP_LABELS.slice(0, 4) : STEP_LABELS).map((label, i) => {
               const done = i < step;
               const current = i === step;
               // Steps before the edit entry are locked (dimmed); the entry and
               // steps up to the current one read as reached (coloured bar). A
               // pre-seeded destination is fixed too, so it shows greyed out.
-              const locked = (editMode && i < editFromStep) || (!!seedDest && i === 0);
+              const locked = (editMode && i < editFromStep) || (ownMode && i < 3) || (!!seedDest && i === 0);
               const active = !locked && (done || current); // reached (coloured bar)
               const jumpable = canJump(i);
               const val = stepSummary[i];
@@ -624,7 +733,8 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
         {step === 0 && <StepDestination onOpen={setDetailDest} selected={dest} onSelect={pickDestination} />}
         {step === 1 && <StepParty name={name} setName={setName} party={party} setParty={setParty} onContinue={goNext} />}
         {step === 2 && (isMaldives
-          ? <StepDatesMaldives dest={dest} startDate={startDate} setStartDate={setStartDate} nights={nights} setNights={setNights} />
+          ? <StepDates dest={dest} startDate={startDate} setStartDate={setStartDate} nights={nights} setNights={setNights}
+              minNights={MV_NIGHTS.min} maxNights={MV_NIGHTS.max} defaultNights={MV_NIGHTS.ideal} hideTitle={mvEdit} />
           : <StepDates dest={dest} startDate={startDate} setStartDate={setStartDate} nights={nights} setNights={setNights} />
         )}
         {step === 3 && (isMaldives
@@ -672,11 +782,14 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
 // A compact grid of portrait cards (4+ visible, scroll for more). Each signals a
 // video and shows a one-line visa. Tapping opens a full-screen view.
 const DEST_FLAGS = { Bali: "🇮🇩", Vietnam: "🇻🇳", Thailand: "🇹🇭", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿", Georgia: "🇬🇪", Azerbaijan: "🇦🇿", Kazakhstan: "🇰🇿", Europe: "🇪🇺", Mauritius: "🇲🇺" };
-const visaTone = (v) => (/e-?visa|eta/i.test(v) ? "blue" : "green");
 
-function StepDestination({ onOpen, selected, onSelect }) {
-  // Photo rows: real destination image + name + visa tag (+ trending). One tap
-  // selects and moves straight to the next step. Quick to scan, no video.
+// The countries on the destination screen, in this order. Bali, Vietnam and
+// Thailand build in the app, the Maldives has its own form, and Mauritius and
+// New Zealand go to the lead form.
+const PICK_DESTS = ["Bali", "Vietnam", "Thailand", "Maldives", "Mauritius", "New Zealand"];
+
+function StepDestination({ selected, onSelect }) {
+  // Photo rows: the destination's photo and its name. One tap moves on.
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "16px 16px 10px" }}>
@@ -685,13 +798,8 @@ function StepDestination({ onOpen, selected, onSelect }) {
       </div>
       <div style={{ flex: 1, overflowY: "auto", padding: "0 16px 16px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {BUILD_DESTS.map((d) => {
-            const soc = destSocial[d] || {};
+          {PICK_DESTS.map((d) => {
             const on = selected === d;
-            const visa = visaShort(d);
-            const pill = visaTone(visa) === "blue"
-              ? { color: "#1570EF", background: "#EAF2FE" }
-              : { color: "#067647", background: "#E7F4EC" };
             return (
               <button
                 key={d}
@@ -705,14 +813,8 @@ function StepDestination({ onOpen, selected, onSelect }) {
               >
                 <img src={destHero(d)} alt={d} style={{ width: 60, height: 60, borderRadius: 12, objectFit: "cover", flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 15.5, fontWeight: 800, color: C.head, letterSpacing: "-0.2px" }}>
+                  <div style={{ fontSize: 16, fontWeight: 800, color: C.head, letterSpacing: "-0.2px" }}>
                     {DEST_FLAGS[d] ? `${DEST_FLAGS[d]} ` : ""}{d}
-                  </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
-                    <span style={{ ...pill, fontSize: 11, fontWeight: 700, padding: "3px 9px", borderRadius: 999, whiteSpace: "nowrap" }}>{visa}</span>
-                    {soc.trending && (
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 3, color: "#9A6B00", background: "#FBEFD3", fontSize: 10, fontWeight: 800, padding: "3px 8px", borderRadius: 999, textTransform: "uppercase", letterSpacing: ".3px" }}>🔥 Trending</span>
-                    )}
                   </div>
                 </div>
                 {on
@@ -783,41 +885,45 @@ const TrustBadge = ({ pct, dark }) => (
 // ════════════════════ Step 1: Party ════════════════════
 // Card-based. Couple and two-couples need no extra input (tap advances). A
 // bigger group reveals traveller + kids steppers inline.
-function StepParty({ name, setName, party, setParty, onContinue }) {
-  const isGroup = party.couples === 0 && party.kids === 0 && !party.solo;
-  // Selecting "couple with kids" or "solo traveller" doesn't advance, we
-  // surface a couples-only note and disable Continue (Build reads these as
-  // not-catered signals).
-  const kidsBlocked = party.kids > 0;
-  const soloBlocked = !!party.solo;
-  // Groups travel as couples: an odd adult count blocks Continue with a note.
-  const oddBlocked = isGroup && party.adults % 2 !== 0;
-  const [showCountList, setShowCountList] = useState(false);
+// ─── Who is travelling ───
+//
+// The same short form for Bali, Vietnam, Thailand and the Maldives: your
+// name, how many adults, how many children, and each child's age. Adults and
+// children are plus and minus, and each child added gets an age to pick, as
+// travel apps already ask it. No party types to choose between.
+const MAX_ADULTS = 12;
+const MAX_KIDS = 6;
+const CHILD_AGES = Array.from({ length: 18 }, (_, a) => a); // 0 to 17
+const ageLabel = (a) => (a === 0 ? "Under 1" : `${a} yr${a === 1 ? "" : "s"}`);
+// Every party is held as adults + children; older saved trips said "couples".
+export const normParty = (p = {}) => {
+  const kids = p.kids || 0;
+  const ages = Array.isArray(p.ages) ? p.ages.slice(0, kids) : [];
+  while (ages.length < kids) ages.push(null);
+  return { couples: 0, adults: Math.max(1, (p.couples || 0) * 2 + (p.adults || 0)), kids, ages, solo: false };
+};
+export const partyComplete = (p) => p.adults >= 1 && (p.ages || []).length === p.kids && (p.ages || []).every((a) => a !== null && a !== undefined);
+
+function StepParty({ name, setName, party, setParty }) {
   // The name is the only thing on this step nobody can answer for you, so the
-  // cursor starts in it. Leaving it empty says so, rather than leaving a grey
-  // field and a dead Continue button to explain themselves.
+  // cursor starts in it. Leaving it empty says so.
   const nameRef = useRef(null);
   const [nameTouched, setNameTouched] = useState(false);
   const nameMissing = nameTouched && !name.trim();
   useEffect(() => { nameRef.current?.focus(); }, []);
-  const COUNT_OPTIONS = [4, 5, 6, 7, 8, 9, 10, 11, 12];
-  const cards = [
-    { key: "couple", emoji: "💑", label: "2 Adults", on: party.couples === 1 && !kidsBlocked && !soloBlocked },
-    { key: "group", emoji: "👯", label: "4 or More Adults", on: isGroup },
-    { key: "kids", emoji: "👨‍👩‍👧", label: "Adults with Children", on: kidsBlocked },
-    { key: "solo", emoji: "🧍", label: "Solo Traveller", on: soloBlocked },
-  ];
-  const pick = (key) => {
-    if (key === "kids") { setParty({ couples: 1, adults: 0, kids: 1, solo: false }); return; } // not catered → blocks Continue
-    if (key === "solo") { setParty({ couples: 0, adults: 1, kids: 0, solo: true }); return; } // not catered → blocks Continue
-    if (key === "couple") { setParty({ couples: 1, adults: 0, kids: 0, solo: false }); } // footer Continue advances (needs name)
-    else setParty({ couples: 0, adults: 4, kids: 0, solo: false }); // reveal stepper, stay on screen
+  const p = normParty(party);
+  const setAdults = (v) => setParty({ ...p, adults: Math.min(MAX_ADULTS, Math.max(1, v)) });
+  const setKids = (v) => {
+    const kids = Math.min(MAX_KIDS, Math.max(0, v));
+    const ages = p.ages.slice(0, kids);
+    while (ages.length < kids) ages.push(null);
+    setParty({ ...p, kids, ages });
   };
-  const setAdults = (v) => setParty(p => ({ ...p, adults: Math.max(4, v) }));
+  const setAge = (i, a) => setParty({ ...p, ages: p.ages.map((x, k) => (k === i ? a : x)) });
+  const row = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 0" };
   return (
     <div style={{ padding: "18px 16px 24px" }}>
       <h1 style={titleStyle}>Who is Travelling?</h1>
-      {/* Name (like the lead form), above the traveller selection */}
       <div style={{ marginTop: 16 }}>
         <label style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.head, marginBottom: 6 }}>
           Your name <span style={{ color: C.p600 }}>*</span>
@@ -844,79 +950,65 @@ function StepParty({ name, setName, party, setParty, onContinue }) {
           </p>
         )}
       </div>
-      <label style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.head, margin: "18px 0 0" }}>
-        Select number of travellers
-      </label>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
-        {cards.map(c => (
-          <div key={c.key}>
-            <button onClick={() => pick(c.key)} style={{
-              display: "flex", alignItems: "center", gap: 13, padding: "16px", borderRadius: 14, width: "100%",
-              border: c.on ? `2px solid ${C.p600}` : `1px solid ${C.div}`, background: c.on ? C.p100 : C.white, cursor: "pointer", textAlign: "left",
-            }}>
-              <span style={{ fontSize: 26 }}>{c.emoji}</span>
-              <span style={{ flex: 1, fontSize: 16, fontWeight: 700, color: c.on ? C.p600 : C.head }}>{c.label}</span>
-              {c.on && <Check size={20} color={C.p600} strokeWidth={2.5} />}
-            </button>
-            {c.key === "group" && isGroup && (
-              <div style={{ marginTop: 10, border: `1px solid ${C.div}`, borderRadius: 14, animation: "fadeUp 0.2s ease-out" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "13px 16px" }}>
-                  <span style={{ fontSize: 14, fontWeight: 600, color: C.head }}>Travellers</span>
-                  <div style={{ position: "relative" }}>
-                    <button
-                      onClick={() => setShowCountList(v => !v)}
-                      style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 14px", borderRadius: 10, background: C.white, border: `1.5px solid ${C.div}`, cursor: "pointer", fontFamily: "inherit", minWidth: 64, justifyContent: "center" }}
-                    >
-                      <span style={{ fontSize: 15, fontWeight: 700, color: C.head }}>{party.adults}</span>
-                      <ChevronDown size={14} color={C.head} style={{ transition: "transform 0.2s", transform: showCountList ? "rotate(180deg)" : "none" }} />
-                    </button>
-                    {showCountList && (
-                      <div style={{ position: "absolute", top: "calc(100% + 6px)", right: 0, zIndex: 50, background: C.white, borderRadius: 12, border: `1px solid ${C.div}`, boxShadow: "0 8px 24px rgba(0,0,0,0.12)", overflow: "auto", width: 80, maxHeight: 240 }}>
-                        {COUNT_OPTIONS.map((n, idx) => (
-                          <button
-                            key={n}
-                            onClick={() => { setAdults(n); setShowCountList(false); }}
-                            style={{ display: "flex", alignItems: "center", justifyContent: "center", width: "100%", padding: "12px 0", background: n === party.adults ? C.p100 : C.white, border: "none", cursor: "pointer", fontFamily: "inherit", borderBottom: idx < COUNT_OPTIONS.length - 1 ? `1px solid ${C.div}` : "none", fontSize: 15, fontWeight: n === party.adults ? 700 : 500, color: n === party.adults ? C.p600 : C.head }}
-                          >
-                            {n}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            )}
+
+      <div style={{ marginTop: 10 }}>
+        <div style={{ ...row, borderBottom: `1px solid ${C.div}` }}>
+          <div>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.head }}>Adults</p>
+            <p style={{ margin: "1px 0 0", fontSize: 12, color: C.sub }}>18 years and above</p>
           </div>
-        ))}
+          <Counter testid="build-adults" value={p.adults} min={1} max={MAX_ADULTS} onChange={setAdults} label="adults" />
+        </div>
+        <div style={row}>
+          <div>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.head }}>Children</p>
+            <p style={{ margin: "1px 0 0", fontSize: 12, color: C.sub }}>0 to 17 years</p>
+          </div>
+          <Counter testid="build-kids" value={p.kids} min={0} max={MAX_KIDS} onChange={setKids} label="children" />
+        </div>
+        {p.kids > 0 && (
+          <div data-testid="build-child-ages" style={{ background: C.bg, borderRadius: 14, padding: "12px 14px", animation: "fadeUp 0.2s ease-out" }}>
+            <p style={{ margin: "0 0 4px", fontSize: 12.5, fontWeight: 600, color: C.sub }}>Age of children</p>
+            {p.ages.map((a, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "8px 0" }}>
+                <span style={{ fontSize: 14.5, fontWeight: 700, color: C.head }}>Child {i + 1}</span>
+                <span style={{ position: "relative", display: "inline-flex" }}>
+                  <select
+                    data-testid={`build-child-age-${i}`}
+                    value={a === null ? "" : String(a)}
+                    onChange={(e) => setAge(i, e.target.value === "" ? null : Number(e.target.value))}
+                    style={{
+                      appearance: "none", WebkitAppearance: "none", minWidth: 118, padding: "10px 34px 10px 14px", borderRadius: 12,
+                      border: `1.5px solid ${a === null ? C.div : C.p600}`, background: C.white, fontFamily: "inherit",
+                      fontSize: 14.5, fontWeight: 700, color: a === null ? C.inact : C.p600, cursor: "pointer", outline: "none",
+                    }}
+                  >
+                    <option value="">Select age</option>
+                    {CHILD_AGES.map((x) => <option key={x} value={x}>{ageLabel(x)}</option>)}
+                  </select>
+                  <ChevronDown size={16} color={a === null ? C.sub : C.p600} style={{ position: "absolute", right: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
+                </span>
+              </div>
+            ))}
+            <p style={{ margin: "6px 0 0", fontSize: 12, color: C.sub, lineHeight: "17px" }}>Their ages help us pick the right rooms and prices.</p>
+          </div>
+        )}
       </div>
-      {oddBlocked && (
-        <div style={{ marginTop: 14, padding: 16, borderRadius: 14, background: "linear-gradient(135deg, #FFF5F0 0%, #FFE4E8 100%)", border: "1px solid rgba(254,163,180,0.27)", animation: "fadeUp 0.3s ease-out" }}>
-          <p style={{ fontSize: 14, fontWeight: 700, color: "#89123E", margin: "0 0 4px" }}>We're so sorry! 😔</p>
-          <p style={{ fontSize: 13, color: C.sub, margin: 0, lineHeight: "18px" }}>
-            Right now, 30 Sundays only plans trips for couples, so the group needs an even number of travellers.
-          </p>
-          <p style={{ fontSize: 13, color: C.p600, fontWeight: 600, margin: "8px 0 0" }}>Pick an even number and let's plan something unforgettable. 💕</p>
-        </div>
-      )}
-      {kidsBlocked && (
-        <div style={{ marginTop: 14, padding: 16, borderRadius: 14, background: "linear-gradient(135deg, #FFF5F0 0%, #FFE4E8 100%)", border: "1px solid rgba(254,163,180,0.27)", animation: "fadeUp 0.3s ease-out" }}>
-          <p style={{ fontSize: 14, fontWeight: 700, color: "#89123E", margin: "0 0 4px" }}>We're so sorry! 😔</p>
-          <p style={{ fontSize: 13, color: C.sub, margin: 0, lineHeight: "18px" }}>
-            Right now, 30 Sundays is exclusively crafted for couples, romantic getaways, sunset dinners for two, that kind of magic. We don't have kids' itineraries yet, but we're working on it!
-          </p>
-          <p style={{ fontSize: 13, color: C.p600, fontWeight: 600, margin: "8px 0 0" }}>For now, maybe plan a couples-only escape? You deserve it. 💕</p>
-        </div>
-      )}
-      {soloBlocked && (
-        <div style={{ marginTop: 14, padding: 16, borderRadius: 14, background: "linear-gradient(135deg, #FFF5F0 0%, #FFE4E8 100%)", border: "1px solid rgba(254,163,180,0.27)", animation: "fadeUp 0.3s ease-out" }}>
-          <p style={{ fontSize: 14, fontWeight: 700, color: "#89123E", margin: "0 0 4px" }}>We're so sorry! 😔</p>
-          <p style={{ fontSize: 13, color: C.sub, margin: 0, lineHeight: "18px" }}>
-            Right now, 30 Sundays is exclusively crafted for couples, so we don't have solo itineraries yet. We're working on it!
-          </p>
-          <p style={{ fontSize: 13, color: C.p600, fontWeight: 600, margin: "8px 0 0" }}>Grab a partner and let's plan something unforgettable together. 💕</p>
-        </div>
-      )}
+    </div>
+  );
+}
+
+// Minus, the number, plus. Greyed at its ends.
+function Counter({ value, onChange, min = 0, max = 99, label, testid }) {
+  const btn = (off) => ({
+    width: 36, height: 36, borderRadius: 10, border: "none", background: "none", display: "grid", placeItems: "center",
+    cursor: off ? "default" : "pointer", opacity: off ? 0.3 : 1, padding: 0,
+  });
+  return (
+    <div data-testid={testid} style={{ display: "flex", alignItems: "center", gap: 4, border: `1.5px solid ${C.p600}`, borderRadius: 12, padding: 2 }}>
+      <button onClick={() => onChange(value - 1)} disabled={value <= min} aria-label={`Fewer ${label}`} style={btn(value <= min)}><Minus size={18} color={C.p600} strokeWidth={2.5} /></button>
+      <span style={{ minWidth: 22, textAlign: "center", fontSize: 17, fontWeight: 800, color: C.head }}>{value}</span>
+      <button onClick={() => onChange(value + 1)} disabled={value >= max} aria-label={`More ${label}`} style={btn(value >= max)}><Plus size={18} color={C.p600} strokeWidth={2.5} /></button>
     </div>
   );
 }
@@ -937,8 +1029,8 @@ function Stepper({ label, value, onChange, min = 0, last }) {
 // ════════════════════ Step 2: When & how long ════════════════════
 
 
-function StepDates({ dest, startDate, setStartDate, nights, setNights }) {
-  const minN = destMeta[dest]?.minNights || 3;
+function StepDates({ dest, startDate, setStartDate, nights, setNights, minNights, maxNights = null, defaultNights = null, hideTitle = false }) {
+  const minN = minNights || destMeta[dest]?.minNights || 3;
   // The calendar opens part-way down, at next month, so the question has to
   // stay on the screen rather than scrolling off with the months above it.
   // Its height is handed to the calendar, which parks its weekday row
@@ -960,15 +1052,21 @@ function StepDates({ dest, startDate, setStartDate, nights, setNights }) {
 
   return (
     <div style={{ padding: "0 16px 24px" }}>
+      {/* With the title already in the bar above (a Maldives trip's dates from
+          Customise), nothing sits above the calendar. */}
+      {!hideTitle && (
       <div ref={head} style={{
         position: "sticky", top: 0, zIndex: 6, background: C.white, padding: "18px 0 10px",
       }}>
         <h1 style={titleStyle}>Select travel dates</h1>
       </div>
+      )}
       <DateRange
         dest={dest}
         minNights={minN}
-        stickyTop={headH}
+        maxNights={maxNights}
+        defaultNights={defaultNights}
+        stickyTop={hideTitle ? 0 : headH}
         startDate={startDate}
         setStartDate={setStartDate}
         nights={nights}
@@ -1611,10 +1709,10 @@ function ActivityReel({ a, dest, on, onToggle, onClose }) {
 // the destination. The real build takes about a minute, which is what the
 // countdown says; the prototype lands on the itinerary after a few seconds,
 // so the screen is a preview of the wait rather than the whole of it.
-function Building({ dest, cities = [] }) {
+function Building({ dest, cities = [], twoTrips = false }) {
   return (
     <div className="hide-scrollbar" style={{ height: "100%", overflowY: "auto", background: C.bg }}>
-      <BuildingView dest={dest} cities={cities} checks={false} />
+      <BuildingView dest={dest} cities={cities} checks={false} twoTrips={twoTrips} />
     </div>
   );
 }

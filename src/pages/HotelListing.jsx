@@ -3,12 +3,13 @@ import { useParams, useSearchParams, useNavigate, useLocation } from "react-rout
 import {
   ArrowLeft, Search, X as XIcon, SlidersHorizontal, ChevronDown, ChevronUp,
   Check, Star, User, Images, ChevronRight, Map, MapPin,
-  Car, Utensils, RotateCcw, Ban, LogIn, LogOut, Heart, Crown,
+  Car, Utensils, RotateCcw, Ban, LogIn, LogOut, Heart, Crown, BedDouble, Baby,
 } from "lucide-react";
 import { C, allItineraries } from "../data";
 import { stayHotels, getStayInfo, formatHotelPrice } from "../data/hotelData";
 import { useWishlist } from "../data/wishlist";
 import { useDeals } from "../data/deals";
+import { tripRooms, roomsLabel, stayUnit } from "../data/rooms";
 import HotelMapScreen from "../components/HotelMapScreen";
 import CardReel from "../components/CardReel";
 import SaveHeart from "../components/SaveHeart";
@@ -59,11 +60,11 @@ const galleryOf = (hotel) => [
 ].filter((v, i, a) => a.indexOf(v) === i);
 
 // ─── The one number that matters: what this swap does to the trip ───
-export function PriceDelta({ delta, nights, fallbackPrice }) {
+export function PriceDelta({ delta, nights, fallbackPrice, rooms = 1 }) {
   if (delta === null) {
     return (
       <span style={{ fontSize: 13, fontWeight: 700, color: C.head }}>
-        ₹{formatHotelPrice(fallbackPrice * nights)}
+        ₹{formatHotelPrice(fallbackPrice * nights * rooms)}
       </span>
     );
   }
@@ -88,7 +89,7 @@ export function PriceDelta({ delta, nights, fallbackPrice }) {
 //
 // Stars are ours, the score is Booking.com's, so the score keeps their mark and
 // takes its colour from how good it is, the way a day rating does.
-function Stars({ n }) {
+export function Stars({ n }) {
   return (
     <span style={{ display: "inline-flex", gap: 1.5, flexShrink: 0 }} aria-label={`${n} star hotel`}>
       {Array.from({ length: n }).map((_, i) => (
@@ -98,7 +99,7 @@ function Stars({ n }) {
   );
 }
 
-function ScoreChip({ score }) {
+export function ScoreChip({ score }) {
   const col = score >= 9 ? "#027A48" : score >= 8 ? "#0E9384" : "#B54708";
   return (
     <span style={{
@@ -112,6 +113,20 @@ function ScoreChip({ score }) {
         fontSize: 10, fontWeight: 700,
       }}>B</span>
       {score} Rated
+    </span>
+  );
+}
+
+// ─── What the price is for ───
+//
+// Every hotel in the list is priced for the same thing: all the rooms the
+// party needs, for every night of the stay. It is said on each card, beside
+// the difference, so "More by ₹8,400" is never read as one room's price.
+export function StayFor({ rooms, nights }) {
+  return (
+    <span data-testid="stay-for" style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11.5, fontWeight: 600, color: C.sub, whiteSpace: "nowrap" }}>
+      <BedDouble size={13} color={C.sub} />
+      for {stayUnit(rooms, nights)}
     </span>
   );
 }
@@ -161,7 +176,7 @@ function GoldTag() {
 // canvas (H1), without the heart graphic beside the title.
 const SHELF_TINT = "#FFF1F3";
 
-function WishlistShelf({ hotels, city, nights, currentHotel, onOpen, onSave }) {
+function WishlistShelf({ hotels, city, nights, rooms = 1, currentHotel, onOpen, onSave }) {
   return (
     <div data-testid="wishlist-shelf" style={{ margin: "-14px -16px 0", padding: "16px 0 18px", background: SHELF_TINT, display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ padding: "0 16px", display: "flex", flexDirection: "column", gap: 2 }}>
@@ -177,7 +192,8 @@ function WishlistShelf({ hotels, city, nights, currentHotel, onOpen, onSave }) {
             hotel={h}
             solo={hotels.length === 1}
             nights={nights}
-            priceDelta={currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights : null}
+            rooms={rooms}
+            priceDelta={currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights * rooms : null}
             onOpen={onOpen}
             onSave={() => onSave(h)}
           />
@@ -187,7 +203,7 @@ function WishlistShelf({ hotels, city, nights, currentHotel, onOpen, onSave }) {
   );
 }
 
-function ShelfCard({ hotel, solo, nights, priceDelta, onOpen, onSave }) {
+function ShelfCard({ hotel, solo, nights, rooms = 1, priceDelta, onOpen, onSave }) {
   const photo = galleryOf(hotel)[0];
   return (
     <div
@@ -211,7 +227,10 @@ function ShelfCard({ hotel, solo, nights, priceDelta, onOpen, onSave }) {
           <ScoreChip score={hotel.bookingScore} />
         </div>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: `1px solid ${C.div}`, paddingTop: 9 }}>
-          <PriceDelta delta={priceDelta} nights={nights} fallbackPrice={hotel.pricePerNight} />
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap", minWidth: 0 }}>
+            <PriceDelta delta={priceDelta} nights={nights} rooms={rooms} fallbackPrice={hotel.pricePerNight} />
+            {rooms > 1 && <StayFor rooms={rooms} nights={nights} />}
+          </span>
           <ChevronRight size={18} color={C.sub} style={{ flexShrink: 0 }} />
         </div>
       </div>
@@ -219,7 +238,7 @@ function ShelfCard({ hotel, solo, nights, priceDelta, onOpen, onSave }) {
   );
 }
 
-function HotelCard({ hotel, nights, priceDelta, onOpen, onGallery, saved = false, onSave, gold = false }) {
+function HotelCard({ hotel, nights, rooms = 1, priceDelta, onOpen, onGallery, saved = false, onSave, gold = false }) {
   const photos = galleryOf(hotel);
   const strip = photos.slice(0, 6);
 
@@ -283,7 +302,10 @@ function HotelCard({ hotel, nights, priceDelta, onOpen, onGallery, saved = false
 
         {/* The whole card opens the hotel, and the chevron is what says so */}
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: `1px solid ${C.div}`, paddingTop: 9, marginTop: 1 }}>
-          <PriceDelta delta={priceDelta} nights={nights} fallbackPrice={hotel.pricePerNight} />
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 8, flexWrap: "wrap", minWidth: 0 }}>
+            <PriceDelta delta={priceDelta} nights={nights} rooms={rooms} fallbackPrice={hotel.pricePerNight} />
+            <StayFor rooms={rooms} nights={nights} />
+          </span>
           <ChevronRight size={18} color={C.sub} style={{ flexShrink: 0 }} />
         </div>
       </div>
@@ -398,6 +420,14 @@ export default function HotelListing({ selectedHotels, setSelectedHotels }) {
   const currentHotel = allHotels.find(h => h.id === currentHotelId);
   const nights = stayInfo?.nights || 1;
 
+  // ─── Rooms ───
+  // The same count on every hotel in the list: it comes from the party, not
+  // from the hotel. Every price difference is for all of them.
+  const tripVersion = dealId && versionId ? dealsCtx.getVersion(dealId, versionId) : null;
+  const { party, rooms } = tripRooms(itinerary, {
+    travelDates: tripVersion?.customizations?.travelDates, inDeal: !!tripVersion,
+  });
+
   const shown = useMemo(() => {
     let list = allHotels.filter(h => h.id !== currentHotelId).filter(h => {
       for (const f of filters.quick) {
@@ -417,7 +447,7 @@ export default function HotelListing({ selectedHotels, setSelectedHotels }) {
       return true;
     });
 
-    const delta = (h) => currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights : h.pricePerNight * nights;
+    const delta = (h) => (currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) : h.pricePerNight) * nights * rooms;
     if (filters.sort === "diff_asc") list = [...list].sort((a, b) => delta(a) - delta(b));
     else if (filters.sort === "diff_desc") list = [...list].sort((a, b) => delta(b) - delta(a));
     else if (filters.sort === "rating") list = [...list].sort((a, b) => b.bookingScore - a.bookingScore);
@@ -525,8 +555,14 @@ export default function HotelListing({ selectedHotels, setSelectedHotels }) {
               <span style={{ fontSize: 12, color: C.inact }}>{shown.length} options</span>
             </p>
             <p style={{ margin: "1px 0 0", fontSize: 11.5, color: C.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {stayInfo.checkIn} - {stayInfo.checkOut} · 1 room ·{" "}
-              <User size={11} color={C.sub} style={{ display: "inline", verticalAlign: "-1px", marginRight: 1 }} /> 2
+              {stayInfo.checkIn} - {stayInfo.checkOut} ·{" "}
+              <b data-testid="list-rooms" style={{ fontWeight: 700, color: C.head }}>{roomsLabel(rooms)}</b> ·{" "}
+              <User size={11} color={C.sub} style={{ display: "inline", verticalAlign: "-1px", marginRight: 1 }} /> {party.adults}
+              {party.kids > 0 && (
+                <>
+                  {" "}<Baby size={11} color={C.sub} style={{ display: "inline", verticalAlign: "-1px", marginRight: 1 }} /> {party.kids}
+                </>
+              )}
             </p>
           </div>
 
@@ -574,6 +610,7 @@ export default function HotelListing({ selectedHotels, setSelectedHotels }) {
                 hotels={shown.slice(0, savedCount)}
                 city={stayInfo.city}
                 nights={nights}
+                rooms={rooms}
                 currentHotel={currentHotel}
                 onOpen={openHotel}
                 onSave={toggleWish}
@@ -590,7 +627,8 @@ export default function HotelListing({ selectedHotels, setSelectedHotels }) {
                 <HotelCard
                   hotel={h}
                   nights={nights}
-                  priceDelta={currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights : null}
+                  rooms={rooms}
+                  priceDelta={currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights * rooms : null}
                   onOpen={openHotel}
                   onGallery={(hotel, at) => setGallery({ hotel, at })}
                   saved={isWished(h)}
@@ -820,6 +858,7 @@ export default function HotelListing({ selectedHotels, setSelectedHotels }) {
           allHotels={allHotels}
           city={stayInfo.city}
           nights={nights}
+          rooms={rooms}
           currentHotel={currentHotel}
           onOpen={(h) => { setMapOpen(false); openHotel(h); }}
           onClose={() => setMapOpen(false)}

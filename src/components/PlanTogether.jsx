@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { UserPlus, Contact, Search, Check, ChevronRight, ChevronDown, MoreHorizontal, Trash2, Link2, X, UserCheck } from "lucide-react";
+import { UserPlus, Contact, Search, Check, ChevronRight, ChevronDown, Trash2, X, UserCheck } from "lucide-react";
 import { C } from "../data";
 import { useDeals } from "../data/deals";
-import { Avatar, Faces, StatusChip, WhatsAppGlyph, Sheet, IconDisc, btn, WA } from "../pages/together/parts";
+import WhatsAppIcon from "./WhatsAppIcon";
+import { Avatar, Faces, StatusChip, WhatsAppGlyph, Sheet, btn, WA } from "../pages/together/parts";
 
 // ─── Plan together, on the trip screen ───
 //
@@ -51,6 +52,9 @@ const firstOf = (name) => (name || "").trim().split(/\s+/)[0] || "Guest";
 const newId = () => `p_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 
 // Times as people say them: "Today, 2:14 pm", "Yesterday, 11:05 am", "18 Nov, 9:40 pm".
+// "+91 98765 12345" -> "98765 12345": the field already shows +91.
+const localNum = (t = "") => String(t).replace(/^\s*\+?91[\s-]*/, "").trim();
+
 export function when(ts) {
   if (!ts) return "";
   const d = new Date(ts);
@@ -96,10 +100,8 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
   const [view, setView] = useState(null);        // add | contacts | sent | people | remove
   const [target, setTarget] = useState(null);    // the person a sheet is about
   const [draft, setDraft] = useState({ name: "", num: "" });
-  const [menuFor, setMenuFor] = useState(null);
   const [openContact, setOpenContact] = useState(null);
   const [q, setQ] = useState("");
-  const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState(null);
 
   useEffect(() => {
@@ -118,10 +120,10 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
   const savePeople = (fn) => patchDeal(dealId, (d) => ({ people: fn(d.people || []) }));
 
   const linkFor = (p) => `https://30sundays.club/j/${p.id.slice(-6)}`;
-  const msgSelf = (p) => `Hi ${p.first} 🌴\n${sender ? `It's ${sender}. ` : ""}I've started planning our ${dest} trip on 30 Sundays and I'd love to plan it with you!\nDownload the app: ${linkFor(p)}\nLog in with this number to see the plan so far, and let's finalise the rest together.`;
+  const msgSelf = (p) => `Hi ${p.first} 🌴\nI've started planning our ${dest} trip on 30 Sundays and I'd love to plan it with you!\nDownload the app: ${linkFor(p)}\nLog in with this number to see the plan so far, and let's finalise the rest together.`;
   const openWhatsApp = (p) => window.open(`https://wa.me/91${p.national}?text=${encodeURIComponent(msgSelf(p))}`, "_blank");
 
-  const close = () => { setView(null); setMenuFor(null); };
+  const close = () => setView(null);
   const openAdd = () => { setDraft({ name: "", num: "" }); setTarget(null); setView("add"); };
   const openEntry = () => (people.length ? setView("people") : openAdd());
 
@@ -147,9 +149,9 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
   const contacts = async () => {
     const native = await pickNative();
     if (native === null) { setQ(""); setOpenContact(null); setView("contacts"); return; }
-    if (native.length) setDraft({ name: native[0].name, num: native[0].tel });
+    if (native.length) setDraft({ name: native[0].name, num: localNum(native[0].tel) });
   };
-  const pickContact = (name, tel) => { setDraft({ name, num: tel }); setView("add"); };
+  const pickContact = (name, tel) => { setDraft({ name, num: localNum(tel) }); setView("add"); };
 
   const remove = (p) => {
     savePeople((list) => list.filter((x) => x.id !== p.id));
@@ -159,61 +161,32 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
   // Prototype only: what happens when they log in with the invited number.
   const markJoined = (p) => {
     savePeople((list) => list.map((x) => (x.id === p.id ? { ...x, status: "joined", joinedAt: Date.now(), announced: false } : x)));
-    setMenuFor(null);
     setToast(`${p.first} joined your ${dest} trip`);
   };
   const announce = () => patchDeal(dealId, (d) => ({ people: (d.people || []).map((p) => ({ ...p, announced: true })) }));
 
-  // ─── The faces under the route ───
+  // ─── Under the route: only the one-time note that someone joined ───
+  // There is no standing line of faces at the top of the trip. Who is on it,
+  // and inviting more, live in the Plan together section further down.
   const unannounced = joined.filter((p) => !p.announced);
-  const stripText = joined.length
-    ? <>Planning with <b>{joined.map((p) => p.first).join(", ")}</b></>
-    : people.length === 1 ? <><b>{people[0].first}</b> invited · not joined yet</> : <><b>{people.length} people</b> invited · not joined yet</>;
-  const stripBase = { width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", border: `1px solid ${C.div}`, borderRadius: 12, background: C.white, cursor: "pointer", fontFamily: "inherit", textAlign: "left" };
-  const strip = (
+  const strip = unannounced.length === 0 ? null : (
     <div style={{ padding: "0 16px 12px" }}>
-      {unannounced.length > 0 && (
-        <div data-testid="together-joined-banner" style={{ marginBottom: 10, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: `1px solid ${C.sBorder}`, background: C.white }}>
-          <Avatar p={faceOf(unannounced[0])} size={30} dot="joined" />
-          <p style={{ margin: 0, flex: 1, fontSize: 13, color: C.head, lineHeight: "18px" }}><b>{unannounced.map((p) => p.first).join(" and ")} joined.</b> You&apos;re planning this together now.</p>
-          <button onClick={announce} aria-label="Close" style={{ border: "none", background: "none", cursor: "pointer", padding: 2 }}><X size={16} color={C.sub} /></button>
-        </div>
-      )}
-      {people.length === 0 ? (
-        <button data-testid="together-strip-invite" onClick={openAdd} style={stripBase}>
-          <span style={{ display: "inline-flex" }}>
-            <Avatar p={owner} size={26} ring />
-            <span style={{ marginLeft: -8, width: 26, height: 26, borderRadius: "50%", border: `1.5px dashed ${C.inact}`, background: C.white, display: "grid", placeItems: "center" }}><UserPlus size={12} color={C.sub} /></span>
-          </span>
-          <span style={{ flex: 1, fontSize: 13, color: C.head, fontWeight: 600 }}>Plan this trip with your partner</span>
-          <span style={{ fontSize: 13, fontWeight: 700, color: C.p600 }}>Invite</span>
-        </button>
-      ) : (
-        <button data-testid="together-strip" onClick={() => setView("people")} style={stripBase}>
-          <Faces list={[owner, ...people.slice(0, 3).map(faceOf)]} size={26} />
-          <span style={{ flex: 1, fontSize: 13, color: C.head }}>{stripText}</span>
-          <ChevronRight size={17} color={C.inact} />
-        </button>
-      )}
+      <div data-testid="together-joined-banner" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: `1px solid ${C.sBorder}`, background: C.white }}>
+        <Avatar p={faceOf(unannounced[0])} size={30} dot="joined" />
+        <p style={{ margin: 0, flex: 1, fontSize: 13, color: C.head, lineHeight: "18px" }}><b>{unannounced.map((p) => p.first).join(" and ")} joined.</b> You&apos;re planning this together now.</p>
+        <button onClick={announce} aria-label="Close" style={{ border: "none", background: "none", cursor: "pointer", padding: 2 }}><X size={16} color={C.sub} /></button>
+      </div>
     </div>
   );
 
   // ─── The section further down ───
-  const last = people[people.length - 1];
   const section = (
     <div style={{ padding: "0 16px" }}>
-      <p style={{ fontSize: 17, fontWeight: 700, color: C.head, marginBottom: 12 }}>Plan together</p>
+      <p style={{ fontSize: 17, fontWeight: 700, color: C.head, margin: 0 }}>Plan together</p>
+      <p style={{ margin: "2px 0 12px", fontSize: 12.5, color: C.sub }}>Co-travellers can view and edit this trip.</p>
       {people.length === 0 ? (
-        <div style={{ border: `1px solid ${C.div}`, borderRadius: 16, padding: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <IconDisc><UserPlus size={19} color={C.p600} /></IconDisc>
-            <div style={{ flex: 1 }}>
-              <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.head }}>Plan this trip together</p>
-              <p style={{ margin: "3px 0 0", fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>Invite your partner, family or friends. They can see it and make changes.</p>
-            </div>
-          </div>
-          <button data-testid="together-invite" onClick={openAdd} style={{ ...btn("outline"), height: 44, marginTop: 14, fontSize: 14 }}><UserPlus size={16} /> Invite someone</button>
-        </div>
+        // No card: the heading and one line say what it is, the button does it.
+        <button data-testid="together-invite" onClick={openAdd} style={{ ...btn("outline"), height: 44, fontSize: 14 }}><UserPlus size={16} /> Invite co-traveller</button>
       ) : (
         <button data-testid="together-open" onClick={openEntry} style={{ width: "100%", border: `1px solid ${C.div}`, borderRadius: 16, padding: 14, background: C.white, cursor: "pointer", fontFamily: "inherit", textAlign: "left", display: "flex", alignItems: "center", gap: 12 }}>
           <Faces list={[owner, ...people.slice(0, 3).map(faceOf)]} size={34} />
@@ -224,7 +197,7 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
             <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {joined.length
                 ? `${people.length - joined.length ? `${people.length - joined.length} not joined yet · ` : ""}Tap to see who is on this trip`
-                : `Not joined yet · sent ${when(last.sentAt).toLowerCase()}`}
+                : "Not joined yet"}
             </p>
           </div>
           <ChevronRight size={18} color={C.inact} />
@@ -236,20 +209,15 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
   // ─── The sheets ───
   const label = { display: "block", fontSize: 12.5, fontWeight: 700, color: C.head, margin: "0 0 6px" };
   const field = (on, bad) => ({ display: "flex", alignItems: "center", border: `1.5px solid ${bad ? "#F04438" : on ? C.p600 : C.div}`, borderRadius: 12, background: C.white, overflow: "hidden" });
-  const roundBtn = (bg, bd) => ({ width: 36, height: 36, borderRadius: "50%", border: `1px solid ${bd}`, background: bg, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 });
 
   const addSheet = (
     <Sheet testid="together-add" title="Invite someone to plan" sub="They can see this trip, change it and save their own versions." onClose={() => (people.length ? setView("people") : close())}>
       {full && <p style={{ margin: "12px 0 0", fontSize: 13, color: "#D92D20" }}>A trip can have up to {MAX_PEOPLE} people. Remove someone to add more.</p>}
-      <button data-testid="together-pick-contacts" onClick={contacts} style={{ ...btn("quiet"), height: 46, marginTop: 16, fontSize: 14 }}><Contact size={17} color={C.p600} /> Pick from contacts</button>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 0" }}>
-        <span style={{ flex: 1, height: 1, background: C.div }} />
-        <span style={{ fontSize: 11.5, color: C.inact, fontWeight: 600 }}>OR TYPE THEIR DETAILS</span>
-        <span style={{ flex: 1, height: 1, background: C.div }} />
-      </div>
-      <label style={label}>Name</label>
+      {/* Contacts is an icon in the Name field: picking one fills both fields. */}
+      <label style={{ ...label, marginTop: 16 }}>Name</label>
       <div style={field(!!draft.name.trim(), false)}>
-        <input data-testid="together-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Their name" style={{ flex: 1, border: "none", outline: "none", padding: "13px 14px", fontSize: 15, fontFamily: "inherit", color: C.head, background: "transparent" }} />
+        <input data-testid="together-name" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} placeholder="Their name" style={{ flex: 1, border: "none", outline: "none", padding: "13px 14px", fontSize: 15, fontFamily: "inherit", color: C.head, background: "transparent", minWidth: 0 }} />
+        <button data-testid="together-pick-contacts" onClick={contacts} aria-label="Pick from contacts" style={{ flexShrink: 0, width: 46, height: 48, border: "none", borderLeft: `1px solid ${C.div}`, background: C.white, display: "grid", placeItems: "center", cursor: "pointer", padding: 0 }}><Contact size={19} color={C.p600} /></button>
       </div>
       <label style={{ ...label, marginTop: 14 }}>Mobile number</label>
       <div style={field(fullNum && !error, !!error)}>
@@ -308,32 +276,22 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
   );
 
   const sentSheet = person && (
-    <Sheet testid="together-sent" onClose={() => { setCopied(false); close(); }}>
-      <div style={{ textAlign: "center", padding: "4px 4px 0" }}>
-        <span style={{ display: "inline-grid", placeItems: "center", width: 56, height: 56, borderRadius: "50%", background: C.sBg }}><Check size={26} color={C.sText} strokeWidth={3} /></span>
-        <h3 style={{ margin: "12px 0 4px", fontSize: 19, fontWeight: 800, color: C.head }}>Invite sent to {person.first}</h3>
-        <p style={{ margin: 0, fontSize: 13, color: C.sub, lineHeight: "19px" }}>We sent it on WhatsApp to {person.display}. You&apos;ll hear from us when {person.first} joins.</p>
-      </div>
-      <div style={{ marginTop: 18, padding: 14, border: `1px solid ${C.div}`, borderRadius: 16 }}>
-        <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.head }}>Send it yourself too</p>
-        <p style={{ margin: "3px 0 12px", fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>A message from you gets opened sooner. We&apos;ll fill it in, you just tap send.</p>
-        <button data-testid="together-self-send" onClick={() => openWhatsApp(person)} style={{ ...btn("wa"), height: 46, fontSize: 14 }}><WhatsAppGlyph size={18} /> Send from your WhatsApp</button>
-        <button onClick={() => { try { navigator.clipboard?.writeText(linkFor(person)); } catch { /* no clipboard */ } setCopied(true); }} style={{ width: "100%", marginTop: 8, border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: C.sub, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: 6 }}>
-          {copied ? <><Check size={14} color={C.sText} /> Link copied</> : <><Link2 size={14} /> Copy invite link</>}
-        </button>
-      </div>
-      <button data-testid="together-sent-done" onClick={() => { setCopied(false); close(); }} style={{ ...btn("quiet"), marginTop: 12 }}>Done</button>
+    <Sheet testid="together-sent" onClose={close}
+      title={<span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ display: "inline-grid", placeItems: "center", width: 26, height: 26, borderRadius: "50%", background: C.sBg, flexShrink: 0 }}><Check size={15} color={C.sText} strokeWidth={3} /></span>Invite sent to {person.first}</span>}
+      sub={`Sent on WhatsApp to ${person.display}.`}>
+      {/* Short: the confirmation, one way to send it yourself, and Done. */}
+      <button data-testid="together-self-send" onClick={() => openWhatsApp(person)} style={{ ...btn("wa"), height: 46, marginTop: 16, fontSize: 14 }}><WhatsAppGlyph size={18} /> Send on WhatsApp</button>
+      <button data-testid="together-sent-done" onClick={close} style={{ ...btn("quiet"), height: 46, marginTop: 8 }}>Done</button>
     </Sheet>
   );
 
   const peopleSheet = (
-    <Sheet testid="together-people" title="People on this trip" sub={`Everyone here can see and change this trip. ${people.length + 1} of ${MAX_PEOPLE} places used.`} onClose={close} tall>
+    <Sheet testid="together-people" title="People on this trip" onClose={close} tall>
       <div style={{ marginTop: 8 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: `1px solid ${C.div}` }}>
           <Avatar p={owner} size={42} />
           <div style={{ flex: 1 }}>
             <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 7 }}><span style={{ fontSize: 14.5, fontWeight: 700, color: C.head }}>You</span><StatusChip kind="owner" /></p>
-            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>Made this trip</p>
           </div>
         </div>
         {people.map((p) => {
@@ -348,31 +306,24 @@ export function usePlanTogether({ dealId, dest, enabled, leadName }) {
                     <StatusChip kind={on ? "joined" : "invited"} />
                   </p>
                   <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>{p.display}</p>
-                  <p style={{ margin: "1px 0 0", fontSize: 11.5, color: C.inact }}>{on ? `Joined ${when(p.joinedAt).toLowerCase()}` : `Sent ${when(p.sentAt).toLowerCase()} by 30 Sundays`}</p>
                 </div>
                 <div style={{ display: "flex", gap: 8 }}>
-                  {!on && <button data-testid="together-row-whatsapp" onClick={() => openWhatsApp(p)} aria-label="Send on your WhatsApp" style={roundBtn("#F0FBF4", "#BBE9CB")}><WhatsAppGlyph size={17} color={WA.green} /></button>}
-                  <button data-testid="together-row-more" onClick={() => setMenuFor(menuFor === p.id ? null : p.id)} aria-label="More" style={roundBtn(C.white, C.div)}><MoreHorizontal size={17} color={C.sub} /></button>
+                  {/* As in the consultant section: WhatsApp in its own green, delete beside it. */}
+                  {!on && <button data-testid="together-row-whatsapp" onClick={() => openWhatsApp(p)} aria-label="Send on your WhatsApp" style={{ width: 34, height: 34, borderRadius: "50%", border: "none", background: "#25D366", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0, padding: 0 }}><WhatsAppIcon size={17} /></button>}
+                  <button data-testid="together-remove-open" onClick={() => { setTarget(p.id); setView("remove"); }} aria-label="Remove from trip" style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid #FECDCA", background: "#FEF3F2", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0, padding: 0 }}><Trash2 size={16} color="#D92D20" /></button>
                 </div>
               </div>
-              {menuFor === p.id && (
-                <div data-testid="together-row-menu" style={{ position: "absolute", right: 0, top: 54, zIndex: 5, width: 200, background: C.white, borderRadius: 14, boxShadow: "0 12px 32px rgba(16,24,40,0.18)", border: `1px solid ${C.div}`, padding: 6 }}>
-                  <button data-testid="together-remove-open" onClick={() => { setTarget(p.id); setMenuFor(null); setView("remove"); }} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px", border: "none", background: "none", borderRadius: 10, cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: "#D92D20", textAlign: "left" }}>
-                    <Trash2 size={16} color="#D92D20" /> Remove from trip
-                  </button>
-                  {!on && (
-                    <button data-testid="together-mark-joined" onClick={() => markJoined(p)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 10px", marginTop: 4, border: `1px dashed ${C.icon}`, background: C.white, borderRadius: 10, cursor: "pointer", fontFamily: "inherit", fontSize: 12.5, fontWeight: 600, color: C.sub, textAlign: "left" }}>
-                      <UserCheck size={15} color={C.sub} /> Prototype: mark as joined
-                    </button>
-                  )}
-                </div>
-              )}
             </div>
           );
         })}
       </div>
-      <button data-testid="together-add-someone" disabled={full} onClick={openAdd} style={{ ...btn("outline"), height: 46, marginTop: 16, fontSize: 14, opacity: full ? 0.45 : 1 }}><UserPlus size={16} /> {full ? "This trip is full" : "Add someone"}</button>
-      <p style={{ margin: "12px 2px 0", fontSize: 12, color: C.sub, lineHeight: "17px" }}>Wrong number, or no reply? Remove them and invite again.</p>
+      <button data-testid="together-add-someone" disabled={full} onClick={openAdd} style={{ ...btn("outline"), height: 46, marginTop: 16, fontSize: 14, opacity: full ? 0.45 : 1 }}><UserPlus size={16} /> {full ? "This trip is full" : "Add co-traveller"}</button>
+      {/* Prototype only: there is no real WhatsApp login, so joining is pressed here. */}
+      {people.filter((p) => p.status !== "joined").map((p) => (
+        <button key={p.id} data-testid="together-mark-joined" onClick={() => markJoined(p)} style={{ width: "100%", marginTop: 10, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "8px 10px", border: `1px dashed ${C.icon}`, background: C.white, borderRadius: 10, cursor: "pointer", fontFamily: "inherit", fontSize: 12, fontWeight: 600, color: C.sub }}>
+          <UserCheck size={14} color={C.sub} /> Prototype: mark {p.first} as joined
+        </button>
+      ))}
     </Sheet>
   );
 

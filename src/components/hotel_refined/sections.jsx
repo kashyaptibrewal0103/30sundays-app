@@ -6,7 +6,7 @@ import {
   ConciergeBell, Shield, Footprints, Heart, Sparkles, Star, LogIn, LogOut, Info,
   Users, Wallet, PawPrint, Ban, IdCard, MapPin, Navigation, Maximize2,
   ChevronDown, ChevronUp, X, Ruler, Eye, Coffee, Leaf, Languages, Plug, Sunrise, Sunset,
-  Check, ChevronLeft, ChevronRight, Expand,
+  Check, ChevronLeft, ChevronRight, Expand, BedDouble,
 } from "lucide-react";
 import { C } from "../../data";
 import { placeNearby } from "../../data/hotelDetailData";
@@ -492,7 +492,10 @@ function RoomPhotos({ room, start, onClose }) {
   );
 }
 
-function RoomSheet({ room, chosen, onClose, onPick }) {
+// `footer` replaces the Choose button with something of the caller's own (a
+// Maldives room takes a nights picker there).
+// `roomCount` above one says so: on the button, and as a row of its own.
+export function RoomSheet({ room, chosen, onClose, onPick, footer: customFooter, roomCount = 1 }) {
   const [shot, setShot] = useState(null);
 
   // A different room behind the same sheet should not open on the last room's
@@ -506,7 +509,7 @@ function RoomSheet({ room, chosen, onClose, onPick }) {
       title={room?.name || ""}
       onClose={onClose}
       full
-      footer={room && !chosen ? (
+      footer={customFooter !== undefined ? customFooter : room && !chosen ? (
         <button
           onClick={() => { onPick?.(room); onClose(); }}
           style={{
@@ -516,7 +519,7 @@ function RoomSheet({ room, chosen, onClose, onPick }) {
             boxShadow: "0 4px 14px rgba(253,1,79,0.28)",
           }}
         >
-          Choose this room
+          {roomCount > 1 ? `Choose ${roomCount} rooms` : "Choose this room"}
           {room.priceDelta > 0 && ` · + ₹${room.priceDelta.toLocaleString("en-IN")}`}
           {room.priceDelta < 0 && ` · − ₹${Math.abs(room.priceDelta).toLocaleString("en-IN")}`}
         </button>
@@ -558,9 +561,10 @@ function RoomSheet({ room, chosen, onClose, onPick }) {
 
             <RowCard style={{ marginTop: 18 }}>
               {[
+                roomCount > 1 ? { Ico: BedDouble, k: "On your trip", v: `${roomCount} rooms of this type` } : null,
                 { Ico: Ruler, k: "Room size", v: `${room.size} m²` },
-                { Ico: Bed, k: "Beds", v: room.beds },
-                { Ico: Users, k: "Sleeps", v: `${room.sleeps} adults` },
+                { Ico: Bed, k: "Beds", v: roomCount > 1 ? `${room.beds} in each room` : room.beds },
+                { Ico: Users, k: "Sleeps", v: roomCount > 1 ? `${room.sleeps} adults in each room` : `${room.sleeps} adults` },
                 room.view ? { Ico: Eye, k: "View", v: room.view } : null,
                 { Ico: Coffee, k: "Meals", v: room.mealPlan },
                 { Ico: Info, k: "Cancellation", v: room.refundable ? "Free cancellation" : "Non-refundable" },
@@ -595,7 +599,10 @@ function RoomSheet({ room, chosen, onClose, onPick }) {
   );
 }
 
-export function Rooms({ hotel, onPick, selectedId, readOnly = false, nights = 3, title, currentId, openId = null }) {
+// `roomCount` is how many rooms the trip needs here. One room type is picked
+// and the trip takes that many of it, so every card says the count and every
+// price is for all the rooms together.
+export function Rooms({ hotel, onPick, selectedId, readOnly = false, nights = 3, title, currentId, openId = null, roomCount = 1 }) {
   const [detail, setDetail] = useState(() => (openId ? hotel.rooms.find((r) => r.id === openId) || null : null));
 
   // Your own hotel is a different question from a hotel you are looking at.
@@ -611,24 +618,33 @@ export function Rooms({ hotel, onPick, selectedId, readOnly = false, nights = 3,
         nights={nights}
         detail={detail}
         setDetail={setDetail}
+        roomCount={roomCount}
       />
     );
   }
 
+  const many = roomCount > 1;
+  const nightsWord = `${nights} ${nights === 1 ? "night" : "nights"}`;
+
   return (
     <>
       <Section
-        title={title || (readOnly ? (hotel.rooms.length === 1 ? "Your room" : "Rooms") : "Select your room")}
+        title={title || (readOnly
+          ? (hotel.rooms.length === 1 ? (many ? "Your rooms" : "Your room") : "Rooms")
+          : (many ? "Select your room type" : "Select your room"))}
         // "for 3 nights" was printed on all three cards and then wrapped to a
         // second line once the Select control sat beside it. It is the same
         // sentence three times, so it says it once, here.
         sub={readOnly
           ? null
-          : `${hotel.rooms.length} room types. Any extra cost is for all ${nights} ${nights === 1 ? "night" : "nights"}.`}
+          : many
+            ? `You get ${roomCount} rooms of the type you pick. Any extra cost is for ${roomCount} rooms, ${nightsWord}.`
+            : `${hotel.rooms.length} room types. Any extra cost is for all ${nightsWord}.`}
       >
+        {many && <RoomsNeeded roomCount={roomCount} hotel={hotel} />}
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {hotel.rooms.map((r) => (
-            <RoomCard key={r.id} r={r} chosen={r.id === selectedId} readOnly={readOnly} onOpen={setDetail} onPick={onPick} />
+            <RoomCard key={r.id} r={r} chosen={r.id === selectedId} readOnly={readOnly} onOpen={setDetail} onPick={onPick} roomCount={roomCount} />
           ))}
         </div>
       </Section>
@@ -638,6 +654,7 @@ export function Rooms({ hotel, onPick, selectedId, readOnly = false, nights = 3,
         chosen={readOnly || detail?.id === selectedId}
         onClose={() => setDetail(null)}
         onPick={onPick}
+        roomCount={roomCount}
       />
     </>
   );
@@ -646,7 +663,55 @@ export function Rooms({ hotel, onPick, selectedId, readOnly = false, nights = 3,
 // One room card, the same everywhere a room can be chosen. The price is what
 // the room adds to (or takes off) the stay; the room already on the trip has
 // nothing to add, so it carries no price at all.
-function RoomCard({ r, chosen, readOnly = false, onOpen, onPick, hidePrice = false, testId }) {
+// ─── How many rooms, above the list ───
+//
+// Said once, in ink, before any room: a party of four reads "2 rooms" and who
+// goes in each, and then every card under it is one decision, the room type.
+function RoomsNeeded({ roomCount, hotel }) {
+  const split = hotel.roomSplit || [];
+  const who = (r) => [
+    r.adults ? `${r.adults} ${r.adults === 1 ? "adult" : "adults"}` : null,
+    r.kids ? `${r.kids} ${r.kids === 1 ? "child" : "children"}` : null,
+    r.infants ? `${r.infants} ${r.infants === 1 ? "infant" : "infants"}` : null,
+  ].filter(Boolean).join(", ");
+  return (
+    <div data-testid="rooms-needed" style={{
+      display: "flex", gap: 11, alignItems: "flex-start", marginBottom: 14,
+      padding: "12px 13px", borderRadius: R.card, border: `1px solid ${C.div}`, background: C.white,
+    }}>
+      <span style={{
+        width: 34, height: 34, borderRadius: R.well, background: C.bg, flexShrink: 0,
+        display: "grid", placeItems: "center",
+      }}>
+        <BedDouble size={17} color={C.head} />
+      </span>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <p style={{ ...T.h3, margin: 0, fontSize: 14 }}>{roomCount} rooms for your group</p>
+        {split.length > 0 && (
+          <p style={{ ...T.meta, margin: "3px 0 0", lineHeight: "18px" }}>
+            {split.map((r, i) => `Room ${i + 1}: ${who(r)}`).join("  ·  ")}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// The count on a room card: "2 rooms", in ink, ahead of the size and the bed.
+function RoomsTag({ n }) {
+  return (
+    <span data-testid="room-count-tag" style={{
+      display: "inline-flex", alignItems: "center", gap: 4, whiteSpace: "nowrap",
+      background: C.head, color: "#fff", borderRadius: 6, padding: "3px 8px",
+      fontSize: 11, fontWeight: 700, lineHeight: "15px",
+    }}>
+      <BedDouble size={12} color="#fff" /> {n} rooms
+    </span>
+  );
+}
+
+function RoomCard({ r, chosen, readOnly = false, onOpen, onPick, hidePrice = false, testId, roomCount = 1 }) {
+  const many = roomCount > 1;
   return (
     // A card, not a button, because it now holds one. Tapping the
     // card still opens the room; the control on it commits to the
@@ -687,6 +752,7 @@ function RoomCard({ r, chosen, readOnly = false, onOpen, onPick, hidePrice = fal
         <p style={{ ...T.h3, margin: 0, fontSize: 14.5 }}>{r.name}</p>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "8px 0 0" }}>
+          {many && <RoomsTag n={roomCount} />}
           <Tag>{r.size} m²</Tag>
           <Tag>{r.beds}</Tag>
           {r.view && <Tag>{r.view}</Tag>}
@@ -746,7 +812,8 @@ function RoomCard({ r, chosen, readOnly = false, onOpen, onPick, hidePrice = fal
 // with no price on it: it is what the trip already costs. The other rooms sit
 // behind "Show more rooms", priced against your room rather than the cheapest
 // one, so a cheaper room reads as a saving and a bigger one as an extra.
-function YourRoom({ hotel, currentId, selectedId, onPick, nights, detail, setDetail }) {
+function YourRoom({ hotel, currentId, selectedId, onPick, nights, detail, setDetail, roomCount = 1 }) {
+  const many = roomCount > 1;
   const current = hotel.rooms.find((r) => r.id === currentId) || hotel.rooms[0];
   // Every price here is the difference from your room, for the whole stay.
   const rooms = hotel.rooms.map((r) => ({ ...r, priceDelta: r.priceDelta - current.priceDelta }));
@@ -764,20 +831,24 @@ function YourRoom({ hotel, currentId, selectedId, onPick, nights, detail, setDet
       onPick={onPick}
       hidePrice={isCurrent}
       testId={isCurrent ? "your-room" : `room-${r.id}`}
+      roomCount={roomCount}
     />
   );
 
   return (
     <>
-      <Section title="Your room">
+      <Section title={many ? "Your rooms" : "Your room"}>
+        {many && <RoomsNeeded roomCount={roomCount} hotel={hotel} />}
         {card(mine, { isCurrent: true })}
 
         {others.length > 0 && (
           open ? (
             <div style={{ marginTop: 22 }}>
-              <h3 style={{ ...T.h3, margin: 0 }}>Other rooms</h3>
+              <h3 style={{ ...T.h3, margin: 0 }}>{many ? "Other room types" : "Other rooms"}</h3>
               <p style={{ ...T.meta, margin: "4px 0 12px" }}>
-                Prices are the difference from your room, for all {nights} {nights === 1 ? "night" : "nights"}.
+                {many
+                  ? `All rooms change together. Prices are the difference for ${roomCount} rooms, ${nights} ${nights === 1 ? "night" : "nights"}.`
+                  : `Prices are the difference from your room, for all ${nights} ${nights === 1 ? "night" : "nights"}.`}
               </p>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {others.map((r) => card(r, { isCurrent: false }))}
@@ -806,7 +877,7 @@ function YourRoom({ hotel, currentId, selectedId, onPick, nights, detail, setDet
                 fontFamily: "inherit", fontSize: 13.5, fontWeight: 700,
               }}
             >
-              Show {others.length} more {others.length === 1 ? "room" : "rooms"} <ChevronDown size={16} strokeWidth={2.4} />
+              Show {others.length} more {many ? (others.length === 1 ? "room type" : "room types") : (others.length === 1 ? "room" : "rooms")} <ChevronDown size={16} strokeWidth={2.4} />
             </button>
           )
         )}
@@ -817,6 +888,7 @@ function YourRoom({ hotel, currentId, selectedId, onPick, nights, detail, setDet
         chosen={detail?.id === selectedId}
         onClose={() => setDetail(null)}
         onPick={onPick}
+        roomCount={roomCount}
       />
     </>
   );
@@ -1068,10 +1140,10 @@ export function Questions({ hotel }) {
 // ═══════════════════════════════════════════════════════════
 // Similar hotels
 // ═══════════════════════════════════════════════════════════
-export function SimilarHotels({ hotel, onOpen }) {
+export function SimilarHotels({ hotel, onOpen, title = "Similar hotels" }) {
   if (!hotel.similar || hotel.similar.length === 0) return null;
   return (
-    <Section title="Similar hotels" flush>
+    <Section title={title} flush>
       <div className="hs" style={{ gap: 11, padding: `0 ${PAD}px 2px` }}>
         {hotel.similar.map((h) => {
           const cheaper = h.delta < 0;

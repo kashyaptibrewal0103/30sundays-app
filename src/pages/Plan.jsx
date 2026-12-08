@@ -2,7 +2,8 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, X as XIcon, ChevronDown, Search, Heart, MapPin, Sparkles, Plus, Bell, Phone } from "lucide-react";
 import { C, destinations, allItineraries } from "../data";
-import TripPlanCard from "../components/TripPlanCard";
+import TripPlanCard, { TripOptionsCard } from "../components/TripPlanCard";
+import MvPlanCard from "../components/maldives/MvPlanCard";
 import PastPlans from "../components/PastPlans";
 import DatePicker from "../components/DatePicker";
 import LoginV2 from "./LoginV2";
@@ -86,6 +87,12 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
   const { deals } = useDeals();
   const [params] = useSearchParams();
   const preselectedDest = params.get("dest") || "";
+  // The Maldives no longer goes through this form: it has its own, which
+  // builds an itinerary.
+  useEffect(() => {
+    if (preselectedDest === "Maldives") navigate("/build?dest=Maldives", { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preselectedDest]);
   const returnTo = params.get("return") || "";
 
   // Returning users (lead / customer / trip done) go straight to their plans.
@@ -392,11 +399,17 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
             : (d.versions || []);
           // Show every live vacation, including one that's only an open draft
           // (saved to finish later). Lost vacations sink to the accordion below.
-          const active = deals.filter(d => d.status !== "lost" && versionsOf(d).length > 0);
-          const older = deals.filter(d => d.status === "lost");
+          // The Maldives prototype (switched on from its own pages) shows a My
+          // Plans with Maldives plans only: no other trips, nothing waiting on
+          // payment, no plans to choose between, no past plans.
+          let mvOnly = false;
+          try { mvOnly = sessionStorage.getItem("30s_mv_flow") === "1"; } catch { /* private window */ }
+          const active = deals.filter(d => d.status !== "lost" && versionsOf(d).length > 0 && (!mvOnly || d.kind === "maldives"));
+          const older = mvOnly ? [] : deals.filter(d => d.status === "lost");
           // Open the right itinerary for a version (uses the real deal id even
           // for an expanded Maldives property card).
           const openVersion = (card, v) => {
+            if (card.kind === "maldives") { navigate(`/maldives/trip/${card.dealId ?? card.id}?v=${v.id}`); return; }
             const itinId = v?.itineraryId ?? card.itineraryId;
             navigate(`/itinerary/${itinId}?dealId=${card.dealId ?? card.id}&versionId=${v.id}`);
           };
@@ -412,6 +425,9 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
           // card for the finalised versions (with Compare + earlier versions).
           // A trip edited on top of, say, V2 therefore shows both.
           const toCards = (units) => units.flatMap(u => {
+            // A new plan still waiting on the choice between its two options
+            // is one card, and its only action is the comparison.
+            if (u.pendingChoice) return [{ ...u, id: `${u.id}__options`, cardKind: "options" }];
             const quotes = u.versions.filter(v => v.status === "quote");
             const drafts = u.versions.filter(v => v.status !== "quote");
             const cards = [];
@@ -427,10 +443,15 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
           // A plan waiting on the customer's confirmation and payment goes to
           // the top: it is the one thing on this screen that needs them now.
           // A partly booked trip comes first too: some of it is already theirs.
-          const waiting = (c) => (c.cardKind === "made" && (c.awaitingPayment || c.partial) ? 0 : 1);
+          const waiting = (c) => (c.cardKind === "options" || (c.cardKind === "made" && (c.awaitingPayment || c.partial)) ? 0 : 1);
+          // The partly booked demo leaves out the plans still waiting on a
+          // choice between two options, so the list reads as it would today.
+          let partialDemo = false;
+          try { partialDemo = sessionStorage.getItem("30s_partial_demo") === "1"; } catch { /* private window */ }
           const activeCards = toCards(
             [...toUnits(active)].sort((a, b) => recency(b.versions) - recency(a.versions))
-          ).sort((a, b) => waiting(a) - waiting(b));
+          ).filter((c) => !(partialDemo && c.cardKind === "options"))
+            .sort((a, b) => waiting(a) - waiting(b));
           return (
           <>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 10, padding: "12px 16px 8px" }}>
@@ -446,7 +467,11 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
           <div style={{ flex: 1, overflowY: "auto", padding: "8px 16px 80px" }} className="hide-scrollbar">
             {activeCards.length > 0 ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                {activeCards.map(card => (
+                {activeCards.map(card => card.kind === "maldives" ? (
+                  <MvPlanCard key={card.id} deal={card} onOpen={(v) => openVersion(card, v)} />
+                ) : card.cardKind === "options" ? (
+                  <TripOptionsCard key={card.id} deal={card} onOpen={() => navigate(`/options/${card.dealId ?? card.id}`)} />
+                ) : (
                   <TripPlanCard key={card.id} deal={card} onOpen={(v) => openVersion(card, v)} onStartNew={() => navigate("/build")} />
                 ))}
               </div>

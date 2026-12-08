@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Star, MapPin } from "lucide-react";
+import { Star, MapPin, BedDouble } from "lucide-react";
 import { C } from "../data";
 import SaveHeart from "./SaveHeart";
 
@@ -19,6 +19,7 @@ import SaveHeart from "./SaveHeart";
 //   stars                            number -> "N star hotel"
 //   ratingScore                      number|string -> "{score} Rated" with a Booking "B"
 //   name, roomType, city
+//   rooms                            number -> "2 rooms" leading the room line
 //   showChevron                      bool -> chevron in the location row
 //   width                            number | "100%"  (cards sit in a swipe row)
 //   to                               Link target (wraps the whole card in a Link)
@@ -32,6 +33,9 @@ export default function HotelStayCard({
   showChevron = true, width, to, onClick, footer, confirmationBar,
   // The wishlist heart, beside the name. Only drawn when the caller can save.
   saved, onSave,
+  // How many rooms the trip holds at this hotel. Said first on the room line,
+  // in ink, because a party of four needs to see "2 rooms" before the room name.
+  rooms,
 }) {
   const cardStyle = {
     width, minWidth: width, flexShrink: width ? 0 : undefined,
@@ -100,8 +104,17 @@ export default function HotelStayCard({
         </div>
 
         {/* Room type (never truncated) */}
-        {roomType && (
-          <p style={{ fontSize: 12.5, color: C.sub, margin: 0, lineHeight: "17px" }}>{roomType}</p>
+        {(roomType || rooms) && (
+          <p style={{ fontSize: 12.5, color: C.sub, margin: 0, lineHeight: "17px" }}>
+            {rooms ? (
+              <span data-testid="stay-rooms" style={{ display: "inline-flex", alignItems: "center", gap: 4, verticalAlign: "bottom", fontWeight: 700, color: C.head, whiteSpace: "nowrap" }}>
+                <BedDouble size={13} color={C.head} style={{ flexShrink: 0 }} />
+                {rooms} {rooms === 1 ? "room" : "rooms"}
+              </span>
+            ) : null}
+            {rooms && roomType ? " · " : null}
+            {roomType}
+          </p>
         )}
 
         {/* Region (clickable), with refundability on the right */}

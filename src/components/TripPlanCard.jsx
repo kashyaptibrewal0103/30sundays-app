@@ -4,7 +4,7 @@ import { ChevronDown, ArrowRight, User, Baby, ArrowLeftRight, AlertTriangle, Che
 import { partialOf } from "../data/partial";
 import SaveHeart from "./SaveHeart";
 import { C, allItineraries } from "../data";
-import { useDeals } from "../data/deals";
+import { useDeals, versionLabel } from "../data/deals";
 import PlanRef from "./PlanRef";
 
 const destFlags = { Thailand: "🇹🇭", Vietnam: "🇻🇳", Bali: "🇮🇩", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿" };
@@ -107,7 +107,7 @@ function PendingNote({ action, white = false, top = false }) {
 // ─── Partly booked ───
 //
 // Part of the trip is booked (flights or hotels), so it stays here in My
-// Plans rather than moving to My Trips, and says so with a tag by the dates,
+// Plans rather than moving to My Trips, and says so: a tag by the version,
 // on a line of its own so the route and dates keep their room. While the
 // consultant's link waits on the customer, the card shows the usual
 // Confirmation and payment pending note, whose button opens the consent.
@@ -154,8 +154,13 @@ export default function TripPlanCard({ deal, onOpen, onStartNew, planId, pastNot
   const td = primary.customizations?.travelDates;
   const t = travellersOf(primary);
   const nights = td?.nights ?? itin?.nights ?? itin?.route?.reduce((s, r) => s + (r.n || 0), 0);
+  // A built trip's route is read off the trip the version holds, so two
+  // versions of one plan that go to different places each say their own.
+  const builtRoute = (v) => v.customizations?.builtItinerary?.route;
   const route = itin?.route?.length
     ? itin.route.map(r => `${r.city} ${r.n}N`).join(" · ")
+    : builtRoute(primary)?.length
+    ? builtRoute(primary).map(r => `${r.city} ${r.n}N`).join(" · ")
     : (primary.title ?? deal.title);
   const kids = td?.kids || 0;
   const adults = Math.max(1, t - kids);
@@ -169,6 +174,13 @@ export default function TripPlanCard({ deal, onOpen, onStartNew, planId, pastNot
   const titleText = `${destFlags[dest] || ""} ${dest}${nights ? ` · ${nights}N` : ""}`;
   const routeText = property ? property : route;
   const earlier = sorted.filter(v => v.id !== primary.id);
+  // The option that was not chosen when the plan was made sits with the
+  // earlier versions, under its own name.
+  const altV = earlier.find(v => v.alt);
+  const numbered = earlier.filter(v => !v.alt).length;
+  const earlierText = numbered
+    ? `${numbered} earlier version${numbered !== 1 ? "s" : ""}${altV ? " · other option" : ""}`
+    : "Your other option";
 
   const Header = (
     <div onClick={() => onOpen(primary)} style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "12px 12px 11px", cursor: "pointer" }}>
@@ -243,6 +255,9 @@ export default function TripPlanCard({ deal, onOpen, onStartNew, planId, pastNot
   const goCompare = (e) => {
     e.stopPropagation();
     const p = deal.property ? `?prop=${encodeURIComponent(deal.property)}` : "";
+    // Only the chosen trip and the other option: the two-column screen they
+    // were chosen on is the comparison.
+    if (altV && sorted.length === 2) { navigate(`/options/${deal.dealId ?? deal.id}`); return; }
     navigate(`/compare/${deal.dealId ?? deal.id}${p}`);
   };
 
@@ -251,6 +266,7 @@ export default function TripPlanCard({ deal, onOpen, onStartNew, planId, pastNot
       {Header}
 
       {pv === "status-top" && <PendingNote top />}
+
 
       {/* One final price + one action. While payment is pending the action
           is Review & Pay wherever the variant puts it, and View steps back. */}
@@ -272,7 +288,7 @@ export default function TripPlanCard({ deal, onOpen, onStartNew, planId, pastNot
         <>
           <div style={{ display: "flex", alignItems: "center", width: "100%", borderTop: `1px solid ${C.bg}` }}>
             <div onClick={() => setOpen(o => !o)} style={{ flex: 1, display: "flex", alignItems: "center", gap: 6, padding: "9px 12px", cursor: "pointer" }}>
-              <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>{earlier.length} earlier version{earlier.length !== 1 ? "s" : ""}</span>
+              <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>{earlierText}</span>
               <ChevronDown size={15} color={C.sub} style={{ transition: "transform 0.2s", transform: open ? "rotate(180deg)" : "none" }} />
             </div>
             {comparable && (
@@ -286,11 +302,11 @@ export default function TripPlanCard({ deal, onOpen, onStartNew, planId, pastNot
             const vItin = allItineraries.find(i => i.id === (v.itineraryId ?? deal.itineraryId));
             const vTd = v.customizations?.travelDates;
             const vNights = vTd?.nights ?? vItin?.nights ?? vItin?.route?.reduce((s, r) => s + (r.n || 0), 0);
-            const vRoute = vItin?.route?.length ? vItin.route.map(r => r.city).join(" · ") : (v.title ?? deal.title);
+            const vRoute = vItin?.route?.length ? vItin.route.map(r => r.city).join(" · ") : builtRoute(v)?.length ? builtRoute(v).map(r => r.city).join(" · ") : (v.title ?? deal.title);
             const vDates = travelRange(vTd?.fromDate, vNights);
             return (
               <div key={v.id} onClick={() => onOpen(v)} style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 12px 9px 14px", borderTop: `1px solid ${C.bg}`, cursor: "pointer" }}>
-                <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: C.bg, color: C.sub, flexShrink: 0 }}>V{v.num}</span>
+                <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: C.bg, color: C.sub, flexShrink: 0 }}>{versionLabel(v)}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <p style={{ margin: 0, fontSize: 12.5, color: C.head, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{vRoute}</p>
                   <p style={{ margin: "1px 0 0", fontSize: 11.5, color: C.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
@@ -307,6 +323,55 @@ export default function TripPlanCard({ deal, onOpen, onStartNew, planId, pastNot
         </>
       )}
 
+    </div>
+  );
+}
+
+// ─── A plan still waiting on the choice ───
+//
+// A new plan starts as two trips. Until one is picked there is no version to
+// show a price or a View for, so the card says what is there (the two
+// options, by name and route) and its one button opens the comparison.
+export function TripOptionsCard({ deal, onOpen }) {
+  const vs = [...deal.versions].sort((a, b) => a.num - b.num).slice(0, 2);
+  const first = vs[0];
+  const td = first?.customizations?.travelDates;
+  const nights = td?.nights ?? first?.customizations?.builtItinerary?.nights;
+  const t = travellersOf(first);
+  const dates = travelRange(td?.fromDate, nights);
+  const from = Math.min(...vs.map((v) => total(ppPrice(v), travellersOf(v))));
+  return (
+    <div data-testid="options-card" onClick={onOpen} style={{ border: `1px solid ${C.div}`, borderRadius: 14, overflow: "hidden", background: C.white, cursor: "pointer" }}>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "12px 12px 11px" }}>
+        <img src={deal.img} alt="" style={{ width: 56, height: 56, borderRadius: 12, objectFit: "cover", flexShrink: 0 }} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.head, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              {destFlags[deal.dest] || ""} {deal.dest}{nights ? ` · ${nights}N` : ""}
+            </p>
+            <span style={{ fontSize: 10, fontWeight: 800, padding: "2px 7px", borderRadius: 6, background: C.p100, color: C.p600, letterSpacing: ".3px", flexShrink: 0 }}>2 options</span>
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, margin: "3px 0 0", fontSize: 11.5, color: C.sub }}>
+            {dates && <span>{dates}</span>}
+            {dates && <span>·</span>}
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>{t}<User size={12} /></span>
+          </div>
+        </div>
+      </div>
+      {vs.map((v, i) => (
+        <div key={v.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderTop: `1px solid ${C.bg}` }}>
+          <span style={{ width: 18, height: 18, borderRadius: "50%", background: C.bg, color: C.sub, fontSize: 10.5, fontWeight: 800, display: "grid", placeItems: "center", flexShrink: 0 }}>{i + 1}</span>
+          <p style={{ flex: 1, minWidth: 0, margin: 0, fontSize: 12.5, color: C.head, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            <b>{v.optionLabel}</b> <span style={{ color: C.sub }}>· {v.title}</span>
+          </p>
+        </div>
+      ))}
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 12px", borderTop: `1px solid ${C.bg}` }}>
+        <span style={{ flex: 1, fontSize: 13, color: C.sub }}>From <b style={{ fontSize: 16, color: C.head }}>{fmt(from)}</b></span>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "8px 13px", borderRadius: 999, background: C.p600, color: "#fff", fontSize: 13, fontWeight: 700, whiteSpace: "nowrap" }}>
+          Compare and choose <ArrowRight size={14} />
+        </span>
+      </div>
     </div>
   );
 }

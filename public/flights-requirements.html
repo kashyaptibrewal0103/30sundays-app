@@ -85,13 +85,17 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
 <div class="wrap">
   <h1>Flights on the itinerary</h1>
   <p class="lede">A trip built in the app for Vietnam, Thailand or Bali now carries its flights: to the country, between its cities, and home. Customers pick each flight with its fare and bags, and can change or remove any of them. Flights follow the trip when the route or dates change, and like the rest of the itinerary nothing is final until it is saved. Open the links on a phone or in a narrow window.</p>
-  <div class="base"><span>Prototype at</span><code>30sundays-app-two.vercel.app/build?dest=Vietnam</code><a href="https://30sundays-app-two.vercel.app/build?dest=Vietnam" target="_blank" rel="noopener">Open Vietnam</a></div>
+  <div class="base"><span>Prototype at</span><code>30sundays-app-two.vercel.app/flights-demo</code><a href="https://30sundays-app-two.vercel.app/flights-demo?open=legs" target="_blank" rel="noopener">Open the flights flow</a><a href="https://30sundays-app-two.vercel.app/build?dest=Vietnam" target="_blank" rel="noopener">Build a Vietnam trip</a></div>
   <p class="note" style="margin-top:10px">Build a trip in the wizard, log in with any number and any 6 digits (not 000000), and scroll to Flights on the itinerary. Fares in the prototype are samples; Jaipur is set up as the city with no flights.</p>
 
   <section>
     <span class="kicker">Try it</span>
     <h2>One wizard, three countries</h2>
     <div class="cases">
+      <div class="case">
+        <div><h3>Straight to the flights <span class="tag">Updated 7 Dec</span></h3><p>A Vietnam trip (Hanoi, Ha Long, Hoi An, Da Nang, 8 nights, 2 travellers) with no flights yet, put back fresh every time the link opens. Open it on the city list, on the flights for the trip, or on the first flight step.</p></div>
+        <div class="links"><a href="https://30sundays-app-two.vercel.app/flights-demo?open=flights" target="_blank" rel="noopener">City list</a><a href="https://30sundays-app-two.vercel.app/flights-demo?open=legs" target="_blank" rel="noopener">Flights for your trip</a><a href="https://30sundays-app-two.vercel.app/flights-demo?open=steps" target="_blank" rel="noopener">First step</a></div>
+      </div>
       <div class="case">
         <div><h3>Vietnam</h3><p>Pick Hanoi and Hoi An (or add HCMC) to get flights inside the country. Hoi An flies from Da Nang; Ha Long from Hanoi.</p></div>
         <div class="links"><a href="https://30sundays-app-two.vercel.app/build?dest=Vietnam" target="_blank" rel="noopener">Open Vietnam</a></div>
@@ -126,23 +130,33 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
 
   <section>
     <span class="kicker">2. Adding flights</span>
-    <h2>A city, then one flight at a time</h2>
+    <h2>A city, the flights on the route, then one flight at a time</h2>
     <div class="cases">
-      <div class="case"><div><h3>Where are you flying from?</h3><p>A sheet of 11 cities: Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Ahmedabad, Pune, Kochi, Jaipur, Indore. Picking one starts the steps.</p></div></div>
-      <div class="case"><div><h3>One step per flight</h3><p>Outbound, then each flight inside the country in trip order, then return. The header says which flight and how many (Outbound flight · 1 of 3), the route, the date, travellers and the city, with a progress bar.</p></div></div>
-      <div class="case"><div><h3>Every step loads live fares</h3><p>A small plane flies an arc over skeleton cards while fares load: Fetching live fares for Tue, Dec 15. Nothing is pickable until they arrive.</p></div></div>
+      <div class="case"><div><h3>Where are you flying from?</h3><p>A sheet of 11 cities: Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Ahmedabad, Pune, Kochi, Jaipur, Indore. Line under the title: Next, you'll see the flights on your route and choose each one. Picking a city opens Flights for your trip.</p></div><div class="links"><a href="https://30sundays-app-two.vercel.app/flights-demo?open=flights" target="_blank" rel="noopener">Open</a></div></div>
+      <div class="case"><div><h3>Flights for your trip <span class="tag">New</span></h3><p>Before any fare is fetched, a sheet lists every flight the route needs, in trip order: outbound, each flight inside the country, then return. Each row has its type and day (OUTBOUND · DAY 1, DOMESTIC · DAY 5, RETURN · DAY 9), the route (Mumbai to Hanoi) and the date, joined by a dashed line down the left. Line under the title: Flying from Mumbai. Remove any flight you don't need, then choose the rest one at a time. Back returns to the city list.</p></div><div class="links"><a href="https://30sundays-app-two.vercel.app/flights-demo?open=legs" target="_blank" rel="noopener">Open</a></div></div>
+      <div class="case"><div><h3>Remove a flight before choosing <span class="tag">New</span></h3><p>Every row has Remove. A removed flight is struck through, says Not adding this flight, and gets Add back. The button counts what is left: Choose 3 flights, Choose 2 flights. With every flight removed the button is grey and the sheet says: Keep at least one flight, or close to add flights later.</p></div></div>
+      <div class="case"><div><h3>A removed flight on the trip</h3><p>It lands the way a skipped flight always has: a dashed row, Flight not added, with the route, the date and Add. It is not treated as a flight that could not be found.</p></div></div>
+      <div class="case"><div><h3>Changing the city</h3><p>The same sheet, with only the outbound and return flights, and: Flying from Delhi. Your domestic flights stay as they are. Remove any flight you don't need.</p></div></div>
+      <div class="case"><div><h3>One step per flight, with a timeline <span class="tag">New</span></h3><p>Each flight kept gets its own step, in trip order. A timeline at the top shows every flight from the first step, as cards (OUT · Dec 27, BOM → HAN): the one being chosen has a pink outline and says Choosing now; a chosen one is filled pink with a tick and its airline; one inside a booked-together fare says In your fare; a skipped one is dashed and struck through; the rest say Next. Tapping a card already reached goes back to it. The header says which flight and how many (Outbound flight · 1 of 3), the route, the date, travellers and the city.</p></div><div class="links"><a href="https://30sundays-app-two.vercel.app/flights-demo?open=steps" target="_blank" rel="noopener">Open</a></div></div>
+      <div class="case"><div><h3>Booked together, as one more option <span class="tag">Updated</span></h3><p>There is no separate How would you like to book step. Where one airline sells this flight together with later ones on one fare, that fare sits at the top of this flight's options: on the outbound step, Round trip, one fare (out and back) and Whole trip, one fare (every flight); on the first domestic step, Both domestic flights, one fare. Two at most, the cheapest. The card is built like a single flight card: airline, the fare tag, price per person, Saves ₹2,500, then each flight in it as OUTBOUND · Dec 27 and RETURN · Jan 4 with its route row, then bags and Details. No time chips, no extra text.</p></div></div>
+      <div class="case"><div><h3>Picking a booked-together fare</h3><p>The flights it includes are ticked in the timeline straight away (In your fare) and drop out of the steps, so 1 of 3 becomes 1 of 2 and the button goes on to the next flight not yet chosen, or says Done. Picking a single flight instead brings them back as steps of their own. On the trip, a fare is one card, changed and removed as one; Change opens on its first flight with the fare selected.</p></div></div>
+      <div class="case"><div><h3>Every step loads live fares</h3><p>A small plane flies an arc over skeleton cards while fares load: Fetching live fares for Sun, Dec 27. Nothing is pickable until they arrive.</p></div></div>
       <div class="case"><div><h3>Each option</h3><p>Airline, fare per person, times, length, stops in orange (1 stop · BKK), a +1 when it lands the next day, cabin and check-in bags (or No check-in bag in orange), and Details. Five show first, then Show N more flights.</p></div></div>
-      <div class="case"><div><h3>Picked for them, no labels</h3><p>The best fit is selected and listed first: an outbound that lands the same day by 8 pm, a return that leaves after 11 am, a hop inside the country that leaves between 7 am and 5 pm. Options carry no tags, so no Cheapest, Shortest, Non-stop or Best for your trip.</p></div></div>
-      <div class="case"><div><h3>Different airlines are fine</h3><p>Outbound and return are picked separately, so they can be on different airlines (Thai Airways out, IndiGo home). Each flight is its own card.</p></div></div>
+      <div class="case"><div><h3>Picked for them, no labels</h3><p>The best single flight is selected and listed first: an outbound that lands the same day by 8 pm, a return that leaves after 11 am, a hop inside the country that leaves between 7 am and 5 pm. A booked-together fare is never selected for the customer. Options carry no tags such as Cheapest, Shortest or Non-stop.</p></div></div>
       <div class="case"><div><h3>Tentative total and Done</h3><p>The footer keeps the total for all travellers so far, with: Flight prices are tentative. Save the itinerary to fetch the latest fares. The button says what is next (Next: Hanoi to Da Nang, Next: return flight), and Done on the last step.</p></div></div>
       <div class="case"><div><h3>Skip and back</h3><p>Skip leaves that flight out and moves on. Back goes to the previous step; the cross on the first step closes without adding anything.</p></div></div>
     </div>
     <div class="strip">
-      <figure><img src="flights-shots/02-city.jpg" alt="Where are you flying from sheet" loading="lazy"><figcaption><b>City.</b> Eleven cities, one tap.</figcaption></figure>
-      <figure><img src="flights-shots/03-loader.jpg" alt="Fetching live fares loader" loading="lazy"><figcaption><b>Loading.</b> Every step fetches fares.</figcaption></figure>
-      <figure><img src="flights-shots/04-outbound.jpg" alt="Outbound options, best fit selected" loading="lazy"><figcaption><b>Outbound.</b> Best fit selected, no tags.</figcaption></figure>
-      <figure><img src="flights-shots/05-domestic.jpg" alt="Domestic flight options Hanoi to Da Nang" loading="lazy"><figcaption><b>Inside Vietnam.</b> Day 3, Hanoi to Da Nang.</figcaption></figure>
-      <figure><img src="flights-shots/06-return.jpg" alt="Return options with tentative total" loading="lazy"><figcaption><b>Return.</b> Tentative total, then Done.</figcaption></figure>
+      <figure><img src="flights-shots/02-city.jpg?v=2" alt="Where are you flying from sheet" loading="lazy"><figcaption><b>City.</b> Eleven cities, one tap.</figcaption></figure>
+      <figure><img src="flights-shots/23-legs.jpg" alt="Flights for your trip, three flights" loading="lazy"><figcaption><b>Flights for your trip.</b> Every flight on the route.</figcaption></figure>
+      <figure><img src="flights-shots/24-legs-removed.jpg" alt="Hanoi to Da Nang removed, Add back" loading="lazy"><figcaption><b>Removed.</b> Struck through, Add back.</figcaption></figure>
+      <figure><img src="flights-shots/03-loader.jpg?v=2" alt="Fetching live fares under the timeline" loading="lazy"><figcaption><b>Loading.</b> Timeline on top, fares loading.</figcaption></figure>
+      <figure><img src="flights-shots/04-outbound.jpg?v=2" alt="Outbound step with booked-together fares at the top" loading="lazy"><figcaption><b>Outbound.</b> Fares together, then single flights.</figcaption></figure>
+      <figure><img src="flights-shots/25-fare.jpg" alt="Round trip fare picked, return ticked in the timeline" loading="lazy"><figcaption><b>Round trip picked.</b> Return ticked, 1 of 2.</figcaption></figure>
+      <figure><img src="flights-shots/26-domestic-after-fare.jpg" alt="Domestic step, outbound and return already chosen" loading="lazy"><figcaption><b>Then the rest.</b> Hanoi to Da Nang, then Done.</figcaption></figure>
+      <figure><img src="flights-shots/05-domestic.jpg?v=2" alt="Domestic flight options Hanoi to Da Nang" loading="lazy"><figcaption><b>One at a time.</b> Outbound ticked with its airline.</figcaption></figure>
+      <figure><img src="flights-shots/06-return.jpg?v=2" alt="Return options with tentative total" loading="lazy"><figcaption><b>Return.</b> Tentative total, then Done.</figcaption></figure>
+      <figure><img src="flights-shots/27-not-added.jpg" alt="Flight not added row on the itinerary" loading="lazy"><figcaption><b>On the trip.</b> The removed flight, with Add.</figcaption></figure>
     </div>
   </section>
 
@@ -254,6 +268,8 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
     <ul class="plain">
       <li><b>flights_add_tapped</b>: destination, trip_id</li>
       <li><b>flights_city_selected</b>: city, is_change</li>
+      <li><b>flights_legs_shown</b>: legs_count, is_change · <b>flights_leg_removed</b> · <b>flights_leg_added_back</b>: leg_type · <b>flights_legs_continued</b>: kept_count, removed_count</li>
+      <li><b>flights_fare_together_selected</b>: kind (round, whole, domestic), airline, fare, saving · <b>flights_timeline_tapped</b>: from_step, to_step</li>
       <li><b>flights_options_loaded</b>: leg_type (outbound, domestic, return), options_count, load_ms</li>
       <li><b>flights_fetch_failed</b>: leg_type, from, to, date</li>
       <li><b>flight_selected</b>: leg_type, airline, fare, is_best_fit, position in list</li>
@@ -273,7 +289,11 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
       <table class="copy">
         <tr><th>Where</th><th>Text</th></tr>
         <tr><td>Empty section</td><td>Flights not included in this price · Add flights from your city to see what the whole trip costs. You can change or remove them any time. · Add flights</td></tr>
-        <tr><td>City sheet</td><td>Where are you flying from? · Next, you'll choose each flight. Every option shows its fare and bags.</td></tr>
+        <tr><td>City sheet</td><td>Where are you flying from? · Next, you'll see the flights on your route and choose each one.</td></tr>
+        <tr><td>Flights for your trip</td><td>Flights for your trip · Flying from Mumbai. Remove any flight you don't need, then choose the rest one at a time. · OUTBOUND · DAY 1 / DOMESTIC · DAY 5 / RETURN · DAY 9 · Remove · Not adding this flight · Add back · Choose 3 flights · Keep at least one flight, or close to add flights later.</td></tr>
+        <tr><td>Flights for your trip, changing city</td><td>Flying from Delhi. Your domestic flights stay as they are. Remove any flight you don't need.</td></tr>
+        <tr><td>Timeline</td><td>OUT · Dec 27 / DAY 5 · Dec 31 / RETURN · Jan 4 · BOM → HAN · Choosing now · Next · In your fare · Skipped · the airline when chosen</td></tr>
+        <tr><td>Booked together</td><td>Round trip, one fare · Whole trip, one fare · Both domestic flights, one fare · per person · Saves ₹2,500 · OUTBOUND · Dec 27 · RETURN · Jan 4</td></tr>
         <tr><td>City sheet, changing</td><td>We'll fetch flights from the new city. Your domestic flights stay as they are.</td></tr>
         <tr><td>Loader</td><td>Fetching live fares for Tue, Dec 15 · Finding flights for your new dates · Finding flights for your new route</td></tr>
         <tr><td>Chooser footer</td><td>Tentative total so far · Flight prices are tentative. Save the itinerary to fetch the latest fares.</td></tr>

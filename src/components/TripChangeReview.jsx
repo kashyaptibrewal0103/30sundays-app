@@ -15,6 +15,8 @@ import { C } from "../data";
 // sections: [{ key, label, status, sub, lines: [{ name, text, off }] }]
 
 const PINK = "#E31B53";
+// "V2", or what a version is called when it is not a numbered one.
+const nameOf = (d) => d.label || `V${d.v}`;
 const ICONS = { hotels: BedDouble, days: Sun, flights: Plane };
 
 function VersionCard({ side, data, other }) {
@@ -34,7 +36,7 @@ function VersionCard({ side, data, other }) {
         borderRadius: 999, padding: "3px 8px",
         background: isNew ? PINK : C.bg, color: isNew ? "#fff" : C.sub,
       }}>
-        V{data.v} {isNew ? "· NEW" : "· NOW"}
+        {nameOf(data)} {isNew ? "· NEW" : "· NOW"}
       </span>
       <p style={{ margin: "9px 0 0", display: "flex", alignItems: "center", gap: 5, fontSize: 12.5, fontWeight: 700, color: datesMoved ? PINK : C.head }}>
         <CalendarDays size={13} color={isNew ? PINK : C.sub} style={{ flexShrink: 0 }} />
@@ -146,7 +148,7 @@ export default function TripChangeReview({ kind, before, after, sections, frame,
           <div data-testid="trip-change-kept" style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", borderRadius: 12, border: `1px solid ${C.div}` }}>
             <Layers size={17} color={PINK} style={{ flexShrink: 0 }} />
             <p style={{ margin: 0, fontSize: 12, lineHeight: 1.45, color: C.head }}>
-              <b>V{before.v} stays in My Plans</b>, just as it is. Compare V{before.v} and V{after.v} there any time.
+              <b>{nameOf(before)} stays in My Plans</b>, just as it is. Compare it with V{after.v} there any time.
             </p>
           </div>
 
@@ -160,7 +162,7 @@ export default function TripChangeReview({ kind, before, after, sections, frame,
         <div style={{ padding: "12px 16px calc(16px + env(safe-area-inset-bottom))", borderTop: `1px solid ${C.div}`, flexShrink: 0 }}>
           <div style={{ display: "flex", gap: 10 }}>
             <button onClick={close} data-testid="trip-change-keep" style={{ flex: "0 0 38%", height: 48, borderRadius: 12, border: `1px solid ${C.div}`, background: C.white, color: C.head, fontSize: 14, fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }}>
-              Keep V{before.v}
+              Keep {before.label ? "it as it is" : `V${before.v}`}
             </button>
             <button onClick={onConfirm} data-testid="trip-change-confirm" style={{ flex: 1, height: 48, borderRadius: 12, border: "none", background: PINK, color: "#fff", fontSize: 15, fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}>
               Create V{after.v}

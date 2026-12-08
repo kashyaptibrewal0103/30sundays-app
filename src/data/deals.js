@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, createElement } from "react";
 import { allItineraries } from "../data";
 import { useWishlist } from "./wishlist";
+import { mvDemoDeals } from "./maldivesPlan";
 
 // ─── Versioned deals store ───
 // Mirrors the back-office model: a deal holds versions. A version is an
@@ -158,8 +159,20 @@ function load() {
       localStorage.setItem(KEY, JSON.stringify(deals));
     }
   } catch { /* ignore */ }
+  // Maldives plans used to be one card per resort quote. They are one
+  // itinerary now: the old demo plan makes way for the new ones, once.
+  try {
+    if (!localStorage.getItem(MV_KEY)) {
+      const mv = mvDemoDeals();
+      const ids = new Set(mv.map((d) => d.id));
+      deals = [...deals.filter((d) => !(d.properties?.length && d.dest === "Maldives") && !ids.has(d.id)), ...mv];
+      localStorage.setItem(MV_KEY, "1");
+      localStorage.setItem(KEY, JSON.stringify(deals));
+    }
+  } catch { /* ignore */ }
   return deals;
 }
+const MV_KEY = "30s_mv_plans_v2";
 function persist(deals) {
   try { localStorage.setItem(KEY, JSON.stringify(deals)); } catch { /* ignore */ }
 }
@@ -281,6 +294,71 @@ export function DealsProvider({ children }) {
     return { dealId, versionId };
   }, []);
 
+  // ─── A new trip that starts as two options ───
+  //
+  // The wizard now ends on two trips, not one, and the couple picks. Both are
+  // kept as unsaved drafts of one deal, and the deal is marked as waiting on
+  // the choice. Either can be opened, changed and swapped for the other until
+  // one of them is saved. Nothing is version 1 until then: the one they save
+  // becomes V1, and the other is let go.
+  const createOptionsDeal = useCallback((init) => {
+    const dealId = newId("deal");
+    const now = Date.now();
+    const versions = init.options.map((o, i) => ({
+      id: newId("ver"),
+      num: i + 1,
+      status: "draft",
+      parentId: null,
+      createdBy: "customer",
+      optionKey: o.key,
+      optionLabel: o.label,
+      optionNote: o.note,
+      title: o.title,
+      itineraryId: o.itinerary.id,
+      customizations: o.customizations,
+      indicativePrice: o.price,
+      livePrice: null,
+      pricedAt: null,
+      createdAt: now,
+    }));
+    const first = init.options[0];
+    const deal = {
+      id: dealId,
+      itineraryId: first.itinerary.id,
+      dest: init.dest,
+      title: first.title,
+      img: first.itinerary.img,
+      customItinerary: first.itinerary,
+      pendingChoice: true,
+      versions,
+      createdAt: now,
+    };
+    setDeals(prev => [deal, ...prev]);
+    return { dealId, versionIds: versions.map(v => v.id) };
+  }, []);
+
+  // The choice, made by saving one of the two. The saved option becomes V1
+  // (the caller prices it) and the deal takes its trip as its own. The other
+  // is dropped: switching is something done before saving, and a plan that
+  // kept a second trip beside its versions was two plans in one card.
+  const chooseOption = useCallback((dealId, versionId) => {
+    setDeals(prev => prev.map(d => {
+      if (d.id !== dealId || !d.pendingChoice) return d;
+      const chosen = d.versions.find(v => v.id === versionId);
+      if (!chosen) return d;
+      const built = chosen.customizations?.builtItinerary;
+      return {
+        ...d,
+        pendingChoice: false,
+        itineraryId: chosen.itineraryId ?? d.itineraryId,
+        title: chosen.title ?? d.title,
+        img: built?.img || d.img,
+        customItinerary: built || d.customItinerary,
+        versions: [{ ...chosen, num: 1, alt: false }],
+      };
+    }));
+  }, []);
+
   // Patch a copy's customizations / indicative price in place. Works on any
   // copy (draft or quote) - changes are allowed from anywhere; we reconcile a
   // quote's price/PDF on the next "Update quote".
@@ -345,6 +423,9 @@ export function DealsProvider({ children }) {
         livePrice: null,
         pricedAt: null,
         createdAt: Date.now(),
+        // A version made from one of the two starting options is that
+        // option's trip, so it keeps the option's route line and its id.
+        ...(parent.optionKey || parent.fromOption ? { title: parent.title, itineraryId: parent.itineraryId, fromOption: true } : {}),
       };
       return { ...d, versions: [...d.versions, draft] };
     }));
@@ -423,8 +504,8 @@ export function DealsProvider({ children }) {
   }, []);
 
   // Merge fields into a deal. `patch` is an object, or a function of the deal
-  // that returns one. Plan together keeps who is on the trip (`people`) on the
-  // deal this way.
+  // that returns one. Plan together keeps who is on the trip (`people`) and
+  // what they did (`activity`) on the deal this way.
   const patchDeal = useCallback((dealId, patch) => {
     setDeals(prev => prev.map(d => d.id !== dealId ? d : { ...d, ...(typeof patch === "function" ? patch(d) : patch) }));
   }, []);
@@ -439,7 +520,7 @@ export function DealsProvider({ children }) {
   }, []);
 
   const value = {
-    deals, createDeal, updateDraft, patchCustomizations, requestPricing, forkVersion,
+    deals, createDeal, createOptionsDeal, chooseOption, updateDraft, patchCustomizations, requestPricing, forkVersion,
     deleteDeal, discardVersion, getDeal, getVersion, patchDeal, upsertDeals,
     findCustomItinerary, setCustomItinerary,
     wished, toggleWish, isWished,
@@ -452,6 +533,10 @@ export function useDeals() {
   if (!ctx) throw new Error("useDeals must be used within DealsProvider");
   return ctx;
 }
+
+// What a version is called. One of the two starting options that was not
+// chosen is not a numbered version, it is "the other option".
+export const versionLabel = (v) => (v?.alt ? "Other option" : `V${v?.num ?? 1}`);
 
 // ─── Pricing helper ───
 // Per-person total = base itinerary price + day-plan deltas + hotel deltas.

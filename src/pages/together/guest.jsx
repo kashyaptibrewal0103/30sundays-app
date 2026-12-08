@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Mail, ChevronDown, Heart, User, ArrowLeftRight, Check, ChevronLeft, MoreVertical, Video, Phone, Paperclip, Camera, Mic, SendHorizontal, BadgeCheck, LogOut, Lightbulb, X, PhoneCall, Lock, Link2Off, ArrowRight } from "lucide-react";
+import { ChevronDown, Heart, User, ArrowLeftRight, Check, ChevronLeft, MoreVertical, Video, Phone, Paperclip, Camera, Mic, SendHorizontal, BadgeCheck, LogOut, Lightbulb, X, PhoneCall, Lock, Link2Off, ArrowRight } from "lucide-react";
 import { C, allItineraries } from "../../data";
 import LoginV2 from "../LoginV2";
 import {
   PINK, WA, TRIP, PEOPLE, Avatar, Faces, StatusChip, useGo, Screen, Sheet, TripHero, TripInfo, GlanceStub, btn,
 } from "./parts";
-import { TopStrip, TogetherCard } from "./owner";
+import { TogetherCard } from "./owner";
 
 const { kashyap, priya, ankit } = PEOPLE;
 
@@ -68,7 +68,7 @@ export function WaChat({ from, sent = [], received = [], compose, button, testid
   );
 }
 
-export const MSG_SELF = `Hi Priya 🌴\nIt's Kashyap. I've started planning our Bali trip on 30 Sundays and I'd love to plan it with you!\nDownload the app: ${LINK}\nLog in with this number to see the plan so far, and let's finalise the rest together.`;
+export const MSG_SELF = `Hi Priya 🌴\nI've started planning our Bali trip on 30 Sundays and I'd love to plan it with you!\nDownload the app: ${LINK}\nLog in with this number to see the plan so far, and let's finalise the rest together.`;
 export const MSG_BIZ = `Hi Priya 🌴\nKashyap has started planning your Bali trip on 30 Sundays and would love to plan it with you!\nDownload the app: ${LINK}\nLog in with this number to see the plan so far and finalise the rest together.`;
 export const MSG_JOINED = `Good news, Kashyap! 🎉\nPriya has joined your Bali trip on 30 Sundays. You can now plan it together, and every change shows who made it.\nOpen your trip: 30sundays.club/t/bali`;
 
@@ -93,29 +93,25 @@ export function GuestLogin() {
 // sits beside any trips of their own.
 export function GuestWelcome() {
   const go = useGo();
+  // A bottom sheet over My Plans, not a page of its own: the trip is already
+  // in their plans behind it. Who invited them, the trip in one row, and two
+  // ways on: open the itinerary, or stay in My Plans.
   return (
-    <Screen testid="guest-welcome">
-      <div className="hide-scrollbar" style={{ flex: 1, overflowY: "auto", padding: "44px 20px 16px", textAlign: "center" }}>
-        <span style={{ position: "relative", display: "inline-block" }}>
-          <Avatar p={kashyap} size={64} />
-          <span style={{ position: "absolute", right: -4, bottom: -2, width: 26, height: 26, borderRadius: "50%", background: PINK, border: "2px solid #fff", display: "grid", placeItems: "center" }}><Mail size={13} color="#fff" /></span>
-        </span>
-        <h1 style={{ margin: "16px auto 6px", maxWidth: 300, fontSize: 24, fontWeight: 800, color: C.head, letterSpacing: -0.5, lineHeight: "30px" }}>Kashyap invited you to plan a Bali trip</h1>
-        <p style={{ margin: "0 auto", maxWidth: 300, fontSize: 14, color: C.sub, lineHeight: "20px" }}>It&apos;s in your plans now, next to any trips of your own. We&apos;ve told Kashyap you joined.</p>
-        <div style={{ marginTop: 22, textAlign: "left", border: `1px solid ${C.div}`, borderRadius: 18, overflow: "hidden" }}>
-          <div style={{ height: 124, background: `${C.bg} url(${TRIP.img}) center 30%/cover` }} />
-          <div style={{ padding: "12px 14px" }}>
-            <p style={{ margin: 0, fontSize: 16, fontWeight: 800, color: C.head }}>Bali · {TRIP.nights} nights</p>
-            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>{TRIP.when} · {TRIP.route.map((r) => `${r.city} ${r.n}N`).join(" · ")}</p>
-            <p style={{ margin: "8px 0 0", fontSize: 12.5, color: C.sub }}>Latest: <b style={{ color: C.head }}>V2</b>, saved by Kashyap yesterday</p>
+    <GuestPlans sheet={(
+      <Sheet testid="guest-welcome" onClose={() => go("g-plans")}
+        title={<span style={{ display: "flex", alignItems: "center", gap: 10 }}><Avatar p={kashyap} size={36} /><span>Kashyap invited you to plan a Bali trip</span></span>}>
+        <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12, padding: 10, border: `1px solid ${C.div}`, borderRadius: 14 }}>
+          <span style={{ width: 64, height: 64, borderRadius: 10, flexShrink: 0, background: `${C.bg} url(${TRIP.img}) center 30%/cover` }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 800, color: C.head }}>Bali · {TRIP.nights} nights</p>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>{TRIP.when}</p>
+            <p style={{ margin: "1px 0 0", fontSize: 12, color: C.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{TRIP.route.map((r) => `${r.city} ${r.n}N`).join(" · ")}</p>
           </div>
         </div>
-        <p style={{ margin: "18px auto 0", maxWidth: 310, fontSize: 13, color: C.sub, lineHeight: "19px" }}>Change anything and save it. Every version shows who saved it, so you both know who changed what.</p>
-      </div>
-      <div style={{ flexShrink: 0, padding: "10px 20px 18px" }}>
-        <button data-testid="welcome-plans" onClick={() => go("g-plans")} style={btn("solid")}>Go to My Plans <ArrowRight size={17} /></button>
-      </div>
-    </Screen>
+        <button data-testid="welcome-trip" onClick={() => go("g-trip")} style={{ ...btn("solid"), marginTop: 16 }}>View itinerary <ArrowRight size={17} /></button>
+        <button data-testid="welcome-plans" onClick={() => go("g-plans")} style={{ ...btn("quiet"), height: 46, marginTop: 8 }}>Go to My Plans</button>
+      </Sheet>
+    )} />
   );
 }
 
@@ -219,7 +215,7 @@ const GUEST_CARDS = [
   },
 ];
 
-export function GuestPlans() {
+export function GuestPlans({ sheet = null }) {
   return (
     <Screen testid="guest-plans">
       <div style={{ flexShrink: 0, padding: "14px 16px 8px" }}>
@@ -229,6 +225,7 @@ export function GuestPlans() {
       <div className="hide-scrollbar" style={{ flex: 1, overflowY: "auto", padding: "8px 16px 24px", display: "flex", flexDirection: "column", gap: 12 }}>
         {GUEST_CARDS.map((c) => <PlanCard key={c.key} c={c} />)}
       </div>
+      {sheet}
     </Screen>
   );
 }
@@ -236,7 +233,7 @@ export function GuestPlans() {
 // Kashyap's My Plans, after Priya saved V3 of the Bali trip.
 export const OWNER_CARDS = [
   {
-    key: "owner-bali", open: true, go: "t-v3", img: TRIP.img, title: `🇮🇩 Bali · ${TRIP.nights}N`, route: TRIP.route.map((r) => `${r.city} ${r.n}N`).join(" · "), dates: "17 Dec", pax: 2, generated: "Today",
+    key: "owner-bali", open: true, go: "o-joined", img: TRIP.img, title: `🇮🇩 Bali · ${TRIP.nights}N`, route: TRIP.route.map((r) => `${r.city} ${r.n}N`).join(" · "), dates: "17 Dec", pax: 2, generated: "Today",
     versions: [{ v: "V3", who: priya, when: "Today, 4:12 pm", total: "₹1,57,396" }, { v: "V2", who: { ...kashyap, first: "You", initial: "K" }, when: "Yesterday, 11:05 am", total: "₹1,44,996" }, { v: "V1", who: { ...kashyap, first: "You", initial: "K" }, when: "18 Nov, 9:40 pm", total: "₹1,38,200" }],
   },
   {
@@ -260,7 +257,7 @@ export function GuestTrip({ sheet = null }) {
             <button onClick={() => setTip(false)} aria-label="Close" style={{ border: "none", background: "none", cursor: "pointer", padding: 0, alignSelf: "flex-start" }}><X size={16} color={C.sub} /></button>
           </div>
         )}
-        <TripInfo versionLine="V2 by Kashyap · Yesterday, 11:05 am" strip={<TopStrip state="joined" guest onClick={() => go("g-people")} />} />
+        <TripInfo versionLine="V2 by Kashyap · Yesterday, 11:05 am" />
         <GlanceStub />
         <TogetherCard state="joined" guest onOpen={() => go("g-people")} />
         <div style={{ height: 90 }} />
@@ -282,9 +279,9 @@ export function GuestPeopleSheet({ leave: leaveFirst = false }) {
   const [leave, setLeave] = useState(leaveFirst);
   return (
     <>
-      <Sheet testid="guest-people" title="People on this trip" sub="Everyone here can see and change this trip." onClose={() => go("g-trip")} tall>
+      <Sheet testid="guest-people" title="People on this trip" onClose={() => go("g-trip")} tall>
         <div style={{ marginTop: 8 }}>
-          {[[kashyap, "owner", "Made this trip"], [priya, "joined", "Joined today, 3:58 pm", true]].map(([p, chip, line, you]) => (
+          {[[kashyap, "owner"], [priya, "joined", true]].map(([p, chip, you]) => (
             <div key={p.key} style={{ display: "flex", alignItems: "center", gap: 12, padding: "13px 0", borderBottom: `1px solid ${C.div}` }}>
               <Avatar p={p} size={42} />
               <div style={{ flex: 1 }}>
@@ -292,7 +289,6 @@ export function GuestPeopleSheet({ leave: leaveFirst = false }) {
                   <span style={{ fontSize: 14.5, fontWeight: 700, color: C.head }}>{you ? "You" : p.name}</span>
                   <StatusChip kind={chip} />
                 </p>
-                <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>{line}</p>
               </div>
             </div>
           ))}

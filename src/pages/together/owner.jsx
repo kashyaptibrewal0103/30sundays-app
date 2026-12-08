@@ -1,72 +1,38 @@
 import { useState } from "react";
-import { UserPlus, Contact, Search, Check, ChevronRight, ChevronDown, MoreHorizontal, Trash2, Link2, X } from "lucide-react";
+import { UserPlus, Contact, Search, Check, ChevronRight, ChevronDown, Trash2, X } from "lucide-react";
 import { C } from "../../data";
+import WhatsAppIcon from "../../components/WhatsAppIcon";
 import {
-  PINK, WA, TRIP, PEOPLE, Avatar, Faces, StatusChip, WhatsAppGlyph, useGo, Screen, Sheet, IconDisc,
+  PINK, WA, TRIP, PEOPLE, Avatar, Faces, StatusChip, WhatsAppGlyph, useGo, Screen, Sheet,
   TripHero, TripInfo, GlanceStub, btn,
 } from "./parts";
 
 const { kashyap, priya } = PEOPLE;
 const OWN = "9971019664";
 
-// ─── Who is on the trip, at the top of it ───
-//
-// A slim line under the route. Before anyone is invited it is the quiet way in;
-// after, it is the faces of everyone planning, for the owner and the guest.
-export function TopStrip({ state, onClick, guest = false }) {
-  const base = { marginTop: 12, width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "9px 12px", border: `1px solid ${C.div}`, borderRadius: 12, background: C.white, cursor: "pointer", fontFamily: "inherit", textAlign: "left" };
-  if (state === "empty") {
-    return (
-      <button data-testid="strip-invite" onClick={onClick} style={base}>
-        <span style={{ display: "inline-flex" }}>
-          <Avatar p={kashyap} size={26} ring />
-          <span style={{ marginLeft: -8, width: 26, height: 26, borderRadius: "50%", border: `1.5px dashed ${C.inact}`, background: C.white, display: "grid", placeItems: "center" }}><UserPlus size={12} color={C.sub} /></span>
-        </span>
-        <span style={{ flex: 1, fontSize: 13, color: C.head, fontWeight: 600 }}>Plan this trip with your partner</span>
-        <span style={{ fontSize: 13, fontWeight: 700, color: PINK }}>Invite</span>
-      </button>
-    );
-  }
-  const faces = guest ? [kashyap, priya] : [kashyap, priya];
-  const text = guest ? <>Planning with <b>Kashyap</b></> : state === "invited" ? <><b>Priya</b> invited · not joined yet</> : <>Planning with <b>Priya</b></>;
-  return (
-    <button data-testid="strip-people" onClick={onClick} style={base}>
-      <Faces list={faces} size={26} />
-      <span style={{ flex: 1, fontSize: 13, color: C.head }}>{text}</span>
-      <ChevronRight size={17} color={C.inact} />
-    </button>
-  );
-}
-
 // ─── The Plan together section, further down the trip ───
 export function TogetherCard({ state, onInvite, onOpen, guest = false }) {
   if (state === "empty") {
     return (
       <div style={{ padding: "16px 16px 18px", borderTop: `8px solid ${C.bg}` }}>
-        <p style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 700, color: C.head }}>Plan together</p>
-        <div style={{ border: `1px solid ${C.div}`, borderRadius: 16, padding: 16 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <IconDisc><UserPlus size={19} color={PINK} /></IconDisc>
-            <div style={{ flex: 1 }}>
-              <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.head }}>Plan this trip together</p>
-              <p style={{ margin: "3px 0 0", fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>Invite your partner, family or friends. They can see it and make changes.</p>
-            </div>
-          </div>
-          <button data-testid="together-invite" onClick={onInvite} style={{ ...btn("outline"), height: 44, marginTop: 14, fontSize: 14 }}><UserPlus size={16} /> Invite someone</button>
-        </div>
+        <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: C.head }}>Plan together</p>
+      <p style={{ margin: "2px 0 12px", fontSize: 12.5, color: C.sub }}>Co-travellers can view and edit this trip.</p>
+        {/* No card: the heading and one line say what it is, the button does it. */}
+        <button data-testid="together-invite" onClick={onInvite} style={{ ...btn("outline"), height: 44, fontSize: 14 }}><UserPlus size={16} /> Invite co-traveller</button>
       </div>
     );
   }
   const joined = state === "joined";
   return (
     <div style={{ padding: "16px 16px 18px", borderTop: `8px solid ${C.bg}` }}>
-      <p style={{ margin: "0 0 12px", fontSize: 17, fontWeight: 700, color: C.head }}>Plan together</p>
+      <p style={{ margin: 0, fontSize: 17, fontWeight: 700, color: C.head }}>Plan together</p>
+      <p style={{ margin: "2px 0 12px", fontSize: 12.5, color: C.sub }}>Co-travellers can view and edit this trip.</p>
       <button data-testid="together-open" onClick={onOpen} style={{ width: "100%", border: `1px solid ${C.div}`, borderRadius: 16, padding: 14, background: C.white, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Faces list={[kashyap, priya]} size={34} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: C.head }}>{guest ? "Kashyap and you" : joined ? "You and Priya" : "Priya is invited"}</p>
-            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>{guest ? "You joined today, 3:58 pm" : joined ? "Latest: V3 by Priya · Today, 4:12 pm" : "Not joined yet · sent today, 2:14 pm"}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>{guest ? "You joined today, 3:58 pm" : joined ? "Latest: V3 by Priya · Today, 4:12 pm" : "Not joined yet"}</p>
           </div>
           <ChevronRight size={18} color={C.inact} />
         </div>
@@ -90,7 +56,7 @@ export function OwnerTrip({ state = "empty", sheet = null, banner = false, versi
             <button onClick={() => setJoinedNote(false)} aria-label="Close" style={{ border: "none", background: "none", cursor: "pointer", padding: 2 }}><X size={16} color={C.sub} /></button>
           </div>
         )}
-        <TripInfo versionLine={versionLine} strip={<TopStrip state={state} onClick={() => go(state === "empty" ? "add" : state === "joined" ? "people-joined" : "people")} />} />
+        <TripInfo versionLine={versionLine} />
         <GlanceStub />
         <TogetherCard state={state} onInvite={() => go("add")} onOpen={() => go(state === "joined" ? "people-joined" : "people")} />
         <div style={{ height: 90 }} />
@@ -128,17 +94,11 @@ export function AddSheet({ initial = {}, taken = [] }) {
   const first = name.trim().split(" ")[0] || "them";
   return (
     <Sheet testid="add-sheet" title="Invite someone to plan" sub="They can see this trip, change it and save their own versions." onClose={() => go("trip")}>
-      <button data-testid="pick-contacts" onClick={() => go("contacts")} style={{ ...btn("quiet"), height: 46, marginTop: 16, fontSize: 14 }}>
-        <Contact size={17} color={PINK} /> Pick from contacts
-      </button>
-      <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "14px 0" }}>
-        <span style={{ flex: 1, height: 1, background: C.div }} />
-        <span style={{ fontSize: 11.5, color: C.inact, fontWeight: 600 }}>OR TYPE THEIR DETAILS</span>
-        <span style={{ flex: 1, height: 1, background: C.div }} />
-      </div>
-      <label style={label}>Name</label>
+      {/* Contacts is an icon in the Name field: picking one fills both fields. */}
+      <label style={{ ...label, marginTop: 16 }}>Name</label>
       <div style={fieldWrap(!!name.trim(), false)}>
-        <input data-testid="add-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Their name" style={{ flex: 1, border: "none", outline: "none", padding: "13px 14px", fontSize: 15, fontFamily: "inherit", color: C.head, background: "transparent" }} />
+        <input data-testid="add-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Their name" style={{ flex: 1, border: "none", outline: "none", padding: "13px 14px", fontSize: 15, fontFamily: "inherit", color: C.head, background: "transparent", minWidth: 0 }} />
+        <button data-testid="pick-contacts" onClick={() => go("contacts")} aria-label="Pick from contacts" style={{ flexShrink: 0, width: 46, height: 48, border: "none", borderLeft: `1px solid ${C.div}`, background: C.white, display: "grid", placeItems: "center", cursor: "pointer", padding: 0 }}><Contact size={19} color={PINK} /></button>
       </div>
       <label style={{ ...label, marginTop: 14 }}>Mobile number</label>
       <div style={fieldWrap(full && !error, !!error)}>
@@ -217,23 +177,13 @@ export function ContactsSheet({ open: openFirst = null }) {
 // ─── Invite sent ───
 export function SentSheet() {
   const go = useGo();
-  const [copied, setCopied] = useState(false);
   return (
-    <Sheet testid="sent-sheet" onClose={() => go("invited")}>
-      <div style={{ textAlign: "center", padding: "4px 4px 0" }}>
-        <span style={{ display: "inline-grid", placeItems: "center", width: 56, height: 56, borderRadius: "50%", background: C.sBg }}><Check size={26} color={C.sText} strokeWidth={3} /></span>
-        <h3 style={{ margin: "12px 0 4px", fontSize: 19, fontWeight: 800, color: C.head }}>Invite sent to Priya</h3>
-        <p style={{ margin: 0, fontSize: 13, color: C.sub, lineHeight: "19px" }}>We sent it on WhatsApp to {priya.tel}. You'll hear from us when Priya joins.</p>
-      </div>
-      <div style={{ marginTop: 18, padding: 14, border: `1px solid ${C.div}`, borderRadius: 16 }}>
-        <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.head }}>Send it yourself too</p>
-        <p style={{ margin: "3px 0 12px", fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>A message from you gets opened sooner. We'll fill it in, you just tap send.</p>
-        <button data-testid="self-send" onClick={() => go("wa-self")} style={{ ...btn("wa"), height: 46, fontSize: 14 }}><WhatsAppGlyph size={18} /> Send from your WhatsApp</button>
-        <button onClick={() => setCopied(true)} style={{ width: "100%", marginTop: 8, border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 600, color: C.sub, display: "flex", alignItems: "center", justifyContent: "center", gap: 6, padding: 6 }}>
-          {copied ? <><Check size={14} color={C.sText} /> Link copied</> : <><Link2 size={14} /> Copy invite link</>}
-        </button>
-      </div>
-      <button data-testid="sent-done" onClick={() => go("invited")} style={{ ...btn("quiet"), marginTop: 12 }}>Done</button>
+    <Sheet testid="sent-sheet" onClose={() => go("invited")}
+      title={<span style={{ display: "flex", alignItems: "center", gap: 8 }}><span style={{ display: "inline-grid", placeItems: "center", width: 26, height: 26, borderRadius: "50%", background: C.sBg, flexShrink: 0 }}><Check size={15} color={C.sText} strokeWidth={3} /></span>Invite sent to Priya</span>}
+      sub={`Sent on WhatsApp to ${priya.tel}.`}>
+      {/* Short: the confirmation, one way to send it yourself, and Done. */}
+      <button data-testid="self-send" onClick={() => go("wa-self")} style={{ ...btn("wa"), height: 46, marginTop: 16, fontSize: 14 }}><WhatsAppGlyph size={18} /> Send on WhatsApp</button>
+      <button data-testid="sent-done" onClick={() => go("invited")} style={{ ...btn("quiet"), height: 46, marginTop: 8 }}>Done</button>
     </Sheet>
   );
 }
@@ -255,43 +205,28 @@ function PersonRow({ p, you, chip, line, line2, actions }) {
   );
 }
 
-const roundBtn = (bg, bd) => ({ width: 36, height: 36, borderRadius: "50%", border: `1px solid ${bd}`, background: bg, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 });
-
-export function PeopleSheet({ joined = false, menu: menuFirst = false }) {
+export function PeopleSheet({ joined = false }) {
   const go = useGo();
-  const [menu, setMenu] = useState(menuFirst);
   return (
-    <Sheet testid={joined ? "people-sheet-joined" : "people-sheet"} title="People on this trip" sub="Everyone here can see and change this trip. 2 of 8 places used." onClose={() => go(joined ? "o-joined" : "invited")} tall>
+    <Sheet testid={joined ? "people-sheet-joined" : "people-sheet"} title="People on this trip" onClose={() => go(joined ? "o-joined" : "invited")} tall>
       <div style={{ marginTop: 8 }}>
-        <PersonRow p={kashyap} you chip="owner" line="Made this trip" />
+        <PersonRow p={kashyap} you chip="owner" />
         <div style={{ position: "relative" }}>
           <PersonRow
             p={priya}
             chip={joined ? "joined" : "invited"}
             line={priya.tel}
-            line2={joined ? "Joined today, 3:58 pm" : "Sent today, 2:14 pm by 30 Sundays"}
             actions={
               <div style={{ display: "flex", gap: 8 }}>
-                {!joined && <button data-testid="row-whatsapp" onClick={() => go("wa-self")} aria-label="Send on your WhatsApp" style={roundBtn("#F0FBF4", "#BBE9CB")}><WhatsAppGlyph size={17} color={WA.green} /></button>}
-                <button data-testid="row-more" onClick={() => setMenu(!menu)} aria-label="More" style={roundBtn(C.white, C.div)}><MoreHorizontal size={17} color={C.sub} /></button>
+                {/* As in the consultant section: WhatsApp in its own green, delete beside it. */}
+                {!joined && <button data-testid="row-whatsapp" onClick={() => go("wa-self")} aria-label="Send on your WhatsApp" style={{ width: 34, height: 34, borderRadius: "50%", border: "none", background: "#25D366", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0, padding: 0 }}><WhatsAppIcon size={17} /></button>}
+                <button data-testid="row-remove" onClick={() => go(joined ? "remove-joined" : "remove")} aria-label="Remove from trip" style={{ width: 34, height: 34, borderRadius: "50%", border: "1px solid #FECDCA", background: "#FEF3F2", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0, padding: 0 }}><Trash2 size={16} color="#D92D20" /></button>
               </div>
             }
           />
-          {menu && (
-            <div data-testid="row-menu" style={{ position: "absolute", right: 0, top: 54, zIndex: 5, width: 196, background: C.white, borderRadius: 14, boxShadow: "0 12px 32px rgba(16,24,40,0.18)", border: `1px solid ${C.div}`, padding: 6 }}>
-              {[
-                { icon: <Trash2 size={16} color="#D92D20" />, label: "Remove from trip", go: joined ? "remove-joined" : "remove", red: true },
-              ].map((m) => (
-                <button key={m.label} onClick={() => go(m.go)} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "10px 10px", border: "none", background: "none", borderRadius: 10, cursor: "pointer", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: m.red ? "#D92D20" : C.head, textAlign: "left" }}>
-                  {m.icon} {m.label}
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
-      <button data-testid="add-someone" onClick={() => go("add")} style={{ ...btn("outline"), height: 46, marginTop: 16, fontSize: 14 }}><UserPlus size={16} /> Add someone</button>
-      <p style={{ margin: "12px 2px 0", fontSize: 12, color: C.sub, lineHeight: "17px" }}>Wrong number, or no reply? Remove them and invite again.</p>
+      <button data-testid="add-someone" onClick={() => go("add")} style={{ ...btn("outline"), height: 46, marginTop: 16, fontSize: 14 }}><UserPlus size={16} /> Add co-traveller</button>
     </Sheet>
   );
 }

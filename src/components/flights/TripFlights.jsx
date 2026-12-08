@@ -410,7 +410,7 @@ export function PkgChip({ kind }) {
 
 // One airline's flights: the app's card, plus the two things that can be done
 // to it. A deal is the same card holding every flight in it.
-function FlightCard({ parts, travellers, onChange, onRemove, onDetails, testId, pkg, lock, chip, voucher }) {
+export function FlightCard({ parts, travellers, onChange, onRemove, onDetails, testId, pkg, lock, chip, voucher }) {
   const f0 = parts[0].f;
   const fare = sum(parts.map((p) => p.f));
   return (
@@ -457,7 +457,7 @@ function FlightCard({ parts, travellers, onChange, onRemove, onDetails, testId, 
 }
 
 // Cards side by side, one per airline, with the app's dots under them.
-function Carousel({ children }) {
+export function Carousel({ children }) {
   const ref = useRef(null);
   const [at, setAt] = useState(0);
   const n = children.length;
@@ -496,7 +496,7 @@ function AskConsultant({ consultant, leg, startISO, testId, big = false }) {
 }
 
 // A leg with no flight: taken out, or one we could not fetch.
-function MissingLeg({ text, sub, onAdd, ask, testId, failed }) {
+export function MissingLeg({ text, sub, onAdd, ask, testId, failed }) {
   return (
     <div data-testid={testId} style={{ padding: "11px 12px", border: `1.5px dashed ${failed ? "#FECDCA" : C.icon}`, borderRadius: 12, background: "#FCFCFD" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
@@ -521,7 +521,7 @@ function MissingLeg({ text, sub, onAdd, ask, testId, failed }) {
   );
 }
 
-function SectionHead({ title, note }) {
+export function SectionHead({ title, note }) {
   return (
     <>
       <p style={{ fontSize: 16, fontWeight: 700, color: C.head, margin: 0 }}>{title}</p>
@@ -769,332 +769,337 @@ export function FlightsSection({ legs, chosen, changed = [], failed = [], failed
 //
 // The options carry no labels (no Cheapest, no Non-stop): the one that fits
 // the trip is simply selected and listed first.
-export function FlightChooser({ legs, legIdxs, initial = {}, initialPkg = null, current = [], travellers, startISO, mode = "add", fromCity, consultant, onDone, onClose }) {
-  const [step, setStep] = useState(0);
-  const [picks, setPicks] = useState({}); // legIdx -> flight | null
+// ─── Choosing the flights, one step per flight ───
+//
+// Every flight on the route gets a step of its own, in trip order, and the
+// timeline at the top shows them all from the start: which one is being
+// chosen now, which are chosen already (ticked), which were skipped.
+//
+// There is no separate "how would you like to book" step. Where one airline
+// sells this flight together with later ones on one fare (out and back, both
+// hops inside the country, the whole trip), that fare is offered right here,
+// at the top of this flight's options, next to the flights sold on their own.
+// It is one more option to pick, said plainly: what it includes, what it
+// costs, what it saves. Pick it and the flights it includes are ticked in the
+// timeline and drop out of the steps; pick a single flight and they stay.
+export function FlightChooser({ legs, legIdxs, initial = {}, initialPkg = null, travellers, startISO, mode = "add", fromCity, consultant, onDone, onClose }) {
+  const [pos, setPos] = useState(0);
+  const [reached, setReached] = useState(0);
+  // legIdx -> { f } | { deal: id } | { skip: true }. A step not yet answered
+  // stands on its default: the flight already on the trip, else the best fit.
+  const [sel, setSel] = useState({});
   const [showAll, setShowAll] = useState(false);
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [tries, setTries] = useState(0);
-
-  // ─── Booked together, or each on its own ───
-  //
-  // When an airline sells more than one of these flights as one booking, the
-  // first step asks how to book: one of those deals, or each flight chosen on
-  // its own. A deal that covers every flight ends the choosing there; one
-  // that covers some leaves the rest to their own steps.
-  //
-  // The flights a deal leaves over can make a deal of their own (the round
-  // trip on one airline, both hops inside the country on another), so a
-  // second way step offers those before the flights left are chosen singly.
   const [dealTimes, setDealTimes] = useState({}); // deal id -> { legIdx: flight id }
+
   const dealFor = (d) => {
     const times = dealTimes[d.id];
     if (!times) return d;
     const flights = d.idxs.map((i, k) => packageTimes(legs, i, d.airline).find((f) => f.id === times[i]) || d.flights[k]);
     return makePackage(d.kind, legs, d.idxs, flights.map((f) => ({ ...f, price: f.base ?? f.price })));
   };
-  const deals1 = useMemo(() => (legIdxs.length > 1 ? packagesFor(legs, legIdxs) : []), [legs, legIdxs]);
-  const [ways, setWays] = useState(() => [
-    initialPkg && deals1.some((d) => d.id === initialPkg) ? initialPkg : mode === "change" || !deals1.length ? "each" : deals1[0].id,
-    null,
-  ]);
-  const pickDeal = (list, w) => (list.length && w && w !== "each" ? dealFor(list.find((d) => d.id === w) || list[0]) : null);
-  const deal1 = pickDeal(deals1, ways[0]);
-  const rest1 = deal1 ? legIdxs.filter((i) => !deal1.idxs.includes(i)) : legIdxs;
-  const rest1Key = rest1.join(",");
-  const deals2 = useMemo(() => (deal1 && rest1.length > 1 ? packagesFor(legs, rest1) : []), [legs, rest1Key, !!deal1]);
-  const way2 = ways[1] ?? (deals2[0]?.id || "each");
-  const deal2 = pickDeal(deals2, way2);
-  const rest = deal2 ? rest1.filter((i) => !deal2.idxs.includes(i)) : rest1;
-  const levels = [
-    { deals: deals1, way: ways[0], deal: deal1, idxs: legIdxs },
-    { deals: deals2, way: way2, deal: deal2, idxs: rest1 },
-  ];
-  const seq = deals1.length ? ["way", ...(deals2.length ? ["way2"] : []), ...rest] : legIdxs;
-  const level = seq[step] === "way" ? levels[0] : seq[step] === "way2" ? levels[1] : null;
-  const atWay = !!level;
-  const chosenDeals = [deal1, deal2].filter(Boolean);
-  const deal = level ? level.deal : null;
-  const setWay = (w) => setWays(level === levels[0] ? [w, null] : [ways[0], w]);
 
-  const legIdx = atWay ? (deal ? deal.idxs[0] : level.idxs[0]) : seq[step];
+  // Walk the flights in order. A fare picked on one step covers the later
+  // flights it includes, so they are not steps of their own. The fares on
+  // offer at a step are the ones that start with its flight and only include
+  // flights still to be chosen.
+  const walk = (s) => {
+    const seq = [];
+    const covered = {}; // legIdx -> deal
+    const offers = {}; // legIdx -> deals offered there
+    legIdxs.forEach((i, n) => {
+      if (covered[i]) return;
+      seq.push(i);
+      const open = legIdxs.slice(n).filter((j) => !covered[j]);
+      const deals = open.length > 1 ? packagesFor(legs, open).filter((d) => d.idxs[0] === i).map(dealFor) : [];
+      offers[i] = deals;
+      const d = s[i]?.deal && deals.find((x) => x.id === s[i].deal);
+      if (d) d.idxs.forEach((j) => { if (j !== i) covered[j] = d; });
+    });
+    return { seq, covered, offers };
+  };
+
+  // Where we are, with the current step standing on its default answer.
+  const first = useMemo(() => walk(sel), [sel, dealTimes, legs, legIdxs]);
+  const legIdx = first.seq[Math.min(pos, first.seq.length - 1)];
   const leg = legs[legIdx];
-  const failedFetch = atWay ? false : fetchFails(leg);
+  const failedFetch = fetchFails(leg);
   const list = useMemo(() => (failedFetch ? [] : flightsFor(leg)), [leg, failedFetch]);
   const best = useMemo(() => (failedFetch ? null : bestFlight(leg, list)), [leg, list, failedFetch]);
   const startId = initial[legIdx] || best?.id;
-  const selFlight = picks[legIdx] !== undefined ? picks[legIdx] : list.find((f) => f.id === startId) || null;
-  // The flight already on the trip (when changing) leads, then the best fit.
   const startF = list.find((f) => f.id === startId);
+  const offers = first.offers[legIdx] || [];
+  const defaultSel = initialPkg && legIdx === legIdxs[0] && offers.some((d) => d.id === initialPkg)
+    ? { deal: initialPkg }
+    : startF ? { f: startF } : null;
+  const cur = sel[legIdx] && !sel[legIdx].skip ? sel[legIdx] : defaultSel;
+  const eff = useMemo(() => ({ ...sel, ...(cur ? { [legIdx]: cur } : {}) }), [sel, cur, legIdx]);
+  const { seq, covered } = useMemo(() => walk(eff), [eff, dealTimes, legs, legIdxs]);
+  const curDeal = cur?.deal ? offers.find((d) => d.id === cur.deal) : null;
+
   const ordered = useMemo(() => [...new Set([startF, best, ...list])].filter(Boolean), [startF, best, list]);
   const shown = showAll ? ordered : ordered.slice(0, 5);
-  const last = step === seq.length - 1;
-  const multi = seq.length > 1;
+  // Two fares at most, the cheapest, and the one picked if it is not one of them.
+  const dealsShown = useMemo(() => {
+    const top = [...offers].sort((a, b) => a.total - b.total).slice(0, 2);
+    return curDeal && !top.some((d) => d.id === curDeal.id) ? [curDeal, ...top.slice(0, 1)] : top;
+  }, [offers, curDeal]);
+  const last = pos === seq.length - 1;
 
-  // Every step is a fetch: hold the screen on the loader while it runs.
   useEffect(() => {
     setShowAll(false);
     setLoading(true);
     const t = setTimeout(() => setLoading(false), 1500);
     return () => clearTimeout(t);
-  }, [step, tries]);
+  }, [legIdx, tries]);
 
-  // What the chosen flights come to so far, for everyone travelling. A deal
-  // counts at its own fare.
-  // Only the deals chosen up to this step count towards the total so far.
-  const dealsSoFar = chosenDeals.filter((d) => d === deal1 || seq.indexOf("way2") <= step);
-  const dealOfLeg = (i) => dealsSoFar.find((d) => d.idxs.includes(i));
-  const runFlights = legIdxs.map((i) => (dealOfLeg(i) ? dealOfLeg(i).flights[dealOfLeg(i).idxs.indexOf(i)] : i === legIdx && !atWay ? selFlight : picks[i] !== undefined && !picks[i]?.pkg ? picks[i] : null));
-  const tentative = sum(runFlights) * travellers;
+  // What each flight comes to, as things stand.
+  const flightOf = (i) => {
+    if (covered[i]) return covered[i].flights[covered[i].idxs.indexOf(i)];
+    const s = eff[i];
+    if (!s || s.skip) return null;
+    if (s.deal) {
+      const d = (walk(eff).offers[i] || []).find((x) => x.id === s.deal);
+      return d ? d.flights[0] : null;
+    }
+    return s.f;
+  };
+  const answered = (i) => seq.indexOf(i) < pos || covered[i] || i === legIdx;
+  const tentative = sum(legIdxs.map((i) => (answered(i) ? flightOf(i) : null))) * travellers;
 
-  const finish = (all) => onDone(all);
-  const withDeal = (next) => {
-    const out = { ...next };
-    legIdxs.forEach((i) => { if (out[i]?.pkg) delete out[i]; });
-    chosenDeals.forEach((d) => d.idxs.forEach((i, k) => { out[i] = d.flights[k]; }));
-    return out;
+  const finish = (s) => {
+    const w = walk(s);
+    const val = (i) => {
+      if (w.covered[i]) return w.covered[i].flights[w.covered[i].idxs.indexOf(i)];
+      const x = s[i];
+      if (!x || x.skip) return null;
+      if (x.deal) { const d = (w.offers[i] || []).find((o) => o.id === x.deal); return d ? d.flights[0] : null; }
+      return x.f;
+    };
+    onDone(Object.fromEntries(legIdxs.map((i) => [i, val(i)])));
   };
-  const choose = (f) => {
-    const next = withDeal(atWay ? picks : { ...picks, [legIdx]: f });
-    setPicks(next);
-    if (last) finish(Object.fromEntries(legIdxs.map((i) => [i, next[i] !== undefined ? next[i] : null])));
-    else setStep(step + 1);
+  const go = (p) => { setPos(p); setReached((r) => Math.max(r, p)); };
+  const next = (answer) => {
+    const s = { ...sel, [legIdx]: answer };
+    setSel(s);
+    const w = walk(s);
+    const p = w.seq.indexOf(legIdx);
+    if (p >= w.seq.length - 1) finish(s); else go(p + 1);
   };
-  const back = () => {
-    if (step === 0) onClose(); else setStep(step - 1);
-  };
+  const back = () => { if (pos === 0) onClose(); else setPos(pos - 1); };
+  const pick = (answer) => setSel({ ...sel, [legIdx]: answer });
+
+  const kindOf = (l) => (l.type === "internal" ? "dom" : l.direction === "return" ? "ret" : "out");
   const legWord = (l) => (l.type === "international" ? (l.direction === "return" ? "return flight" : "outbound flight") : legTitle(l));
-  const kindLabel = atWay ? "Your flights" : leg.type === "international" ? (leg.direction === "outbound" ? "Outbound flight" : "Return flight") : `Day ${dayOfTrip(leg.date, startISO) || ""} flight`;
-  const nextStep = !last ? seq[step + 1] : null;
-  const cta = last ? "Done" : nextStep === "way2" ? "Next: the rest of your flights" : `Next: ${legWord(legs[nextStep])}`;
-
-  return (
-    <div data-testid="flight-chooser" style={{ position: "absolute", inset: 0, background: C.white, display: "flex", flexDirection: "column" }}>
-      {/* Header */}
-      <div style={{ flexShrink: 0, padding: "12px 14px", borderBottom: `1px solid ${C.div}` }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <button onClick={back} aria-label="Back" style={{ width: 34, height: 34, borderRadius: "50%", border: `1px solid ${C.div}`, background: C.white, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}>
-            {step === 0 ? <XIcon size={16} color={C.head} /> : <ChevronLeft size={18} color={C.head} />}
-          </button>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 10.5, fontWeight: 600, color: C.sub, letterSpacing: 0.3, textTransform: "uppercase" }}>
-              {kindLabel}{multi ? ` · ${step + 1} of ${seq.length}` : ""}
-            </p>
-            <p style={{ margin: "2px 0 0", fontSize: 15.5, fontWeight: 700, color: C.head }}>{atWay ? (level === levels[0] ? "How would you like to book?" : "And the rest of your flights?") : legTitle(leg)}</p>
-          </div>
-          {mode !== "change" && !atWay && (
-            <button onClick={() => choose(null)} data-testid="flight-skip" style={{ ...linkBtn, fontSize: 12.5, color: C.sub, flexShrink: 0 }}>Skip</button>
-          )}
-        </div>
-        <p style={{ margin: "6px 0 0 44px", fontSize: 11.5, color: C.sub }}>
-          {atWay
-            ? `${level.idxs.length} flights · ${travellers} traveller${travellers === 1 ? "" : "s"}${fromCity && level === levels[0] ? ` · from ${fromCity}` : ""}`
-            : `${longDate(leg.date, startISO)} · ${travellers} traveller${travellers === 1 ? "" : "s"}${fromCity && leg.type === "international" ? ` · from ${fromCity}` : ""}`}
-        </p>
-        {multi && (
-          <div style={{ display: "flex", gap: 4, margin: "10px 0 0 44px" }}>
-            {seq.map((_, k) => <span key={k} style={{ flex: 1, height: 3, borderRadius: 2, background: k <= step ? PINK : C.div }} />)}
-          </div>
-        )}
-      </div>
-
-      <>
-          {/* Options */}
-          <div style={{ flex: 1, overflowY: "auto", padding: "12px 14px 20px", background: "#FAFAFB" }}>
-            {loading ? (
-              atWay
-                ? <FareLoader title="Fetching live fares for your flights" sub={`${level.idxs.length} flights · ${travellers} traveller${travellers === 1 ? "" : "s"}`} />
-                : <FareLoader title={`Fetching live fares for ${longDate(leg.date, startISO)}`} sub={`${legTitle(leg)} · ${travellers} traveller${travellers === 1 ? "" : "s"}`} />
-            ) : atWay ? (
-              <WayStep
-                deals={level.deals.map(dealFor)}
-                way={level.way}
-                legs={legs}
-                legIdxs={level.idxs}
-                startISO={startISO}
-                onWay={setWay}
-                onTime={(d, i, id) => setDealTimes({ ...dealTimes, [d.id]: { ...(dealTimes[d.id] || {}), [i]: id } })}
-                onDetails={(d) => setDetail(d.idxs.map((i, k) => ({ f: d.flights[k], kind: legs[i].type === "internal" ? "dom" : legs[i].direction === "return" ? "ret" : "out" })))}
-              />
-            ) : failedFetch ? (
-              <div data-testid="flight-fetch-failed" style={{ textAlign: "center", padding: "36px 12px" }}>
-                <span style={{ width: 48, height: 48, borderRadius: "50%", background: "#FEF3F2", display: "inline-grid", placeItems: "center" }}>
-                  <AlertCircle size={22} color="#B42318" />
-                </span>
-                <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 700, color: C.head }}>We couldn't fetch flights</p>
-                <p style={{ margin: "6px auto 0", fontSize: 12.5, color: C.sub, lineHeight: 1.5, maxWidth: 280 }}>
-                  No fares came back for {legTitle(leg)} on {longDate(leg.date, startISO)}. Your travel consultant can add this flight for you, and you can still change it after.
-                </p>
-                <AskConsultant consultant={consultant} leg={leg} startISO={startISO} testId="flight-ask" big />
-                <button onClick={() => setTries(tries + 1)} data-testid="flight-retry" style={{ ...actBtn, flex: "none", width: "100%", maxWidth: 280, height: 42, marginTop: 10, border: `1px solid ${C.div}`, color: C.head, fontSize: 13.5 }}>
-                  <RefreshCw size={14} color={C.sub} /> Try again
-                </button>
-              </div>
-            ) : (
-              <>
-                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                  {shown.map((f) => {
-                    const on = f.id === selFlight?.id;
-                    const bag = f.travelers?.[0] || {};
-                    const checkin = kg(bag.checkin);
-                    return (
-                      <div
-                        key={f.id}
-                        role="button"
-                        onClick={() => setPicks({ ...picks, [legIdx]: f })}
-                        data-testid="flight-option"
-                        style={{ background: C.white, borderRadius: 14, border: on ? `1.5px solid ${PINK}` : `1px solid ${C.div}`, padding: "12px 12px 10px", cursor: "pointer", boxShadow: on ? "0 4px 14px rgba(227,27,83,0.10)" : "none" }}
-                      >
-                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                          <AirlineTile f={f} size={30} />
-                          <span style={{ flex: 1, minWidth: 0 }}>
-                            <span style={{ display: "block", fontSize: 12.5, color: C.head, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.airline}</span>
-                          </span>
-                          <span style={{ textAlign: "right", flexShrink: 0 }}>
-                            <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.head }}>₹{formatPrice(f.price)}</span>
-                            <span style={{ display: "block", fontSize: 9.5, color: C.inact }}>per person</span>
-                          </span>
-                          <span style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: on ? "none" : `1.5px solid ${C.icon}`, background: on ? PINK : C.white, display: "grid", placeItems: "center" }}>
-                            {on && <Check size={12} color="#fff" strokeWidth={3} />}
-                          </span>
-                        </div>
-                        <div style={{ marginTop: 10 }}>
-                          <RouteRow f={f} size="option" accent={leg.direction === "return" ? GREEN : PINK} />
-                        </div>
-                        <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, paddingTop: 9, borderTop: `1px dashed ${C.div}` }}>
-                          <BagChip Icon={Luggage} color={PINK} bg="#FFF0F3" text={`Cabin ${kg(bag.cabin)} kg`} />
-                          <BagChip Icon={BaggageClaim} color="#1570EF" bg="#EFF6FF" text={checkin ? `Check-in ${checkin} kg` : "No check-in bag"} warn={!checkin} />
-                          <button onClick={(e) => { e.stopPropagation(); setDetail(f); }} style={{ ...linkBtn, marginLeft: "auto", fontSize: 11, fontWeight: 500, color: C.sub, textDecoration: "underline" }}>Details</button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-                {!showAll && ordered.length > 5 && (
-                  <button onClick={() => setShowAll(true)} style={{ ...linkBtn, display: "block", margin: "14px auto 0", fontSize: 12.5, color: PINK }}>
-                    Show {ordered.length - 5} more flights
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-
-          {/* Footer: a tentative total, and Save checks it */}
-          {!loading && !failedFetch && (
-            <div style={{ flexShrink: 0, padding: "10px 14px 16px", borderTop: `1px solid ${C.div}`, background: C.white }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ margin: 0, fontSize: 10.5, color: C.sub }}>{atWay && !deal ? "Choose each flight next" : `Tentative total${multi && !last ? " so far" : ""}`}</p>
-                  <p style={{ margin: "1px 0 0", fontSize: 16, fontWeight: 700, color: C.head }} data-testid="flight-tentative">{atWay && !deal ? "" : `₹${formatPrice(tentative)}`}</p>
-                </div>
-                <button onClick={() => choose(selFlight)} disabled={!atWay && !selFlight} data-testid="flight-next" style={{ flex: "0 0 auto", minWidth: 150, padding: "0 20px", height: 46, borderRadius: 999, border: "none", background: PINK, opacity: atWay || selFlight ? 1 : 0.5, color: "#fff", fontSize: 14, fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}>
-                  {cta}
-                </button>
-              </div>
-              <p style={{ margin: "8px 0 0", fontSize: 10.5, color: C.inact, lineHeight: 1.4 }}>
-                Flight prices are tentative. Save the itinerary to fetch the latest fares.
-              </p>
-            </div>
-          )}
-      </>
-
-      {detail && <FlightDetailSheet items={Array.isArray(detail) ? detail : [{ f: detail, kind: leg.direction === "return" ? "ret" : leg.type === "internal" ? "dom" : "out" }]} travellers={travellers} startISO={startISO} onClose={() => setDetail(null)} perPerson />}
-    </div>
-  );
-}
-
-// ─── The first step: a deal, or each flight on its own ───
-function WayStep({ deals, way, legs, legIdxs, startISO, onWay, onTime, onDetails }) {
+  const kindLabel = leg.type === "international" ? (leg.direction === "outbound" ? "Outbound flight" : "Return flight") : `Day ${dayOfTrip(leg.date, startISO) || ""} flight`;
+  const cta = last ? "Done" : `Next: ${legWord(legs[seq[pos + 1]])}`;
   const radio = (on) => (
     <span style={{ width: 18, height: 18, borderRadius: "50%", flexShrink: 0, border: on ? "none" : `1.5px solid ${C.icon}`, background: on ? PINK : C.white, display: "grid", placeItems: "center" }}>
       {on && <Check size={12} color="#fff" strokeWidth={3} />}
     </span>
   );
-  const kindOf = (i) => (legs[i].type === "internal" ? "dom" : legs[i].direction === "return" ? "ret" : "out");
-  const covers = (d) => (d.idxs.length === legIdxs.length ? "All your flights" : d.idxs.map((i) => legTitle(legs[i])).join(", "));
+
   return (
-    <div data-testid="flight-way">
-      <p style={{ margin: "2px 2px 2px", fontSize: 13.5, fontWeight: 700, color: C.head }}>Booked together</p>
-      <p style={{ margin: "0 2px 12px", fontSize: 11.5, color: C.sub, lineHeight: 1.45 }}>One airline flies these flights on one fare. Usually less than booking each.</p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-        {deals.map((d) => {
-          const on = way === d.id;
-          const bag = d.flights[0].travelers?.[0] || {};
-          const checkin = kg(bag.checkin);
-          return (
-            <div key={d.id} role="button" onClick={() => onWay(d.id)} data-testid="flight-deal"
-              style={{ background: C.white, borderRadius: 14, border: on ? `1.5px solid ${PINK}` : `1px solid ${C.div}`, padding: "12px 12px 10px", cursor: "pointer", boxShadow: on ? "0 4px 14px rgba(227,27,83,0.10)" : "none" }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <AirlineTile f={d.flights[0]} size={30} />
-                <span style={{ flex: 1, minWidth: 0 }}>
-                  <span style={{ display: "block", fontSize: 12.5, color: C.head, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{d.name}</span>
-                  <span style={{ display: "block", marginTop: 4 }}><PkgChip kind={d.kind} /></span>
-                </span>
-                <span style={{ textAlign: "right", flexShrink: 0 }}>
-                  <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.head }}>₹{formatPrice(d.total)}</span>
-                  <span style={{ display: "block", fontSize: 9.5, color: C.inact }}>per person</span>
-                  {d.saving > 0 && <span style={{ display: "block", fontSize: 10, fontWeight: 600, color: GREEN, marginTop: 1 }}>Saves ₹{formatPrice(d.saving)}</span>}
-                </span>
-                {radio(on)}
-              </div>
-              {d.idxs.length < legIdxs.length && <p style={{ margin: "8px 0 0", fontSize: 11, color: C.sub }}>Covers {covers(d)}. You choose the rest next.</p>}
-              <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 12 }}>
-                {d.idxs.map((i, k) => {
-                  const f = d.flights[k];
-                  const kind = kindOf(i);
-                  const color = kind === "ret" ? GREEN : PINK;
-                  // Up to four of the airline's times, always with the one picked.
-                  const all = on ? packageTimes(legs, i, d.airline) : [];
-                  const others = all.length <= 4 ? all : [...new Set([f.id, ...all.map((o) => o.id)])].slice(0, 4).map((id) => all.find((o) => o.id === id) || f).sort((a, b) => a.dep.localeCompare(b.dep));
-                  return (
-                    <div key={i} style={k ? { borderTop: `1px dashed ${C.div}`, paddingTop: 12 } : null}>
-                      <p style={{ margin: "0 0 8px", fontSize: 10.5, color, letterSpacing: 0.2 }}>
-                        {kind === "out" ? "OUTBOUND" : kind === "ret" ? "RETURN" : `DAY ${dayOfTrip(legs[i].date, startISO) || ""} · ${legTitle(legs[i]).toUpperCase()}`} • {legs[i].date}
-                      </p>
-                      <RouteRow f={f} size="option" accent={color} />
-                      {others.length > 1 && (
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8, flexWrap: "wrap" }} onClick={(e) => e.stopPropagation()}>
-                          <span style={{ fontSize: 10.5, color: C.sub }}>{d.name} times:</span>
-                          {others.map((o) => {
-                            const sel = o.id === f.id;
-                            return (
-                              <button key={o.id} onClick={() => onTime(d, i, o.id)} data-testid="flight-deal-time"
-                                style={{ border: `1px solid ${sel ? PINK : C.div}`, background: sel ? "#FFF0F3" : C.white, color: sel ? PINK : C.head, borderRadius: 999, padding: "3px 9px", fontSize: 11, fontWeight: 600, fontFamily: "inherit", cursor: "pointer" }}>
-                                {o.dep}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, paddingTop: 9, borderTop: `1px dashed ${C.div}` }}>
-                <BagChip Icon={Luggage} color={PINK} bg="#FFF0F3" text={`Cabin ${kg(bag.cabin)} kg`} />
-                <BagChip Icon={BaggageClaim} color="#1570EF" bg="#EFF6FF" text={checkin ? `Check-in ${checkin} kg` : "No check-in bag"} warn={!checkin} />
-                <button onClick={(e) => { e.stopPropagation(); onDetails(d); }} style={{ ...linkBtn, marginLeft: "auto", fontSize: 11, fontWeight: 500, color: C.sub, textDecoration: "underline" }}>Details</button>
-              </div>
-            </div>
-          );
-        })}
+    <div data-testid="flight-chooser" style={{ position: "absolute", inset: 0, background: C.white, display: "flex", flexDirection: "column" }}>
+      {/* Header */}
+      <div style={{ flexShrink: 0, padding: "12px 14px 10px", borderBottom: `1px solid ${C.div}` }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <button onClick={back} aria-label="Back" style={{ width: 34, height: 34, borderRadius: "50%", border: `1px solid ${C.div}`, background: C.white, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}>
+            {pos === 0 ? <XIcon size={16} color={C.head} /> : <ChevronLeft size={18} color={C.head} />}
+          </button>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ margin: 0, fontSize: 10.5, fontWeight: 600, color: C.sub, letterSpacing: 0.3, textTransform: "uppercase" }}>
+              {kindLabel}{seq.length > 1 ? ` · ${pos + 1} of ${seq.length}` : ""}
+            </p>
+            <p style={{ margin: "2px 0 0", fontSize: 15.5, fontWeight: 700, color: C.head }}>{legTitle(leg)}</p>
+          </div>
+          {mode !== "change" && (
+            <button onClick={() => next({ skip: true })} data-testid="flight-skip" style={{ ...linkBtn, fontSize: 12.5, color: C.sub, flexShrink: 0 }}>Skip</button>
+          )}
+        </div>
+        <p style={{ margin: "6px 0 0 44px", fontSize: 11.5, color: C.sub }}>
+          {`${longDate(leg.date, startISO)} · ${travellers} traveller${travellers === 1 ? "" : "s"}${fromCity && leg.type === "international" ? ` · from ${fromCity}` : ""}`}
+        </p>
+
+        {/* Every flight being chosen, in order, from the first step. */}
+        {legIdxs.length > 1 && (
+          <div data-testid="flight-timeline" className="hide-scrollbar" style={{ display: "flex", alignItems: "stretch", gap: 0, overflowX: "auto", margin: "12px -14px 0", padding: "0 14px 2px" }}>
+            {legIdxs.map((i, k) => {
+              const l = legs[i];
+              const now = i === legIdx;
+              const inDeal = covered[i];
+              const skipped = !now && !inDeal && eff[i]?.skip && seq.indexOf(i) < pos;
+              const done = !now && !skipped && (inDeal || (seq.indexOf(i) < pos && flightOf(i)));
+              const anchor = inDeal ? inDeal.idxs[0] : i;
+              const p = seq.indexOf(anchor);
+              const canGo = p >= 0 && p <= reached && p !== pos;
+              const fl = flightOf(i);
+              const status = now ? (inDeal ? "Now" : "Choosing now") : done ? (inDeal ? (inDeal === curDeal ? "In this fare" : "In your fare") : fl?.airline || "Selected") : skipped ? "Skipped" : "Next";
+              return (
+                <div key={i} style={{ display: "flex", alignItems: "center", flexShrink: 0 }}>
+                  {k > 0 && <span style={{ width: 10, height: 0, borderTop: `1.5px ${done || now ? "solid" : "dashed"} ${done || now ? PINK : C.icon}` }} />}
+                  <button
+                    data-testid={`flight-timeline-${i}`}
+                    data-state={now ? "now" : done ? "done" : skipped ? "skipped" : "next"}
+                    onClick={() => canGo && setPos(p)}
+                    style={{
+                      width: 104, textAlign: "left", padding: "7px 9px", borderRadius: 11, fontFamily: "inherit",
+                      cursor: canGo ? "pointer" : "default",
+                      border: now ? `1.5px solid ${PINK}` : done ? `1.5px solid ${PINK}` : `1px ${skipped ? "dashed" : "solid"} ${C.div}`,
+                      background: done ? PINK : now ? "#FFF1F4" : C.white,
+                    }}
+                  >
+                    <span style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 9.5, fontWeight: 700, letterSpacing: 0.3, color: done ? "rgba(255,255,255,0.85)" : now ? PINK : C.inact }}>
+                      {kindOf(l) === "out" ? "OUT" : kindOf(l) === "ret" ? "RETURN" : `DAY ${dayOfTrip(l.date, startISO) || ""}`} · {l.date}
+                    </span>
+                    <span style={{ display: "block", marginTop: 2, fontSize: 13, fontWeight: 800, color: done ? "#fff" : skipped ? C.inact : C.head, textDecoration: skipped ? "line-through" : "none" }}>
+                      {l.from} → {l.to}
+                    </span>
+                    <span style={{ display: "flex", alignItems: "center", gap: 3, marginTop: 2, fontSize: 10.5, fontWeight: 600, color: done ? "#fff" : now ? PINK : C.inact, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      {done && <Check size={11} color="#fff" strokeWidth={3} style={{ flexShrink: 0 }} />}
+                      <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{status}</span>
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
-      <div style={{ display: "flex", alignItems: "center", gap: 10, margin: "16px 2px 10px" }}>
-        <span style={{ flex: 1, height: 1, background: C.div }} />
-        <span style={{ fontSize: 11, color: C.inact }}>or</span>
-        <span style={{ flex: 1, height: 1, background: C.div }} />
+      {/* Options */}
+      <div style={{ flex: 1, overflowY: "auto", padding: "12px 14px 20px", background: "#FAFAFB" }}>
+        {loading ? (
+          <FareLoader title={`Fetching live fares for ${longDate(leg.date, startISO)}`} sub={`${legTitle(leg)} · ${travellers} traveller${travellers === 1 ? "" : "s"}`} />
+        ) : failedFetch ? (
+          <div data-testid="flight-fetch-failed" style={{ textAlign: "center", padding: "36px 12px" }}>
+            <span style={{ width: 48, height: 48, borderRadius: "50%", background: "#FEF3F2", display: "inline-grid", placeItems: "center" }}>
+              <AlertCircle size={22} color="#B42318" />
+            </span>
+            <p style={{ margin: "14px 0 0", fontSize: 15, fontWeight: 700, color: C.head }}>We couldn't fetch flights</p>
+            <p style={{ margin: "6px auto 0", fontSize: 12.5, color: C.sub, lineHeight: 1.5, maxWidth: 280 }}>
+              No fares came back for {legTitle(leg)} on {longDate(leg.date, startISO)}. Your travel consultant can add this flight for you, and you can still change it after.
+            </p>
+            <AskConsultant consultant={consultant} leg={leg} startISO={startISO} testId="flight-ask" big />
+            <button onClick={() => setTries(tries + 1)} data-testid="flight-retry" style={{ ...actBtn, flex: "none", width: "100%", maxWidth: 280, height: 42, marginTop: 10, border: `1px solid ${C.div}`, color: C.head, fontSize: 13.5 }}>
+              <RefreshCw size={14} color={C.sub} /> Try again
+            </button>
+          </div>
+        ) : (
+          <>
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {/* A fare that includes later flights too: one more option. */}
+              {dealsShown.map((d) => {
+                const on = cur?.deal === d.id;
+                const bag = d.flights[0].travelers?.[0] || {};
+                const checkin = kg(bag.checkin);
+                const also = d.idxs.slice(1).map((j) => legs[j]);
+                return (
+                  <div key={d.id} role="button" onClick={() => pick({ deal: d.id })} data-testid="flight-deal"
+                    style={{ background: C.white, borderRadius: 14, border: on ? `1.5px solid ${PINK}` : `1px solid ${C.div}`, padding: "12px 12px 10px", cursor: "pointer", boxShadow: on ? "0 4px 14px rgba(227,27,83,0.10)" : "none" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <AirlineTile f={d.flights[0]} size={30} />
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <span style={{ display: "block", fontSize: 12.5, color: C.head, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{d.name}</span>
+                        <span style={{ display: "block", marginTop: 4 }}><PkgChip kind={d.kind} /></span>
+                      </span>
+                      <span style={{ textAlign: "right", flexShrink: 0 }}>
+                        <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.head }}>₹{formatPrice(d.total)}</span>
+                        <span style={{ display: "block", fontSize: 9.5, color: C.inact }}>per person</span>
+                        {d.saving > 0 && <span style={{ display: "block", fontSize: 10, fontWeight: 600, color: GREEN, marginTop: 1 }}>Saves ₹{formatPrice(d.saving)}</span>}
+                      </span>
+                      {radio(on)}
+                    </div>
+                    {/* Each flight in the fare, the way a single flight shows:
+                        what it is and when, then its route row. */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 10 }}>
+                      {d.idxs.map((j, k) => {
+                        const kind = kindOf(legs[j]);
+                        const color = kind === "ret" ? GREEN : PINK;
+                        return (
+                          <div key={j} style={k ? { borderTop: `1px dashed ${C.div}`, paddingTop: 10 } : null}>
+                            <p style={{ margin: "0 0 6px", fontSize: 10.5, fontWeight: 600, color, letterSpacing: 0.2 }}>
+                              {kind === "out" ? "OUTBOUND" : kind === "ret" ? "RETURN" : `DAY ${dayOfTrip(legs[j].date, startISO) || ""}`} • {legs[j].date}
+                            </p>
+                            <RouteRow f={d.flights[k]} size="option" accent={color} />
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, paddingTop: 9, borderTop: `1px dashed ${C.div}` }}>
+                      <BagChip Icon={Luggage} color={PINK} bg="#FFF0F3" text={`Cabin ${kg(bag.cabin)} kg`} />
+                      <BagChip Icon={BaggageClaim} color="#1570EF" bg="#EFF6FF" text={checkin ? `Check-in ${checkin} kg` : "No check-in bag"} warn={!checkin} />
+                      <button onClick={(e) => { e.stopPropagation(); setDetail(d.idxs.map((j, k) => ({ f: d.flights[k], kind: kindOf(legs[j]) }))); }} style={{ ...linkBtn, marginLeft: "auto", fontSize: 11, fontWeight: 500, color: C.sub, textDecoration: "underline" }}>Details</button>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {shown.map((f) => {
+                const on = !cur?.deal && f.id === cur?.f?.id;
+                const bag = f.travelers?.[0] || {};
+                const checkin = kg(bag.checkin);
+                return (
+                  <div
+                    key={f.id}
+                    role="button"
+                    onClick={() => pick({ f })}
+                    data-testid="flight-option"
+                    style={{ background: C.white, borderRadius: 14, border: on ? `1.5px solid ${PINK}` : `1px solid ${C.div}`, padding: "12px 12px 10px", cursor: "pointer", boxShadow: on ? "0 4px 14px rgba(227,27,83,0.10)" : "none" }}
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <AirlineTile f={f} size={30} />
+                      <span style={{ flex: 1, minWidth: 0 }}>
+                        <span style={{ display: "block", fontSize: 12.5, color: C.head, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.airline}</span>
+                      </span>
+                      <span style={{ textAlign: "right", flexShrink: 0 }}>
+                        <span style={{ display: "block", fontSize: 14, fontWeight: 600, color: C.head }}>₹{formatPrice(f.price)}</span>
+                        <span style={{ display: "block", fontSize: 9.5, color: C.inact }}>per person</span>
+                      </span>
+                      {radio(on)}
+                    </div>
+                    <div style={{ marginTop: 10 }}>
+                      <RouteRow f={f} size="option" accent={leg.direction === "return" ? GREEN : PINK} />
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 10, paddingTop: 9, borderTop: `1px dashed ${C.div}` }}>
+                      <BagChip Icon={Luggage} color={PINK} bg="#FFF0F3" text={`Cabin ${kg(bag.cabin)} kg`} />
+                      <BagChip Icon={BaggageClaim} color="#1570EF" bg="#EFF6FF" text={checkin ? `Check-in ${checkin} kg` : "No check-in bag"} warn={!checkin} />
+                      <button onClick={(e) => { e.stopPropagation(); setDetail(f); }} style={{ ...linkBtn, marginLeft: "auto", fontSize: 11, fontWeight: 500, color: C.sub, textDecoration: "underline" }}>Details</button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {!showAll && ordered.length > 5 && (
+              <button onClick={() => setShowAll(true)} style={{ ...linkBtn, display: "block", margin: "14px auto 0", fontSize: 12.5, color: PINK }}>
+                Show {ordered.length - 5} more flights
+              </button>
+            )}
+          </>
+        )}
       </div>
-      <div role="button" onClick={() => onWay("each")} data-testid="flight-way-each"
-        style={{ display: "flex", alignItems: "center", gap: 10, background: C.white, borderRadius: 14, border: way === "each" ? `1.5px solid ${PINK}` : `1px solid ${C.div}`, padding: "14px 12px", cursor: "pointer" }}>
-        <span style={{ width: 30, height: 30, borderRadius: 8, background: "#F2F4F7", display: "grid", placeItems: "center", flexShrink: 0 }}><Plane size={15} color="#344054" /></span>
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 13, fontWeight: 600, color: C.head }}>Choose each flight yourself</span>
-          <span style={{ display: "block", fontSize: 11.5, color: C.sub, marginTop: 2 }}>Any airline, one flight at a time ({legIdxs.length} flights)</span>
-        </span>
-        {radio(way === "each")}
-      </div>
+
+      {/* Footer: a tentative total, and Save checks it */}
+      {!loading && !failedFetch && (
+        <div style={{ flexShrink: 0, padding: "10px 14px 16px", borderTop: `1px solid ${C.div}`, background: C.white }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 10.5, color: C.sub }}>{`Tentative total${!last ? " so far" : ""}`}</p>
+              <p style={{ margin: "1px 0 0", fontSize: 16, fontWeight: 700, color: C.head }} data-testid="flight-tentative">₹{formatPrice(tentative)}</p>
+            </div>
+            <button onClick={() => cur && next(cur)} disabled={!cur} data-testid="flight-next" style={{ flex: "0 0 auto", minWidth: 150, padding: "0 20px", height: 46, borderRadius: 999, border: "none", background: PINK, opacity: cur ? 1 : 0.5, color: "#fff", fontSize: 14, fontWeight: 700, fontFamily: "inherit", cursor: "pointer" }}>
+              {cta}
+            </button>
+          </div>
+          <p style={{ margin: "8px 0 0", fontSize: 10.5, color: C.inact, lineHeight: 1.4 }}>
+            Flight prices are tentative. Save the itinerary to fetch the latest fares.
+          </p>
+        </div>
+      )}
+
+      {detail && <FlightDetailSheet items={Array.isArray(detail) ? detail : [{ f: detail, kind: kindOf(leg) }]} travellers={travellers} startISO={startISO} onClose={() => setDetail(null)} perPerson />}
     </div>
   );
 }
@@ -1225,6 +1230,110 @@ function KgPill({ Icon, color, n, label }) {
 }
 
 // ─── Where are you flying from? ───
+// ─── The flights on this route, before any fares ───
+//
+// Picking the city used to go straight into the steps, one per flight, with
+// Skip as the only way to leave one out. That is the right answer to "which
+// flight do you want" and the wrong one to "do you need this flight at all":
+// somebody who already has their return booked, or would rather take the
+// train between two cities, had to sit through a fare loader to say no.
+//
+// So the route comes first, as the list of flights it needs: out, each hop
+// inside the country in order, and home. Each can be taken off (and put back)
+// before a single fare is fetched. Continue runs the steps for the flights
+// left, in the same order. One that was taken off lands on the trip the way a
+// skipped one always has: a dashed row with Add, so it is never lost.
+export function LegsSheet({ legs, legIdxs, fromCity, startISO, changing = false, onBack, onContinue, onClose }) {
+  const [off, setOff] = useState(() => new Set());
+  const kept = legIdxs.filter((i) => !off.has(i));
+  const toggle = (i) => setOff((prev) => {
+    const next = new Set(prev);
+    if (next.has(i)) next.delete(i); else next.add(i);
+    return next;
+  });
+  const kindOf = (l) => (l.type === "international" ? (l.direction === "outbound" ? "Outbound" : "Return") : "Domestic");
+  const n = kept.length;
+
+  return (
+    <div data-testid="flights-legs-sheet" style={{ position: "absolute", inset: 0, zIndex: 5, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
+      <div onClick={onClose} style={{ position: "absolute", inset: 0, background: "rgba(24,29,39,0.45)" }} />
+      <div style={{ position: "relative", background: C.white, borderRadius: "20px 20px 0 0", maxHeight: "88%", display: "flex", flexDirection: "column", overflow: "hidden" }}>
+        <div style={{ flexShrink: 0, padding: "10px 16px 12px", borderBottom: `1px solid ${C.div}` }}>
+          <div style={{ width: 40, height: 4, borderRadius: 99, background: C.div, margin: "0 auto 12px" }} />
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <button data-testid="flights-legs-back" onClick={onBack} aria-label="Back" style={{ width: 30, height: 30, borderRadius: "50%", border: "none", background: C.bg, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}>
+              <ChevronLeft size={17} color={C.head} />
+            </button>
+            <p style={{ margin: 0, flex: 1, fontSize: 16, fontWeight: 700, color: C.head }}>Flights for your trip</p>
+            <button onClick={onClose} aria-label="Close" style={{ width: 30, height: 30, borderRadius: "50%", border: "none", background: C.bg, display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0 }}>
+              <XIcon size={15} color={C.sub} />
+            </button>
+          </div>
+          <p style={{ margin: "6px 0 0", fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>
+            {changing
+              ? `Flying from ${fromCity}. Your domestic flights stay as they are. Remove any flight you don't need.`
+              : `Flying from ${fromCity}. Remove any flight you don't need, then choose the rest one at a time.`}
+          </p>
+        </div>
+
+        <div className="hide-scrollbar" style={{ overflowY: "auto", padding: "12px 16px 6px" }}>
+          {legIdxs.map((i, k) => {
+            const l = legs[i];
+            const isOff = off.has(i);
+            const day = dayOfTrip(l.date, startISO);
+            const Ico = l.type === "international" ? (l.direction === "outbound" ? PlaneTakeoff : PlaneLanding) : Plane;
+            return (
+              <div key={i} style={{ display: "flex", gap: 12 }}>
+                {/* The route as a line down the left, one stop per flight. */}
+                <div style={{ width: 34, display: "flex", flexDirection: "column", alignItems: "center", flexShrink: 0 }}>
+                  <span style={{ width: 34, height: 34, borderRadius: 10, display: "grid", placeItems: "center", background: isOff ? C.bg : "#FFF1F4" }}>
+                    <Ico size={16} color={isOff ? C.inact : PINK} />
+                  </span>
+                  {k < legIdxs.length - 1 && <span style={{ flex: 1, width: 0, borderLeft: `1.5px dashed ${C.icon}`, minHeight: 14, margin: "4px 0" }} />}
+                </div>
+                <div data-testid={`flights-leg-${i}`} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, paddingBottom: 14 }}>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: 0.3, color: isOff ? C.inact : C.sub }}>
+                      {kindOf(l).toUpperCase()}{day ? ` · DAY ${day}` : ""}
+                    </p>
+                    <p style={{ margin: "2px 0 0", fontSize: 14.5, fontWeight: 700, color: isOff ? C.inact : C.head, textDecoration: isOff ? "line-through" : "none" }}>{legTitle(l)}</p>
+                    <p style={{ margin: "1px 0 0", fontSize: 12, color: isOff ? C.inact : C.sub }}>
+                      {isOff ? "Not adding this flight" : longDate(l.date, startISO)}
+                    </p>
+                  </div>
+                  {isOff ? (
+                    <button data-testid={`flights-leg-add-${i}`} onClick={() => toggle(i)} style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", borderRadius: 999, border: `1.5px solid ${PINK}`, background: C.white, color: PINK, fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
+                      <Plus size={13} /> Add back
+                    </button>
+                  ) : (
+                    <button data-testid={`flights-leg-remove-${i}`} onClick={() => toggle(i)} aria-label={`Remove ${legTitle(l)}`} style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, padding: "7px 12px", borderRadius: 999, border: `1px solid ${C.div}`, background: C.white, color: C.head, fontSize: 12.5, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                      <Trash2 size={13} color={C.sub} /> Remove
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div style={{ flexShrink: 0, borderTop: `1px solid ${C.div}`, padding: "12px 16px 16px" }}>
+          {n === 0 && (
+            <p data-testid="flights-legs-none" style={{ margin: "0 0 10px", fontSize: 12.5, color: ORANGE, fontWeight: 600 }}>Keep at least one flight, or close to add flights later.</p>
+          )}
+          <button
+            data-testid="flights-legs-continue"
+            disabled={n === 0}
+            onClick={() => onContinue(kept)}
+            style={{ width: "100%", height: 48, borderRadius: 12, border: "none", background: n ? PINK : C.inact, color: "#fff", fontSize: 15, fontWeight: 700, cursor: n ? "pointer" : "default", fontFamily: "inherit" }}
+          >
+            {n ? `Choose ${n} flight${n === 1 ? "" : "s"}` : "Choose flights"}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CitySheet({ value, onPick, onClose, changing = false }) {
   return (
     <div data-testid="flights-city-sheet" style={{ position: "absolute", inset: 0, zIndex: 5, display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
@@ -1239,7 +1348,7 @@ export function CitySheet({ value, onPick, onClose, changing = false }) {
             </button>
           </div>
           <p style={{ margin: "4px 0 0", fontSize: 12, color: C.sub }}>
-            {changing ? "We'll fetch flights from the new city. Your domestic flights stay as they are." : "Next, you'll choose each flight. Every option shows its fare and bags."}
+            {changing ? "We'll fetch flights from the new city. Your domestic flights stay as they are." : "Next, you'll see the flights on your route and choose each one."}
           </p>
         </div>
         <div style={{ overflowY: "auto" }}>

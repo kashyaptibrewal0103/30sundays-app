@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, useSearchParams, useNavigate, useLocation } from "react-router-dom";
-import { Star, ChevronUp, ChevronDown, UtensilsCrossed, ArrowLeftRight, Sparkles, Check } from "lucide-react";
+import { Star, ChevronUp, ChevronDown, UtensilsCrossed, ArrowLeftRight, Sparkles, Check, BedDouble, Users, CalendarDays } from "lucide-react";
 import { C, allItineraries } from "../data";
 import { stayHotels, getStayInfo, formatHotelPrice } from "../data/hotelData";
 import { getMauritiusHotel } from "../data/mauritiusData";
@@ -9,6 +9,7 @@ import { useWishlist } from "../data/wishlist";
 import InclusionsSection from "../components/InclusionsSection";
 import HotelV3 from "../components/hotel_v3/HotelV3";
 import { detailFromHotel } from "../data/hotelDetailAdapter";
+import { tripRooms, roomsLabel, guestsLabel, stayUnit } from "../data/rooms";
 import { BookedChip, VoucherLink } from "../components/PartialBooking";
 
 export default function HotelPDP() {
@@ -31,7 +32,8 @@ export default function HotelPDP() {
   const dealsCtx = useDeals();
   const wishlist = useWishlist();
   const [showCurrentDetails, setShowCurrentDetails] = useState(false); // expand current-hotel in the bar
-  const [confirmReplace, setConfirmReplace] = useState(false); // warning popup
+  // open=confirm opens the replace confirmation straight away (walkthrough links).
+  const [confirmReplace, setConfirmReplace] = useState(params.get("open") === "confirm"); // warning popup
   const [showUpgrade, setShowUpgrade] = useState(false); // upgrade details sheet
   const [confirmUpgrade, setConfirmUpgrade] = useState(false); // upgrade confirmation
 
@@ -56,12 +58,25 @@ export default function HotelPDP() {
 
   // room: a room to open straight away, from the room upgrade under the
   // trip's hotels. It starts picked, with its details open.
-  const openRoomId = params.get("room");
+  // sheet=1 opens the details of the room on the trip (walkthrough links).
+  const openRoomId = params.get("room") || (params.get("sheet") === "1" ? (currentRoom?.id || hotel?.rooms?.[0]?.id) : null);
+  // pick=N starts with the Nth room type chosen (walkthrough links).
+  const pickN = Number(params.get("pick")) || 0;
   const [selectedRoomId, setSelectedRoomId] = useState(() => {
+    if (pickN && hotel?.rooms?.[pickN - 1]) return hotel.rooms[pickN - 1].id;
     if (openRoomId && hotel?.rooms?.some((r) => r.id === openRoomId)) return openRoomId;
     if (isCurrentHotel && currentRoom) return currentRoom.id;
     return hotel?.rooms?.[0]?.id || null;
   });
+
+  // at=rooms opens the page already scrolled to that section (walkthrough links).
+  const jumpRef = useRef(null);
+  const at = params.get("at");
+  useEffect(() => {
+    if (!at) return undefined;
+    const t = setTimeout(() => jumpRef.current?.(at), 450);
+    return () => clearTimeout(t);
+  }, [at]);
 
   if (!itinerary || !stayInfo || !hotel) {
     return <div style={{ padding: 40, textAlign: "center", color: C.sub }}>Hotel not found</div>;
@@ -69,6 +84,17 @@ export default function HotelPDP() {
 
   const nights = stayInfo.nights;
   const selectedRoom = hotel.rooms.find(r => r.id === selectedRoomId);
+
+  // ─── Rooms ───
+  // How many rooms this party needs. Every price on this page is for all of
+  // them, for the whole stay, and every place that names a room names the
+  // count beside it.
+  const tripVersion = dealId && versionId ? dealsCtx.getVersion(dealId, versionId) : null;
+  const { party, rooms: roomCount, split: roomSplit, travellers } = tripRooms(itinerary, {
+    travelDates: tripVersion?.customizations?.travelDates, inDeal: !!tripVersion,
+  });
+  const many = roomCount > 1;
+  const unit = many ? stayUnit(roomCount, nights) : `${nights} night${nights > 1 ? "s" : ""}`;
 
   // The heart over the photos. Hotels are regenerated for every set of dates
   // and their ids are positional, so the wishlist keys them by name, filed
@@ -88,9 +114,9 @@ export default function HotelPDP() {
   // and keeps Change hotel on screen the whole way down.
   const ownStay = isCurrentHotel && !readOnly;
 
-  const newStayTotal = selectedRoom.pricePerNight * nights;
-  const oldStayTotal = currentRoomPrice * nights;
-  const stayDelta = currentHotel ? (selectedRoom.pricePerNight - currentRoomPrice) * nights : 0;
+  const newStayTotal = selectedRoom.pricePerNight * nights * roomCount;
+  const oldStayTotal = currentRoomPrice * nights * roomCount;
+  const stayDelta = currentHotel ? (selectedRoom.pricePerNight - currentRoomPrice) * nights * roomCount : 0;
   const baseHotel = hotels.find(h => h.id === `${stayInfo.city}-hotel-0`) || hotels[0];
   const basePrice = baseHotel?.rooms?.[0]?.pricePerNight || currentRoomPrice;
   const storedDelta = (selectedRoom.pricePerNight - basePrice) * nights;
@@ -119,8 +145,8 @@ export default function HotelPDP() {
             .sort((a, b) => a.rooms[0].pricePerNight - b.rooms[0].pricePerNight)[0] || null
     : null;
   const upgradeRoom = upgradeHotel?.rooms?.[0] || null;
-  const upgradeDelta = upgradeRoom ? (upgradeRoom.pricePerNight - currentRoomPrice) * nights : 0;
-  const upgradeTotal = upgradeRoom ? upgradeRoom.pricePerNight * nights : 0;
+  const upgradeDelta = upgradeRoom ? (upgradeRoom.pricePerNight - currentRoomPrice) * nights * roomCount : 0;
+  const upgradeTotal = upgradeRoom ? upgradeRoom.pricePerNight * nights * roomCount : 0;
   // Hotel names come from a destination-wide pool, so some carry another city
   // (e.g. "Pan Pacific Hanoi" on a Hoi An stay). Drop a trailing city word so
   // the upgrade reads for the stay the user is on.
@@ -137,7 +163,10 @@ export default function HotelPDP() {
       roomId: room.id, roomName: room.name, mealPlan: room.mealPlan,
       image: h.images[0].url, stars: h.stars, bookingScore: h.bookingScore,
       neighbourhood: h.neighbourhood, pricePerNight: room.pricePerNight, nights,
-      priceDelta: (room.pricePerNight - basePrice) * nights,
+      rooms: roomCount,
+      // The trip is priced per person, so the difference is kept per person:
+      // all the rooms, all the nights, shared across everyone travelling.
+      priceDelta: Math.round(((room.pricePerNight - basePrice) * nights * roomCount) / Math.max(1, travellers)),
     };
     let did = dealId, vid = versionId;
     if (dealId && versionId) {
@@ -163,13 +192,38 @@ export default function HotelPDP() {
   const doReplace = () => { if (selectedRoom) applyStay(hotel, selectedRoom); };
   const doUpgrade = () => { if (upgradeHotel && upgradeRoom) applyStay(upgradeHotel, upgradeRoom, upgradeName); };
 
-  // Stay summary card (dates + travellers) — booking context only.
+  // ─── The stay, in three facts ───
+  // When, how many rooms, and who. Rooms sit in the middle in ink, because
+  // for any party bigger than two it is the fact they came to check. Under
+  // them, who goes in which room, when there is more than one.
+  const who = (r) => guestsLabel(r);
   const stayNode = (
-    <div style={{ margin: "16px 16px 0", borderRadius: 16, border: `1px solid ${C.div}`, padding: "10px 16px", boxShadow: "0 2px 12px rgba(0,0,0,0.08)" }}>
-      <p style={{ fontSize: 12, fontWeight: 600, color: "#181E4C", margin: "0 0 2px" }}>
-        {stayInfo.checkIn} – {stayInfo.checkOut} &bull; {stayInfo.nights} {stayInfo.nights === 1 ? "night" : "nights"} &bull; 👤 2 travellers
+    <div data-testid="stay-summary" style={{ margin: "16px 16px 0", borderRadius: 16, border: `1px solid ${C.div}`, boxShadow: "0 2px 12px rgba(0,0,0,0.08)", overflow: "hidden" }}>
+      <div style={{ display: "flex" }}>
+        {[
+          { Icon: CalendarDays, k: `${stayInfo.nights} ${stayInfo.nights === 1 ? "night" : "nights"}`, v: `${stayInfo.checkIn} – ${stayInfo.checkOut}` },
+          { Icon: BedDouble, k: roomsLabel(roomCount), v: selectedRoom?.name || "Room", testid: "stay-rooms-count", strong: true },
+          { Icon: Users, k: `${travellers} ${travellers === 1 ? "traveller" : "travellers"}`, v: guestsLabel(party) },
+        ].map((f, i) => (
+          <div key={f.k} data-testid={f.testid} style={{ flex: 1, minWidth: 0, padding: "11px 10px 10px 12px", borderLeft: i ? `1px solid ${C.div}` : "none" }}>
+            <f.Icon size={15} color={f.strong && many ? "#FD014F" : C.sub} />
+            <p style={{ margin: "5px 0 0", fontSize: 13, fontWeight: 700, color: "#181E4C", whiteSpace: "nowrap" }}>{f.k}</p>
+            <p style={{ margin: "2px 0 0", fontSize: 11.5, color: C.sub, lineHeight: "15px" }}>{f.v}</p>
+          </div>
+        ))}
+      </div>
+      {many && (
+        <p data-testid="stay-room-split" style={{ margin: 0, padding: "9px 12px", borderTop: `1px solid ${C.div}`, background: C.bg, fontSize: 12, color: C.sub, lineHeight: "17px" }}>
+          {roomSplit.map((r, i) => (
+            <span key={i} style={{ whiteSpace: "nowrap" }}>
+              {i ? "  ·  " : ""}<b style={{ color: C.head, fontWeight: 600 }}>Room {i + 1}:</b> {who(r)}
+            </span>
+          ))}
+        </p>
+      )}
+      <p style={{ margin: 0, padding: "8px 12px 10px", borderTop: `1px solid ${C.div}`, fontSize: 12, color: C.sub }}>
+        Check-in: {hotel.checkInTime} &bull; Check-out: {hotel.checkOutTime}
       </p>
-      <span style={{ fontSize: 12, color: C.sub }}>Check-In: {hotel.checkInTime} &bull; Check-Out: {hotel.checkOutTime}</span>
     </div>
   );
 
@@ -221,7 +275,7 @@ export default function HotelPDP() {
                 </div>
                 <span style={{ fontSize: 11, fontWeight: 600, color: C.sub }}>· {currentHotel.bookingScore} Rated</span>
               </div>
-              <p style={{ fontSize: 11, color: C.sub, margin: 0 }}>{currentRoom?.name}{currentRoom?.mealPlan ? ` · ${currentRoom.mealPlan}` : ""}</p>
+              <p style={{ fontSize: 11, color: C.sub, margin: 0 }}>{many ? `${roomCount} x ` : ""}{currentRoom?.name}{currentRoom?.mealPlan ? ` · ${currentRoom.mealPlan}` : ""}</p>
             </div>
           </div>
         )}
@@ -230,7 +284,7 @@ export default function HotelPDP() {
             <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
               <span style={{ fontSize: 11, color: C.sub }}>Replacing</span>
               <span style={{ fontSize: 12, fontWeight: 600, color: C.head, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", minWidth: 0 }}>
-                {isCurrentHotel ? (currentRoom?.name || "current room") : (currentHotel ? currentHotel.name : "current hotel")}
+                {isCurrentHotel ? `${many ? `${roomCount} x ` : ""}${currentRoom?.name || "current room"}` : (currentHotel ? currentHotel.name : "current hotel")}
               </span>
               {currentHotel && (showCurrentDetails ? <ChevronDown size={14} color={C.sub} style={{ flexShrink: 0 }} /> : <ChevronUp size={14} color={C.sub} style={{ flexShrink: 0 }} />)}
             </div>
@@ -242,11 +296,14 @@ export default function HotelPDP() {
               {stayDelta !== 0 && (
                 <span style={{ fontSize: 11, fontWeight: 700, color: C.sub }}>{stayDelta > 0 ? "+" : "−"}₹{formatHotelPrice(Math.abs(stayDelta))}</span>
               )}
-              <span style={{ fontSize: 11, fontWeight: 400, color: C.sub }}>· {nights} night{nights > 1 ? "s" : ""}</span>
+              {!many && <span style={{ fontSize: 11, fontWeight: 400, color: C.sub }}>· {unit}</span>}
             </p>
+            {/* More than one room: what the price is for gets a line of its
+                own, so it is never cut off beside the amount. */}
+            {many && <p data-testid="bar-unit" style={{ margin: "1px 0 0", fontSize: 11, fontWeight: 600, color: C.head }}>for {unit}</p>}
           </button>
           <button onClick={() => setConfirmReplace(true)} disabled={!selectedRoomId} style={{ flexShrink: 0, padding: "11px 18px", height: 44, borderRadius: 12, border: "none", background: !selectedRoomId ? C.inact : "#FD014F", color: "#fff", fontSize: 14, fontWeight: 700, cursor: !selectedRoomId ? "default" : "pointer", fontFamily: "inherit" }}>
-            {isCurrentHotel ? "Replace room" : "Replace hotel"}
+            {isCurrentHotel ? (many ? "Replace rooms" : "Replace room") : "Replace hotel"}
           </button>
         </div>
       </div>
@@ -291,17 +348,17 @@ export default function HotelPDP() {
       <div onClick={() => setConfirmReplace(false)} style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,0.45)" }} />
       <div style={{ position: "relative", width: "100%", background: C.white, borderRadius: "20px 20px 0 0", padding: "20px 18px calc(20px + env(safe-area-inset-bottom))", boxShadow: "0 -8px 32px rgba(0,0,0,0.18)" }}>
         <div style={{ width: 36, height: 4, borderRadius: 2, background: C.div, margin: "0 auto 16px" }} />
-        <h3 style={{ fontSize: 17, fontWeight: 700, color: C.head, margin: "0 0 8px" }}>{isCurrentHotel ? "Replace your room?" : "Replace your hotel?"}</h3>
+        <h3 style={{ fontSize: 17, fontWeight: 700, color: C.head, margin: "0 0 8px" }}>{isCurrentHotel ? (many ? `Replace your ${roomCount} rooms?` : "Replace your room?") : "Replace your hotel?"}</h3>
         <p style={{ fontSize: 13, color: C.sub, margin: "0 0 16px", lineHeight: "19px" }}>
           {isCurrentHotel
-            ? <>You're changing your room at <b style={{ color: C.head }}>{hotel.name}</b> from <b style={{ color: C.head }}>{currentRoom?.name}</b> to <b style={{ color: C.head }}>{selectedRoom.name}</b>.</>
+            ? <>You're changing {many ? `all ${roomCount} rooms` : "your room"} at <b style={{ color: C.head }}>{hotel.name}</b> from <b style={{ color: C.head }}>{currentRoom?.name}</b> to <b style={{ color: C.head }}>{selectedRoom.name}</b>.</>
             : currentHotel
-              ? <>You're swapping <b style={{ color: C.head }}>{currentHotel.name}</b> for <b style={{ color: C.head }}>{hotel.name}</b> ({selectedRoom.name}).</>
-              : <>Set <b style={{ color: C.head }}>{hotel.name}</b> ({selectedRoom.name}) for this stay.</>}
+              ? <>You're swapping <b style={{ color: C.head }}>{currentHotel.name}</b> for <b style={{ color: C.head }}>{hotel.name}</b> ({many ? `${roomCount} x ` : ""}{selectedRoom.name}).</>
+              : <>Set <b style={{ color: C.head }}>{hotel.name}</b> ({many ? `${roomCount} x ` : ""}{selectedRoom.name}) for this stay.</>}
         </p>
         <div style={{ padding: "12px 14px", borderRadius: 12, background: C.bg, marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 13, color: C.sub }}>This stay · {nights} night{nights > 1 ? "s" : ""}</span>
+            <span style={{ fontSize: 13, color: C.sub }}>This stay · {unit}</span>
             <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               {currentHotel && stayDelta !== 0 && <span style={{ fontSize: 13, color: C.inact, textDecoration: "line-through" }}>₹{formatHotelPrice(oldStayTotal)}</span>}
               <span style={{ fontSize: 18, fontWeight: 800, color: C.head }}>₹{formatHotelPrice(newStayTotal)}</span>
@@ -316,7 +373,7 @@ export default function HotelPDP() {
           )}
         </div>
         <button onClick={doReplace} style={{ width: "100%", padding: "14px 0", borderRadius: 12, border: "none", background: "#FD014F", color: "#fff", fontSize: 15, fontWeight: 700, cursor: "pointer", fontFamily: "inherit", marginBottom: 8 }}>
-          {isCurrentHotel ? "Replace room" : "Replace hotel"}
+          {isCurrentHotel ? (many ? `Replace ${roomCount} rooms` : "Replace room") : "Replace hotel"}
         </button>
         <button onClick={() => setConfirmReplace(false)} style={{ width: "100%", padding: "14px 0", borderRadius: 12, border: `1px solid ${C.div}`, background: C.white, color: C.head, fontSize: 15, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
           Go back
@@ -344,12 +401,12 @@ export default function HotelPDP() {
               </div>
               <span style={{ fontSize: 11, fontWeight: 600, color: C.sub }}>· {upgradeHotel.bookingScore} Rated</span>
             </div>
-            <p style={{ margin: 0, fontSize: 11.5, color: C.sub }}>{upgradeRoom.name}{upgradeRoom.mealPlan ? ` · ${upgradeRoom.mealPlan}` : ""}</p>
+            <p style={{ margin: 0, fontSize: 11.5, color: C.sub }}>{many ? `${roomCount} x ` : ""}{upgradeRoom.name}{upgradeRoom.mealPlan ? ` · ${upgradeRoom.mealPlan}` : ""}</p>
           </div>
         </div>
         <div style={{ padding: "12px 14px", borderRadius: 12, background: C.bg, marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 13, color: C.sub }}>This stay · {nights} night{nights > 1 ? "s" : ""}</span>
+            <span style={{ fontSize: 13, color: C.sub }}>This stay · {unit}</span>
             <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontSize: 13, color: C.inact, textDecoration: "line-through" }}>₹{formatHotelPrice(oldStayTotal)}</span>
               <span style={{ fontSize: 18, fontWeight: 800, color: C.head }}>₹{formatHotelPrice(upgradeTotal)}</span>
@@ -380,7 +437,7 @@ export default function HotelPDP() {
         </p>
         <div style={{ padding: "12px 14px", borderRadius: 12, background: C.bg, marginBottom: 16 }}>
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between" }}>
-            <span style={{ fontSize: 13, color: C.sub }}>This stay · {nights} night{nights > 1 ? "s" : ""}</span>
+            <span style={{ fontSize: 13, color: C.sub }}>This stay · {unit}</span>
             <span style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
               <span style={{ fontSize: 13, color: C.inact, textDecoration: "line-through" }}>₹{formatHotelPrice(oldStayTotal)}</span>
               <span style={{ fontSize: 18, fontWeight: 800, color: C.head }}>₹{formatHotelPrice(upgradeTotal)}</span>
@@ -417,7 +474,7 @@ export default function HotelPDP() {
       score: x.bookingScore,
       source: "booking",
       area: x.neighbourhood,
-      delta: (x.rooms[0].pricePerNight - (selectedRoom?.pricePerNight || 0)) * nights,
+      delta: (x.rooms[0].pricePerNight - (selectedRoom?.pricePerNight || 0)) * nights * roomCount,
       image: x.images[0].url,
       why: `${x.neighbourhood} · ${x.distanceFromCenter} km from the centre`,
     }))
@@ -426,8 +483,9 @@ export default function HotelPDP() {
 
   // The record the screen reads: this hotel's own identity, photos, rooms and
   // prices, over the one hotel written out in full.
-  const detail = detailFromHotel(hotel, {
+  const detail = { ...detailFromHotel(hotel, {
     nights,
+    roomCount,
     similar,
     currentStay: currentHotel && currentRoom ? {
       name: currentHotel.name,
@@ -438,7 +496,7 @@ export default function HotelPDP() {
       image: currentHotel.images[0].url,
       total: oldStayTotal,
     } : undefined,
-  });
+  }), roomSplit };
 
   // ─── One room, because one room is what the trip is on ───
   //
@@ -457,7 +515,9 @@ export default function HotelPDP() {
       openRoomId={readOnly ? null : openRoomId}
       onPickRoom={readOnly ? undefined : (room) => setSelectedRoomId(room.id)}
       readOnly={readOnly}
-      roomsTitle={readOnly ? "The room on this trip" : undefined}
+      roomsTitle={readOnly ? (many ? "The rooms on this trip" : "The room on this trip") : undefined}
+      roomCount={roomCount}
+      jumpRef={jumpRef}
       currentRoomId={ownStay ? currentRoom?.id : undefined}
       onOpenSimilar={(h) => navigate(`/hotel-detail/${itineraryId}/${stayIndex}/${encodeURIComponent(h.id)}${hotelsQS}`)}
       nights={nights}

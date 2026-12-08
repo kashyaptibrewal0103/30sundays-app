@@ -172,7 +172,12 @@ function Month({ m, y, idx, dest, today, start, end, ghostEnd, onPick, onGrab, p
 // `startOnly` is a trip whose length is already decided: recreating somebody
 // else's holiday, where the nights are the thing being copied. One end is
 // picked, the other follows it, and nothing on the calendar offers to move it.
-export default function DateRange({ dest, minNights = 7, stickyTop = 0, startDate, setStartDate, nights, setNights, startOnly = false }) {
+// `maxNights` and `defaultNights` are for a trip with a sensible upper end
+// too (the Maldives: 3 to 6 nights, 4 laid out when a start is tapped). Past
+// either end the note says so and offers to fix it; nothing is blocked.
+export default function DateRange({ dest, minNights = 7, maxNights = null, defaultNights = null, stickyTop = 0, startDate, setStartDate, nights, setNights, startOnly = false }) {
+  const layNights = defaultNights || minNights;
+  const place = dest === "Maldives" ? "the Maldives" : dest;
   const today = useMemo(() => midnight(new Date()), []);
   const wrapRef = useRef(null);
   const footRef = useRef(null);
@@ -230,7 +235,7 @@ export default function DateRange({ dest, minNights = 7, stickyTop = 0, startDat
   const [pulse, setPulse] = useState(null);
   const n = hasRange ? nights : 0;
   // Where the recommended trip would end, shown until a real end is picked.
-  const ghostEnd = start && !end ? addDays(start, minNights) : null;
+  const ghostEnd = start && !end ? addDays(start, layNights) : null;
 
   const commit = (st, e) => {
     setStartDate(midnight(st).toISOString());
@@ -245,7 +250,7 @@ export default function DateRange({ dest, minNights = 7, stickyTop = 0, startDat
   // and moving the end is an edit rather than a step. A trip that already has a
   // length keeps it, because moving a holiday is not the same as resizing one.
   const beginAt = (d) => {
-    commit(d, addDays(d, hasRange && nights ? nights : minNights));
+    commit(d, addDays(d, hasRange && nights ? nights : layNights));
     setFocus("end");
   };
 
@@ -312,6 +317,8 @@ export default function DateRange({ dest, minNights = 7, stickyTop = 0, startDat
 
   const stopDrag = () => setDrag(null);
   const short = hasRange && n < minNights;
+  const long = hasRange && !!maxNights && n > maxNights;
+  const warn = short || long;
 
   // ─── Which month you land on ───
   //
@@ -453,30 +460,32 @@ export default function DateRange({ dest, minNights = 7, stickyTop = 0, startDat
         }}>
           <div style={{
             display: "flex", alignItems: "center", gap: 9, padding: "9px 12px",
-            background: !hasRange ? C.bg : short ? "#FFF7E8" : "#ECFDF3",
-            borderBottom: `1px solid ${!hasRange ? C.div : short ? "#F2DDB4" : "#C0E5D5"}`,
+            background: !hasRange ? C.bg : warn ? "#FFF7E8" : "#ECFDF3",
+            borderBottom: `1px solid ${!hasRange ? C.div : warn ? "#F2DDB4" : "#C0E5D5"}`,
           }}>
             {!hasRange ? <CalendarDays size={15} color={C.sub} style={{ flexShrink: 0 }} />
-              : short ? <AlertTriangle size={15} color="#B54708" style={{ flexShrink: 0 }} />
+              : warn ? <AlertTriangle size={15} color="#B54708" style={{ flexShrink: 0 }} />
                       : <CheckCircle2 size={15} color="#027A48" style={{ flexShrink: 0 }} />}
-            <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 700, lineHeight: "17px", color: !hasRange ? C.sub : short ? "#B54708" : "#027A48" }}>
+            <span style={{ flex: 1, minWidth: 0, fontSize: 12.5, fontWeight: 700, lineHeight: "17px", color: !hasRange ? C.sub : warn ? "#B54708" : "#027A48" }}>
               {startOnly
                 ? (!start
                     ? "Tap the day you want to start"
                     : `${nights} ${nights === 1 ? "night" : "nights"}, the same as the trip you are copying`)
                 : !start ? "Tap the day you want to start"
-                : !end ? `We recommend at least ${minNights} nights in ${dest}`
+                : !end ? (maxNights ? `We recommend ${minNights} to ${maxNights} nights in ${place}` : `We recommend at least ${minNights} nights in ${place}`)
                 : short ? `We recommend at least ${minNights} nights`
+                : long ? `We recommend at most ${maxNights} nights`
                         : `That is a perfect length for your ${dest} trip`}
             </span>
-            {!startOnly && hasRange && short && (
+            {!startOnly && warn && (
               <button
-                onClick={() => commit(start, addDays(start, minNights))}
+                data-testid="dates-make-it"
+                onClick={() => commit(start, addDays(start, short ? minNights : maxNights))}
                 style={{
                   flexShrink: 0, border: "none", borderRadius: 999, cursor: "pointer", fontFamily: "inherit",
                   background: C.p600, color: "#fff", fontSize: 11.5, fontWeight: 700, padding: "7px 13px",
                 }}
-              >Make it {minNights}</button>
+              >Make it {short ? minNights : maxNights}</button>
             )}
           </div>
 

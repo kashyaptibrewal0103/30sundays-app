@@ -88,7 +88,7 @@ function Fit({ points }) {
 }
 
 // ─── The card a pin raises: the list card, small enough to sit over a map ───
-function MiniCard({ hotel, nights, delta, onOpen }) {
+function MiniCard({ hotel, nights, rooms = 1, delta, onOpen }) {
   const up = delta > 0;
   return (
     <div
@@ -135,7 +135,7 @@ function MiniCard({ hotel, nights, delta, onOpen }) {
         <div style={{ marginTop: 6 }}>
           {delta === null ? (
             <span style={{ fontSize: 12.5, fontWeight: 700, color: C.head }}>
-              ₹{formatHotelPrice(hotel.pricePerNight * nights)}
+              ₹{formatHotelPrice(hotel.pricePerNight * nights * rooms)}
             </span>
           ) : !delta ? (
             <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>No change in price</span>
@@ -148,6 +148,11 @@ function MiniCard({ hotel, nights, delta, onOpen }) {
               {up ? "More by" : "Lesser by"} ₹{formatHotelPrice(Math.abs(delta))}
             </span>
           )}
+          {rooms > 1 && (
+            <span style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 600, color: C.sub, whiteSpace: "nowrap" }}>
+              for {rooms} rooms, {nights} {nights === 1 ? "night" : "nights"}
+            </span>
+          )}
         </div>
       </div>
       <ChevronRight size={18} color={C.sub} style={{ flexShrink: 0 }} />
@@ -155,13 +160,14 @@ function MiniCard({ hotel, nights, delta, onOpen }) {
   );
 }
 
-export default function HotelMapScreen({ hotels, allHotels, city, nights, currentHotel, onOpen, onClose, isSaved }) {
+// `rooms` is how many rooms the party needs: every price here is for all of them.
+export default function HotelMapScreen({ hotels, allHotels, city, nights, rooms = 1, currentHotel, onOpen, onClose, isSaved }) {
   const [sel, setSel] = useState(null);
   const centre = useMemo(() => coordsFor(city) || { lat: -8.5069, lng: 115.2625 }, [city]);
   const spots = useMemo(() => placeHotels(allHotels || hotels, centre), [allHotels, hotels, centre]);
   const placed = useMemo(() => hotels.map((h) => ({ ...h, ...spots[h.id] })), [hotels, spots]);
   const points = placed.map((h) => [h.lat, h.lng]);
-  const deltaOf = (h) => (currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights : null);
+  const deltaOf = (h) => (currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights * rooms : null);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") (sel ? setSel(null) : onClose()); };
@@ -248,7 +254,7 @@ export default function HotelMapScreen({ hotels, allHotels, city, nights, curren
       )}
 
       {selected && (
-        <MiniCard hotel={selected} nights={nights} delta={deltaOf(selected)} onOpen={onOpen} />
+        <MiniCard hotel={selected} nights={nights} rooms={rooms} delta={deltaOf(selected)} onOpen={onOpen} />
       )}
     </div>
   );

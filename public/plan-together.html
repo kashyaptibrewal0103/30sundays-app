@@ -88,6 +88,7 @@
       <div class="box">
         <b class="t">Not in this release</b>
         <ul>
+          <li>Push notifications and SMS. Everything Plan together sends goes on WhatsApp.</li>
           <li>Reminders. To nudge someone, the owner sends the invite again from their own WhatsApp.</li>
           <li>Editing a number. A wrong number is removed and invited again.</li>
           <li>An activity log. Who did what is shown on the versions instead.</li>
@@ -120,14 +121,14 @@
     <h2>1. The owner invites</h2>
     <p class="muted">Plan together appears on a saved trip only. It is not shown on the two unsaved options after the dates, on a closed plan, or on someone else's trip.</p>
     <ol>
-      <li><b>Two ways in.</b> A new line under the route at the top of the trip: "Plan this trip with your partner · Invite". And the Plan together section further down, where it is today.</li>
-      <li><b>Invite someone.</b> A sheet that leads with Pick from contacts, then Name and Mobile number (+91 by default, a country picker for numbers abroad). A contact with two numbers asks which one.</li>
+      <li><b>The way in.</b> The Plan together section further down the trip: its heading, one line under it ("Co-travellers can view and edit this trip."), and one button, "Invite co-traveller". Nothing is added at the top of the trip.</li>
+      <li><b>Invite someone.</b> A sheet with Name and Mobile number (+91 by default, a country picker for numbers abroad). A contacts icon sits at the end of the Name field; picking a contact fills both fields, without repeating +91. A contact with two numbers asks which one.</li>
       <li><b>Checks.</b> Own number: "That's your number. Add someone else's." Already added: "Priya is already on this trip." Full: "A trip can have up to 8 people. Remove someone to add more." Short number: "Enter a 10-digit mobile number."</li>
-      <li><b>Send invite.</b> 30 Sundays sends the WhatsApp. The sheet confirms it and offers "Send from your WhatsApp", which opens the owner's WhatsApp on the guest's chat with the message filled in. "Copy invite link" sits under it.</li>
-      <li><b>Back on the trip.</b> The line under the route shows the faces and "Priya invited · not joined yet".</li>
-      <li><b>People on this trip.</b> Tapping it lists the owner, then each person with their number, status (Invited or Joined) and when. An invited person has a WhatsApp button to send it again from the owner's WhatsApp. The menu has one action: Remove from trip.</li>
+      <li><b>Send invite.</b> 30 Sundays sends the WhatsApp. A short sheet confirms it ("Invite sent to Priya. Sent on WhatsApp to +91 98200 11223.") with two buttons: "Send on WhatsApp", which opens the owner's WhatsApp on the guest's chat with the message filled in, and Done.</li>
+      <li><b>Back on the trip.</b> The Plan together section shows Priya, invited and not joined yet. Tapping it opens People on this trip. There is no line about people at the top of the trip.</li>
+      <li><b>People on this trip.</b> Tapping it lists the owner, then each person with their number and status (Invited or Joined). Beside each person: a delete icon, which asks to confirm, and for someone still invited a WhatsApp icon to send it again from the owner's WhatsApp, styled as in the consultant section. Under the list: "Add co-traveller".</li>
     </ol>
-    <div class="row" data-shots="trip:The trip, nobody invited|add:Invite someone|contacts-two:Contacts, two numbers|add-error:Their own number|sent:Invite sent|wa-self:Sent from the owner's WhatsApp|invited:Priya invited|people:People on this trip|people-menu:Remove from trip|remove:Remove an invite"></div>
+    <div class="row" data-shots="trip:The trip, nobody invited|add:Invite someone|contacts-two:Contacts, two numbers|add-error:Their own number|sent:Invite sent|wa-self:Sent from the owner's WhatsApp|invited:Priya invited|people:People on this trip|remove:Remove an invite"></div>
   </section>
 
   <section id="j2">
@@ -136,25 +137,24 @@
     <ol>
       <li><b>The WhatsApp.</b> From 30 Sundays, from the owner, or both. Its button opens the app if installed, else the App Store or Play Store; on a laptop, a page with a QR code.</li>
       <li><b>Login as usual.</b> The same mobile number and OTP screen as today. No invite screen before it.</li>
-      <li><b>One screen after login.</b> "Kashyap invited you to plan a Bali trip", with the trip and its latest version. One button: Go to My Plans. The guest is Joined from this moment and the owner is told.</li>
+      <li><b>A bottom sheet after login.</b> Over My Plans, where the trip already is: "Kashyap invited you to plan a Bali trip", the trip in one row (photo, nights, dates, route), and two buttons: View itinerary, which opens the trip, and Go to My Plans. The guest is Joined from this moment and the owner is told.</li>
       <li><b>My Plans.</b> The invited trip sits with their own trips. Its card has a line across the top, "Kashyap invited you to plan this trip", and is outlined and marked NEW until they open it.</li>
-      <li><b>The trip.</b> The same screen the owner sees, with a one-time tip: "This is the plan Kashyap made. Change anything and save. Kashyap will see it with your name." The line under the route reads "Planning with Kashyap".</li>
+      <li><b>The trip.</b> The same screen the owner sees, with a one-time tip: "This is the plan Kashyap made. Change anything and save. Kashyap will see it with your name." Who is on the trip is in the Plan together section further down.</li>
       <li><b>People on this trip.</b> The guest sees everyone, cannot invite or remove, and can Leave this trip.</li>
     </ol>
     <p>After this, the rest of the app works as it does today.</p>
-    <div class="row" data-shots="g-wa:The invite on WhatsApp|g-login:Login, as today|g-welcome:Who invited them|g-plans:My Plans, invited trips marked|g-trip:The trip, as Priya|g-people:People, as Priya|g-leave:Leave this trip|g-two:Invited to two trips"></div>
+    <div class="row" data-shots="g-wa:The invite on WhatsApp|g-login:Login, as today|g-welcome:Who invited them, as a sheet|g-plans:My Plans, invited trips marked|g-trip:The trip, as Priya|g-people:People, as Priya|g-leave:Leave this trip|g-two:Invited to two trips"></div>
   </section>
 
   <section id="j3">
     <h2>3. The owner hears they joined</h2>
-    <p class="muted">Within a minute of the guest's OTP, in three places.</p>
+    <p class="muted">Within a minute of the guest's OTP, on WhatsApp and on the trip.</p>
     <div class="tablewrap"><table>
       <tr><th>Where</th><th>What the owner sees</th></tr>
       <tr><td>WhatsApp from 30 Sundays</td><td>"Good news, Kashyap! Priya has joined your Bali trip on 30 Sundays..." with Open your trip</td></tr>
-      <tr><td>Push notification</td><td>"Priya joined your Bali trip" and "You can plan it together now."</td></tr>
-      <tr><td>On the trip</td><td>A one-time banner, "Priya joined. You're planning this together now." Priya's status turns green, Joined. The line under the route reads "Planning with Priya".</td></tr>
+      <tr><td>On the trip</td><td>A one-time banner, "Priya joined. You're planning this together now." Priya's status turns green, Joined, in the Plan together section.</td></tr>
     </table></div>
-    <div class="row" data-shots="o-wa-joined:Joined, on WhatsApp|o-push:Push notifications|o-joined:Joined, on the trip|people-joined:People, after joining|remove-joined:Remove someone who joined"></div>
+    <div class="row" data-shots="o-wa-joined:Joined, on WhatsApp|o-joined:Joined, on the trip|people-joined:People, after joining|remove-joined:Remove someone who joined"></div>
   </section>
 
   <section id="j4">
@@ -164,11 +164,10 @@
       <li>Saving creates a new version, as today. Versions are never changed after they are saved.</li>
       <li>Every version carries who saved it and when: "V3 · Priya · Today, 4:12 pm". Your own say "you". The consultant's say "30 Sundays".</li>
       <li>The My Plans card keeps today's format. Who saved a version shows only once the earlier versions are opened: each row reads "Saved by Priya · latest", "Saved by you", with the time and price.</li>
-      <li>On the trip it shows on the line under the route ("V3 by Priya · Today, 4:12 pm"), in What changed ("Priya made V3 from V2"), and in Compare.</li>
-      <li>When someone saves, everyone else on the trip gets a push: "Priya saved V3 of your Bali trip".</li>
+      <li>On the trip it shows under the route ("V3 by Priya · Today, 4:12 pm") and in Compare. A version a co-traveller saved opens straight to the trip from My Plans; there is no "what changed" summary.</li>
       <li><b>Two people editing at once.</b> Both start from V2. Priya saves first, so V3 is Priya's. Kashyap sees "Priya just saved V3. Your changes will save as V4." When Kashyap saves, that is V4. Nothing is merged or lost; Compare shows both.</li>
     </ol>
-    <div class="row" data-shots="t-versions:My Plans, versions opened|t-v3:What changed, and who|t-clash:Both editing at once"></div>
+    <div class="row" data-shots="t-versions:My Plans, versions opened|t-clash:Both editing at once"></div>
   </section>
 
   <section id="plans">
@@ -202,10 +201,10 @@
 
   <section id="messages">
     <h2>Messages</h2>
-    <p class="muted">{Sender name} and {Guest name} are first names. Two changes from the first draft: "he would love" is now "would love", so it fits anyone, and "Log in with your mobile number" is now "Log in with this number", so the guest uses the invited number.</p>
+    <p class="muted">{Sender name} and {Guest name} are first names. Two changes from the first draft: "he would love" is now "would love", so it fits anyone, and "Log in with your mobile number" is now "Log in with this number", so the guest uses the invited number. The owner's own message does not say "It's {Sender name}": the guest already has the owner's number saved.</p>
     <h3>1. Invite, sent by the owner from their WhatsApp</h3>
 <pre>Hi {Guest name} 🌴
-It's {Sender name}. I've started planning our {Destination} trip on 30 Sundays and I'd love to plan it with you!
+I've started planning our {Destination} trip on 30 Sundays and I'd love to plan it with you!
 Download the app: {app link}
 Log in with this number to see the plan so far, and let's finalise the rest together.</pre>
     <h3>2. Invite, sent by 30 Sundays (WhatsApp template, button "Open the trip")</h3>
@@ -217,16 +216,6 @@ Log in with this number to see the plan so far and finalise the rest together.</
 <pre>Good news, {Sender name}! 🎉
 {Guest name} has joined your {Destination} trip on 30 Sundays. You can now plan it together, and every change shows who made it.
 Open your trip: {trip link}</pre>
-    <h3>4. SMS, when the number is not on WhatsApp</h3>
-<pre>{Sender name} invited you to plan your {Destination} trip on 30 Sundays. Get the app: {short link} and log in with this number.</pre>
-    <h3>Push notifications</h3>
-    <div class="tablewrap"><table>
-      <tr><th>Event</th><th>To</th><th>Title</th><th>Line</th></tr>
-      <tr><td>Guest joined</td><td>Owner, and others already on the trip</td><td>Priya joined your Bali trip</td><td>You can plan it together now.</td></tr>
-      <tr><td>New version saved</td><td>Everyone else on the trip</td><td>Priya saved V3 of your Bali trip</td><td>See what changed.</td></tr>
-      <tr><td>Added to a trip</td><td>An invited number that already uses the app</td><td>Kashyap invited you to a Bali trip</td><td>It's in your plans now.</td></tr>
-      <tr><td>Guest left</td><td>Owner</td><td>Priya left your Bali trip</td><td>Versions Priya saved are still there.</td></tr>
-    </table></div>
   </section>
 
   <section id="corners">
@@ -236,14 +225,14 @@ Open your trip: {trip link}</pre>
       <tr><th>When</th><th>Scenario</th><th>What happens</th></tr>
       <tr><td>Inviting</td><td>Owner enters their own number</td><td>Blocked: "That's your number. Add someone else's."</td></tr>
       <tr><td>Inviting</td><td>Number already on the trip</td><td>Blocked: "Priya is already on this trip."</td></tr>
-      <tr><td>Inviting</td><td>Trip already has 8 people</td><td>Blocked, and Add someone reads "This trip is full"</td></tr>
+      <tr><td>Inviting</td><td>Trip already has 8 people</td><td>Blocked, and Add co-traveller reads "This trip is full"</td></tr>
       <tr><td>Inviting</td><td>Contact has two or more numbers</td><td>We ask which number to use</td></tr>
       <tr><td>Inviting</td><td>Contacts permission refused</td><td>Typing a name and number still works</td></tr>
-      <tr><td>Inviting</td><td>Number abroad</td><td>Country picker. WhatsApp works the same. OTP by WhatsApp where SMS does not reach</td></tr>
-      <tr><td>Inviting</td><td>Number not on WhatsApp</td><td>We send one SMS instead</td></tr>
+      <tr><td>Inviting</td><td>Number abroad</td><td>Country picker. WhatsApp works the same. Login OTP as today</td></tr>
+      <tr><td>Inviting</td><td>Number not on WhatsApp</td><td>The invite does not reach them. The owner can remove it and invite a number that is on WhatsApp</td></tr>
       <tr><td>Inviting</td><td>Wrong number typed</td><td>Remove them and invite again. The old link stops working</td></tr>
       <tr><td>Inviting</td><td>Guest has not joined</td><td>The owner can send it again from their own WhatsApp, from the person's row. No automatic reminders</td></tr>
-      <tr><td>Inviting</td><td>The number already uses 30 Sundays</td><td>No install. A push says they were invited, and the invited screen shows on their next open</td></tr>
+      <tr><td>Inviting</td><td>The number already uses 30 Sundays</td><td>No install. The invite on WhatsApp opens the app, and the invited sheet shows on their next open</td></tr>
       <tr><td>Joining</td><td>Guest logs in with another number</td><td>No trip. If they came through the link: "This invite is for another number" with Log in with that number</td></tr>
       <tr><td>Joining</td><td>Link forwarded to someone not invited</td><td>Same as above. The number shows half hidden. No access</td></tr>
       <tr><td>Joining</td><td>Link opened on a laptop</td><td>A page with a QR code and the store buttons</td></tr>
@@ -253,11 +242,10 @@ Open your trip: {trip link}</pre>
       <tr><td>Joining</td><td>Invite removed, or trip closed, before they join</td><td>"This invite is no longer active."</td></tr>
       <tr><td>Joining</td><td>Guest's own name differs from what the owner typed</td><td>Their own name is used once they join</td></tr>
       <tr><td>Planning</td><td>Both edit from the same version</td><td>First save is V3, second is V4. The second person is told before saving</td></tr>
-      <tr><td>Planning</td><td>Many saves in a few minutes</td><td>At most one push per person per trip every 10 minutes</td></tr>
       <tr><td>Planning</td><td>Guest wants to invite someone</td><td>Their people list says "Ask Kashyap to invite them."</td></tr>
       <tr><td>Paying</td><td>Guest pays an instalment</td><td>Receipt in the guest's name. See open questions on PAN and TCS</td></tr>
       <tr><td>Leaving</td><td>Guest removed or leaves</td><td>The trip leaves their My Plans. Versions they saved stay, with their name</td></tr>
-      <tr><td>Leaving</td><td>Removed guest opens an old link or push</td><td>"You no longer have access to this trip."</td></tr>
+      <tr><td>Leaving</td><td>Removed guest opens an old link</td><td>"You no longer have access to this trip."</td></tr>
       <tr><td>Leaving</td><td>Removed guest is invited again</td><td>Treated as a new invite</td></tr>
       <tr><td>Account</td><td>Guest changes their phone number later</td><td>They keep the trip. After joining, access follows the account</td></tr>
       <tr><td>Account</td><td>Owner deletes their account</td><td>Open question (below)</td></tr>
@@ -295,7 +283,7 @@ Open your trip: {trip link}</pre>
     <h2>Risks and open questions</h2>
     <div class="tablewrap"><table>
       <tr><th>Risk</th><th>Why it matters</th><th>What we do</th></tr>
-      <tr><td><span class="tag risk">BIGGEST</span> WhatsApp opt-in</td><td>Meta requires a business to get opt-in before messaging someone (<a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in">Meta: get opt-in</a>). The guest gave none; the owner gave us the number. Blocks or reports can lower the quality rating of the number all our customer messages go from</td><td>Confirm with our WhatsApp provider before 30 Sundays sends invite 2. Until then, "Send from your WhatsApp" is the main path</td></tr>
+      <tr><td><span class="tag risk">BIGGEST</span> WhatsApp opt-in</td><td>Meta requires a business to get opt-in before messaging someone (<a href="https://developers.facebook.com/documentation/business-messaging/whatsapp/getting-opt-in">Meta: get opt-in</a>). The guest gave none; the owner gave us the number. Blocks or reports can lower the quality rating of the number all our customer messages go from</td><td>Confirm with our WhatsApp provider before 30 Sundays sends invite 2. Until then, "Send on WhatsApp" is the main path</td></tr>
       <tr><td>Message cost</td><td>Messages a business starts are charged per message, and an invite is likely classed as marketing</td><td>Count it in the cost per invite</td></tr>
       <tr><td>A co-traveller pays</td><td>TCS and PAN go with the person who pays, and the invoice name follows</td><td>Finance to decide before guests see Review and pay</td></tr>
     </table></div>
@@ -315,7 +303,7 @@ Open your trip: {trip link}</pre>
   document.querySelectorAll("[data-shots]").forEach((row) => {
     row.innerHTML = row.dataset.shots.split("|").map((pair) => {
       const [file, name] = pair.split(":");
-      return `<figure class="shot"><img src="plan-together-shots/${file}.jpg?v=3" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="/together/${file}">Open in prototype</a></figcaption></figure>`;
+      return `<figure class="shot"><img src="plan-together-shots/${file}.jpg?v=8" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="/together/${file}">Open in prototype</a></figcaption></figure>`;
     }).join("");
   });
   // The full address of the prototype, wherever this page is opened.

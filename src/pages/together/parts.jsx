@@ -59,7 +59,6 @@ export function StatusChip({ kind }) {
   const s = {
     joined: { fg: C.sText, bg: C.sBg, label: "Joined", icon: true },
     invited: { fg: C.wText, bg: C.wBg, label: "Invited" },
-    sms: { fg: C.wText, bg: C.wBg, label: "Sent by SMS" },
     owner: { fg: C.sub, bg: C.bg, label: "Owner" },
   }[kind];
   return (
@@ -116,8 +115,8 @@ export const btn = (kind = "solid") => ({
 // ─── The trip screen, as far as this feature needs it ───
 //
 // The real screen's hero and first lines, so each Plan together state is seen
-// where it lives. `strip` is the new line of faces under the route: who is on
-// the trip, at the top of the trip, for the owner and the guest alike.
+// where it lives. `strip` is anything shown under the route, such as the
+// one-time note that someone joined.
 export function TripHero({ onBack, version = "V2", children }) {
   return (
     <div style={{ position: "relative", height: 232, flexShrink: 0, background: `${C.bg} url(${TRIP.img}) center 30%/cover no-repeat` }}>

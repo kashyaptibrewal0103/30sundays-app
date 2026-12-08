@@ -7,10 +7,12 @@ import {
 } from "lucide-react";
 import { C } from "../data";
 import { airports } from "../data/flightData";
-import { useDeals } from "../data/deals";
+import { useDeals, versionLabel } from "../data/deals";
 import { getVersionSnapshot, compareVersions, versionsForCard } from "../data/compareData";
 import HotelStayCard from "../components/HotelStayCard";
 
+// "V2", or "Other option" for the starting option that was not chosen.
+const vName = (v) => v.label || versionLabel(v);
 const cityOf = (code) => airports[code]?.city || code;
 const HOTEL_IMGS = [
   "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80&auto=format&fit=crop",
@@ -161,7 +163,7 @@ export default function CompareVersions() {
                 </span>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <span style={{ fontSize: 14, fontWeight: 800, color: C.head }}>{v.label || `V${v.num}`}</span>
+                    <span style={{ fontSize: 14, fontWeight: 800, color: C.head }}>{vName(v)}</span>
                     {v.id === list[0].id && <span style={{ fontSize: 9, fontWeight: 800, color: C.p600, background: C.p100, padding: "1px 6px", borderRadius: 999 }}>LATEST</span>}
                     <span style={{ flex: 1 }} />
                     {isWished(v.id) && <Heart size={15} color={C.p600} fill={C.p600} />}
@@ -227,8 +229,8 @@ export default function CompareVersions() {
       <div className="hide-scrollbar" style={{ flex: 1, overflowY: "auto", minHeight: 0, padding: `12px ${PAD}px 16px` }}>
         <PriceHero
           diff={diff}
-          a={{ label: vA.label || `V${vA.num}`, date: genDate(vA), status: vA.status, latest: vA.id === list[0].id }}
-          b={{ label: vB.label || `V${vB.num}`, date: genDate(vB), status: vB.status, latest: vB.id === list[0].id }}
+          a={{ label: vName(vA), date: genDate(vA), status: vA.status, latest: vA.id === list[0].id }}
+          b={{ label: vName(vB), date: genDate(vB), status: vB.status, latest: vB.id === list[0].id }}
         />
 
         <div style={{ display: "flex", background: SLATE_BG, borderRadius: 11, padding: 3, margin: "14px 0 6px" }}>
@@ -244,8 +246,8 @@ export default function CompareVersions() {
 
         {show(diff.dates.changed) && <DatesBlock dates={diff.dates} />}
         {show(diff.route.changed) && <RouteBlock route={diff.route} />}
-        {show(diff.flights.changed) && <FlightsBlock flights={diff.flights} mode={mode} labelA={vA.label || `V${vA.num}`} labelB={vB.label || `V${vB.num}`} onOpen={(item, label) => setSheet({ type: "flight", item, label })} />}
-        {show(diff.stay.changed) && <StayBlock stay={diff.stay} mode={mode} labelA={vA.label || `V${vA.num}`} labelB={vB.label || `V${vB.num}`} onOpen={(item, label) => setSheet({ type: "hotel", item, label })} />}
+        {show(diff.flights.changed) && <FlightsBlock flights={diff.flights} mode={mode} labelA={vName(vA)} labelB={vName(vB)} onOpen={(item, label) => setSheet({ type: "flight", item, label })} />}
+        {show(diff.stay.changed) && <StayBlock stay={diff.stay} mode={mode} labelA={vName(vA)} labelB={vName(vB)} onOpen={(item, label) => setSheet({ type: "hotel", item, label })} />}
         {show(diff.dayPlans.changed) && <DaysBlock dp={diff.dayPlans} mode={mode} />}
       </div>
 
@@ -570,7 +572,7 @@ function VersionCTA({ deal, ver, primary }) {
     const itinId = ver.itineraryId ?? deal.itineraryId;
     navigate(`/itinerary/${itinId}?dealId=${deal.id}&versionId=${ver.id}`);
   };
-  const label = ver.status === "draft" ? `Continue ${ver.label || `V${ver.num}`}` : `View ${ver.label || `V${ver.num}`}`;
+  const label = ver.status === "draft" ? `Continue ${vName(ver)}` : ver.alt ? "View other option" : `View ${vName(ver)}`;
   return (
     <button onClick={open} style={{ flex: 1, minHeight: 46, borderRadius: 12, fontSize: 13.5, fontWeight: 700, cursor: "pointer", border: primary ? "none" : `1.5px solid ${C.div}`, background: primary ? C.p600 : C.white, color: primary ? "#fff" : C.head, display: "flex", alignItems: "center", justifyContent: "center", gap: 5 }}>
       {label} <ArrowRight size={15} />

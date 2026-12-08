@@ -185,6 +185,22 @@ export default function HotelV3({
   // which destination it is in, so it owns the save and hands it down here.
   saved = false,
   onSave = null,
+  // A page whose rooms are chosen differently brings its own rooms section.
+  // The Maldives resort page does: it picks how nights split between rooms.
+  roomsNode = null,
+  // What the similar list is called: a resort page says "Similar resorts".
+  similarTitle,
+  // A page with nothing to say about the neighbourhood leaves Location out.
+  hideLocation = false,
+  // How many rooms the trip holds at this hotel. More than one and the rooms
+  // section says so, on every card.
+  roomCount = 1,
+  // The Maldives resort page reads rooms, then inclusions and exclusions, and
+  // only then amenities and reviews.
+  reviewsAfterExtras = false,
+  // A page that already shows check-in and check-out at the top leaves the
+  // check-in block lower down out.
+  hideStayBasics = false,
 }) {
   const [gallery, setGallery] = useState(null);
   const scroller = useRef(null);
@@ -207,8 +223,14 @@ export default function HotelV3({
 
   // A chip that scrolls to nothing is worse than a missing chip, so the nav
   // drops any section this hotel does not have.
-  const nav = NAV.filter((n) =>
+  // The chips follow the page, so when amenities and reviews come after the
+  // rooms, so do their chips.
+  const order = reviewsAfterExtras
+    ? [...NAV.filter((n) => n.key !== "offers" && n.key !== "reviews")].flatMap((n) => (n.key === "rooms" ? [n, NAV.find((x) => x.key === "offers"), NAV.find((x) => x.key === "reviews")] : [n]))
+    : NAV;
+  const nav = order.filter((n) =>
     (n.key !== "similar" || hotel.similar?.length > 0)
+    && (n.key !== "where" || !hideLocation)
     && (n.key !== "honest" || !!hotel.honestNote || hotel.honest?.length > 0));
 
   const toReviews = () => {
@@ -264,13 +286,17 @@ export default function HotelV3({
         <Rule />
         <div ref={setEl("about")}><About hotel={hotel} /></div>
         <Rule />
-        <div ref={setEl("offers")}><Facilities hotel={hotel} /></div>
-        <Rule />
-        <div ref={setEl("where")}><Location hotel={hotel} /></div>
+        {!reviewsAfterExtras && <div ref={setEl("offers")}><Facilities hotel={hotel} /></div>}
+        {!hideLocation && (
+          <>
+            <Rule />
+            <div ref={setEl("where")}><Location hotel={hotel} /></div>
+          </>
+        )}
         {/* No rule either side: the band is its own edge. */}
-        <div ref={setEl("reviews")} style={{ marginTop: GAP }}><Ratings hotel={hotel} /></div>
-        <div ref={setEl("rooms")}>
-          <Rooms
+        {!reviewsAfterExtras && <div ref={setEl("reviews")} style={{ marginTop: GAP }}><Ratings hotel={hotel} /></div>}
+        <div ref={setEl("rooms")} style={reviewsAfterExtras ? { marginTop: GAP } : undefined}>
+          {roomsNode || <Rooms
             hotel={hotel}
             onPick={onPickRoom}
             selectedId={selectedRoomId}
@@ -279,12 +305,24 @@ export default function HotelV3({
             title={roomsTitle}
             currentId={currentRoomId}
             nights={nights}
-          />
+            roomCount={roomCount}
+          />}
         </div>
         {extras}
+        {reviewsAfterExtras && (
+          <>
+            <Rule />
+            <div ref={setEl("offers")}><Facilities hotel={hotel} /></div>
+            <div ref={setEl("reviews")} style={{ marginTop: GAP }}><Ratings hotel={hotel} /></div>
+          </>
+        )}
         <Rule />
-        <StayBasicsCrisp hotel={hotel} />
-        <Rule />
+        {!hideStayBasics && (
+          <>
+            <StayBasicsCrisp hotel={hotel} />
+            <Rule />
+          </>
+        )}
         <div ref={setEl("policies")}><Policies hotel={hotel} /></div>
         <Rule />
         <LegalInfo hotel={hotel} />
@@ -293,7 +331,7 @@ export default function HotelV3({
         <Rule />
         {hotel.similar?.length > 0 && (
           <div ref={setEl("similar")}>
-            <SimilarHotels hotel={hotel} onOpen={onOpenSimilar} />
+            <SimilarHotels hotel={hotel} onOpen={onOpenSimilar} title={similarTitle} />
           </div>
         )}
 

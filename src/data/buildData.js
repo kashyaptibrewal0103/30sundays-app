@@ -449,7 +449,7 @@ export function synthesizeItinerary({ dest, nights, route, picksByCity, vibes, s
     const sub = (chosen.length ? chosen : fallback).join(" · ");
     return { city: stop.city, n: stop.n, sub };
   });
-  const travellers = party ? party.couples * 2 + (party.adults || 0) + (party.kids || 0) : 2;
+  const travellers = party ? ((party.couples || 0) * 2 + (party.adults || 0) + (party.kids || 0)) || party.travellers || 2 : 2;
   const perPerson = estimatePerPerson(dest, nights);
   const meta = destMeta[dest] || {};
   const dominantCrowd = areaCrowd(dest, route[0]?.city);
@@ -477,4 +477,79 @@ export function synthesizeItinerary({ dest, nights, route, picksByCity, vibes, s
     dayMeta: buildDayMeta(dest, route, nights),
     actReport,
   };
+}
+
+// ─── The two trips a new plan starts with ───
+//
+// The wizard ends on two trips to choose between, not one. The first is the
+// route most couples book for that country; the second is a slower one with
+// fewer bases. When the couple picked their own cities, their trip is the
+// first option and the best seller sits beside it.
+//
+// Both are fitted to the nights the dates bought, so the comparison is two
+// ways to spend the same holiday, never a longer trip against a shorter one.
+const BEST_SELLERS = {
+  Bali: {
+    classic: { cities: ["Ubud", "Seminyak", "Nusa Penida"], note: "Jungle, beach clubs and an island" },
+    relaxed: { cities: ["Ubud", "Sanur"], note: "Two bases, slow mornings" },
+  },
+  Vietnam: {
+    classic: { cities: ["Hanoi", "Ha Long", "Hoi An", "Da Nang"], note: "North to centre, the classic" },
+    relaxed: { cities: ["Hanoi", "Hoi An", "Phu Quoc"], note: "Fewer moves, ends on a beach" },
+  },
+  Thailand: {
+    classic: { cities: ["Bangkok", "Krabi", "Phuket"], note: "City first, then the islands" },
+    relaxed: { cities: ["Bangkok", "Koh Samui"], note: "One city, one island" },
+  },
+};
+// Places reached by a flight or a boat, which costs more than a drive.
+const FAR_STOPS = new Set(["Nusa Penida", "Gili Trawangan", "Labuan Bajo", "Phu Quoc", "Koh Samui", "Phi Phi", "Chiang Mai"]);
+
+function fitRoute(dest, cities, nights) {
+  const areas = destAreas[dest] || [];
+  const rec = Object.fromEntries(areas.map((a) => [a.city, a.n]));
+  // A stay shorter than two nights is mostly packing, so a short trip drops
+  // its last stops before it thins the others.
+  const keep = cities.slice(0, Math.max(1, Math.min(cities.length, Math.floor(nights / 2))));
+  const out = keep.map((c) => ({ city: c, n: rec[c] || 2 }));
+  // Spare nights go to the shortest stay, and to the later one when two are
+  // level: a trip is better long at the end, where the beach usually is.
+  let spare = nights - routeNights(out);
+  while (spare > 0) {
+    let i = 0;
+    out.forEach((r, k) => { if (r.n <= out[i].n) i = k; });
+    out[i].n += 1;
+    spare -= 1;
+  }
+  return spare < 0 ? respread(out, nights) : out;
+}
+const routeSig = (route) => route.map((r) => r.city).join("|");
+
+export function optionPrice(dest, route) {
+  const base = estimatePerPerson(dest, routeNights(route));
+  const moves = 0.04 * (route.length - 3);
+  const far = 0.06 * route.filter((r) => FAR_STOPS.has(r.city)).length;
+  return Math.round((base * (1 + moves + far)) / 500) * 500;
+}
+
+// own: { route, picksByCity } when the couple chose their own cities.
+export function twoTripOptions(dest, nights, own = null) {
+  const best = BEST_SELLERS[dest];
+  const all = (destAreas[dest] || []).map((a) => a.city);
+  const classic = fitRoute(dest, best?.classic.cities || recommendedRoute(dest, nights).map((r) => r.city), nights);
+  const relaxed = fitRoute(dest, best?.relaxed.cities || all.slice(0, Math.max(1, classic.length - 1)), nights);
+  const out = [];
+  if (own?.route?.length) {
+    out.push({ key: "own", label: "Your picks", note: "The cities and activities you chose", route: own.route, picksByCity: own.picksByCity || {}, pace: "Balanced" });
+    const sameAsClassic = routeSig(classic) === routeSig(own.route);
+    out.push(sameAsClassic
+      ? { key: "relaxed", label: "More relaxed", note: best?.relaxed.note || "Fewer bases, longer stays", route: relaxed, picksByCity: {}, pace: "Unhurried" }
+      : { key: "classic", label: "Couples also booked", note: best?.classic.note || "Our most booked route", route: classic, picksByCity: {}, pace: "Balanced" });
+  } else {
+    out.push({ key: "classic", label: "Most booked", note: best?.classic.note || "Our most booked route", route: classic, picksByCity: {}, pace: "Balanced" });
+    out.push({ key: "relaxed", label: "More relaxed", note: best?.relaxed.note || "Fewer bases, longer stays", route: relaxed, picksByCity: {}, pace: "Unhurried" });
+  }
+  // Two options that are the same trip are one trip.
+  if (routeSig(out[0].route) === routeSig(out[1].route) && out[0].route.every((r, i) => r.n === out[1].route[i].n)) out.pop();
+  return out;
 }

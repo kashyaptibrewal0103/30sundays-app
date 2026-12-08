@@ -1,8 +1,8 @@
 import { useParams } from "react-router-dom";
-import { ChevronRight, ArrowLeftRight, BedDouble, MapPin, IndianRupee, Sparkles } from "lucide-react";
+import { ChevronRight, Sparkles } from "lucide-react";
 import { C } from "../../data";
 import {
-  PINK, TRIP, PEOPLE, Avatar, WhatsAppGlyph, useGo, Screen, Sheet, BackBar, btn,
+  PINK, PEOPLE, Avatar, useGo, Screen, BackBar, btn,
 } from "./parts";
 import {
   OwnerTrip, AddSheet, ContactsSheet, SentSheet, PeopleSheet, RemoveDialog,
@@ -20,38 +20,6 @@ import {
 
 const { priya } = PEOPLE;
 
-// ─── The phone's lock screen, with what reached it ───
-function LockScreen() {
-  const go = useGo();
-  const notes = [
-    { app: "30 Sundays", when: "now", title: "Priya saved V3 of your Bali trip", line: "Changed the Ubud hotel. See what changed.", go: "t-v3" },
-    { app: "30 Sundays", when: "14m ago", title: "Priya joined your Bali trip", line: "You can plan it together now.", go: "o-joined" },
-    { app: "WhatsApp", when: "14m ago", title: "30 Sundays", line: "Good news, Kashyap! 🎉 Priya has joined your Bali trip on 30 Sundays...", go: "o-wa-joined", wa: true },
-  ];
-  return (
-    <Screen testid="lock-screen" bg="#000">
-      <div style={{ position: "absolute", inset: 0, background: `url(${TRIP.img}) center/cover`, filter: "blur(2px) brightness(0.62)", transform: "scale(1.05)" }} />
-      <div style={{ position: "relative", flex: 1, display: "flex", flexDirection: "column", padding: "56px 12px 0" }}>
-        <p style={{ margin: 0, textAlign: "center", fontSize: 15, fontWeight: 600, color: "rgba(255,255,255,0.9)" }}>Sunday 23 November</p>
-        <p style={{ margin: "0 0 28px", textAlign: "center", fontSize: 76, fontWeight: 700, color: "#fff", letterSpacing: -2, lineHeight: "84px" }}>4:13</p>
-        {notes.map((n) => (
-          <button key={n.title + n.when} data-testid={`push-${n.go}`} onClick={() => go(n.go)} style={{ display: "flex", gap: 10, alignItems: "flex-start", textAlign: "left", padding: "11px 12px", marginBottom: 8, border: "none", borderRadius: 20, background: "rgba(245,245,245,0.82)", backdropFilter: "blur(16px)", cursor: "pointer", fontFamily: "inherit" }}>
-            {n.wa
-              ? <span style={{ width: 36, height: 36, borderRadius: 9, background: "#25D366", display: "grid", placeItems: "center", flexShrink: 0 }}><WhatsAppGlyph size={22} /></span>
-              : <span style={{ width: 36, height: 36, borderRadius: 9, background: PINK, color: "#fff", fontSize: 14, fontWeight: 800, display: "grid", placeItems: "center", flexShrink: 0 }}>30</span>}
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ margin: 0, display: "flex", justifyContent: "space-between", fontSize: 13.5, fontWeight: 700, color: "#111" }}>
-                <span>{n.title}</span><span style={{ fontSize: 12, fontWeight: 500, color: "#555", flexShrink: 0, marginLeft: 8 }}>{n.when}</span>
-              </p>
-              <p style={{ margin: "1px 0 0", fontSize: 13.5, color: "#222", lineHeight: "18px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.line}</p>
-            </div>
-          </button>
-        ))}
-      </div>
-    </Screen>
-  );
-}
-
 // ─── My Plans, as Kashyap: today's card, with who saved each version inside ───
 function PlansVersions() {
   const go = useGo();
@@ -65,37 +33,6 @@ function PlansVersions() {
   );
 }
 
-// ─── What changed, with who changed it ───
-function ChangedSheet() {
-  const go = useGo();
-  const rows = [
-    [BedDouble, "Ubud hotel", "Ubud Grand Resort, now Komaneka at Bisma"],
-    [MapPin, "Day 2, Ubud", "Added Tegallalang rice terraces"],
-    [IndianRupee, "Price", "₹12,400 more for 2"],
-  ];
-  return (
-    <Sheet testid="changed-sheet" title="What changed in V3" onClose={() => go("o-joined")}>
-      <div style={{ marginTop: 10, display: "flex", alignItems: "center", gap: 8, padding: "9px 11px", borderRadius: 12, background: C.bg }}>
-        <Avatar p={priya} size={26} />
-        <p style={{ margin: 0, fontSize: 12.5, color: C.head }}><b>Priya</b> made V3 from V2 · Today, 4:12 pm</p>
-      </div>
-      {rows.map(([Icon, a, b]) => (
-        <div key={a} style={{ display: "flex", gap: 12, padding: "12px 0", borderBottom: `1px solid ${C.div}` }}>
-          <Icon size={18} color={PINK} style={{ flexShrink: 0, marginTop: 1 }} />
-          <div>
-            <p style={{ margin: 0, fontSize: 14, fontWeight: 700, color: C.head }}>{a}</p>
-            <p style={{ margin: "2px 0 0", fontSize: 13, color: C.sub }}>{b}</p>
-          </div>
-        </div>
-      ))}
-      <div style={{ display: "flex", gap: 10, marginTop: 16 }}>
-        <button onClick={() => go("t-versions")} style={{ ...btn("outline"), height: 46, fontSize: 14 }}><ArrowLeftRight size={15} /> Compare with V2</button>
-        <button onClick={() => go("o-joined")} style={{ ...btn("quiet"), height: 46, fontSize: 14 }}>Close</button>
-      </div>
-    </Sheet>
-  );
-}
-
 // ─── Two people editing at once ───
 function ClashFooter() {
   const go = useGo();
@@ -104,7 +41,7 @@ function ClashFooter() {
       <div data-testid="clash-bar" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 16px", borderTop: `1px solid ${C.div}`, background: C.white }}>
         <Avatar p={priya} size={28} />
         <p style={{ margin: 0, flex: 1, fontSize: 12.5, color: C.head, lineHeight: "17px" }}><b>Priya just saved V3.</b> Your changes will save as V4.</p>
-        <button onClick={() => go("t-v3")} style={{ border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: PINK, flexShrink: 0 }}>See V3</button>
+        <button onClick={() => go("o-joined")} style={{ border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: PINK, flexShrink: 0 }}>See V3</button>
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 16px", borderTop: `1px solid ${C.div}` }}>
         <Sparkles size={15} color={PINK} />
@@ -134,7 +71,7 @@ export const SCREENS = [
     ["wa-self", "Sending it from WhatsApp", () => <WaChat testid="wa-self" from="priya" compose={MSG_SELF} button={() => {}} />],
     ["invited", "Trip, Priya invited", () => <OwnerTrip state="invited" />],
     ["people", "People on the trip", () => <OwnerTrip state="invited" sheet={<PeopleSheet />} />],
-    ["people-menu", "Remove someone", () => <OwnerTrip state="invited" sheet={<PeopleSheet menu />} />],
+    ["people-menu", "Remove someone", () => <OwnerTrip state="invited" sheet={<PeopleSheet />} />],
     ["remove", "Remove an invite", () => <OwnerTrip state="invited" sheet={<RemoveDialog />} />],
   ] },
   { group: "2. Priya joins", items: [
@@ -149,14 +86,12 @@ export const SCREENS = [
   ] },
   { group: "3. Kashyap hears", items: [
     ["o-wa-joined", "Joined, on WhatsApp", () => <WaChat testid="o-wa-joined" from="biz" buttonGo="o-joined" received={[{ text: MSG_JOINED, time: "3:59 pm", button: "Open your trip" }]} />],
-    ["o-push", "Joined, on the lock screen", () => <LockScreen />],
     ["o-joined", "Trip, Priya joined", () => <OwnerTrip state="joined" banner version="V3" versionLine="V3 by Priya · Today, 4:12 pm" total="₹1,57,396" />],
     ["people-joined", "People, after joining", () => <OwnerTrip state="joined" version="V3" versionLine="V3 by Priya · Today, 4:12 pm" total="₹1,57,396" sheet={<PeopleSheet joined />} />],
     ["remove-joined", "Remove someone who joined", () => <OwnerTrip state="joined" version="V3" total="₹1,57,396" sheet={<RemoveDialog joined />} />],
   ] },
   { group: "4. Planning together", items: [
     ["t-versions", "My Plans: who saved each version", () => <PlansVersions />],
-    ["t-v3", "What changed, and who", () => <OwnerTrip state="joined" version="V3" versionLine="V3 by Priya · Today, 4:12 pm" total="₹1,57,396" sheet={<ChangedSheet />} />],
     ["t-clash", "Both editing at once", () => <OwnerTrip state="joined" version="V2" versionLine="Editing from V2" footer={<ClashFooter />} />],
   ] },
   { group: "5. When it does not work", items: [

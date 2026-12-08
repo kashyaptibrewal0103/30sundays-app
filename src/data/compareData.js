@@ -92,9 +92,11 @@ const interTransfer = (d) => INTER_TRANSFER[d] || "Inter hotel transfer";
 // ── itinerary resolution ──
 function resolveItin(deal, version) {
   const id = version.itineraryId ?? deal.itineraryId;
+  // A version's own built trip before the deal's: two versions of one deal
+  // can be two different trips (the two starting options, or a new route).
   return allItineraries.find((i) => i.id === id)
-    || deal.customItinerary
     || version.customizations?.builtItinerary
+    || deal.customItinerary
     || null;
 }
 
@@ -227,7 +229,7 @@ export function getVersionSnapshot(deal, version) {
   flight.inbound.price = flights - flight.outbound.price;
 
   return {
-    versionId: version.id, label: `V${vnum}`, status: version.status, num: vnum,
+    versionId: version.id, label: version.alt ? "Other option" : `V${vnum}`, status: version.status, num: vnum,
     destination: dest, nights, travelers, kids, departureCity: DEP_BY_DEST[dest] || "Mumbai (BOM)",
     start, end, route, hotels, activities, days, flight,
     pricing: { total, gst, tcs, flights, hotels: hotelsCost, activities: actsCost, addOns },

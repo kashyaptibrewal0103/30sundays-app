@@ -50,7 +50,9 @@ const AMENITY_ICON = {
 };
 const iconFor = (label) => AMENITY_ICON[label] || "sparkles";
 
-function toRooms(h, nights) {
+// `roomCount` is how many rooms the trip holds here: every price on the
+// screen is for all of them, for the whole stay.
+function toRooms(h, nights, roomCount = 1) {
   const list = h.rooms || [];
   if (list.length === 0) return HOTEL.rooms;
   const prices = list.map((r) => r.pricePerNight || 0);
@@ -70,7 +72,7 @@ function toRooms(h, nights) {
       || null,
     mealPlan: r.mealPlan || "Breakfast included",
     refundable: h.freeCancellation !== false,
-    priceDelta: ((r.pricePerNight || 0) - cheapest) * nights,
+    priceDelta: ((r.pricePerNight || 0) - cheapest) * nights * roomCount,
     images: r.images && r.images.length ? r.images : HOTEL.rooms[0].images,
     description:
       r.description ||
@@ -82,7 +84,7 @@ function toRooms(h, nights) {
 
 export function detailFromHotel(h, opts = {}) {
   if (!h) return HOTEL;
-  const { nights = 3, currentStay = null, similar = [] } = opts;
+  const { nights = 3, currentStay = null, similar = [], roomCount = 1 } = opts;
 
   const seed = hashOf(h.id || h.name);
   const booking = r1(clamp(h.bookingScore || 8.6, 5, 9.9));
@@ -94,9 +96,9 @@ export function detailFromHotel(h, opts = {}) {
   const googleScore = r1(clamp(booking / 2 + 0.1, 3, 5));
   const taScore = r1(clamp(booking / 2 - 0.1, 3, 5));
 
-  const rooms = toRooms(h, nights);
+  const rooms = toRooms(h, nights, roomCount);
   const cheapest = Math.min(...(h.rooms || []).map((r) => r.pricePerNight || 0), Infinity);
-  const total = Number.isFinite(cheapest) && cheapest > 0 ? cheapest * nights : HOTEL.total;
+  const total = Number.isFinite(cheapest) && cheapest > 0 ? cheapest * nights * roomCount : HOTEL.total;
 
   const photos = (h.images || []).length
     ? h.images.map((im) => ({

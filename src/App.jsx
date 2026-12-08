@@ -3,9 +3,6 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import PhoneFrame from "./components/PhoneFrame";
 import BottomNav from "./components/BottomNav";
 import UserToggle from "./components/UserToggle";
-import TogetherLab from "./pages/together/TogetherLab";
-import RatingPrompts from "./pages/RatingPrompts";
-import PartialLab from "./pages/PartialLab";
 import TripNudge from "./components/TripNudge";
 import CallbackNudge from "./components/CallbackNudge";
 import ProfileGate from "./components/ProfileGate";
@@ -28,6 +25,15 @@ import ChatScreen from "./pages/ChatScreen";
 import Destination from "./pages/Destination";
 import MaldivesQuote from "./pages/MaldivesQuote";
 import ResortDetail from "./pages/ResortDetail";
+import MaldivesLab from "./pages/maldives/MaldivesLab";
+import MaldivesNew from "./pages/maldives/MaldivesNew";
+import MaldivesTrip from "./pages/maldives/MaldivesTrip";
+import MaldivesResortPage from "./pages/maldives/MaldivesResortPage";
+import MaldivesAddResort from "./pages/maldives/MaldivesAddResort";
+import MaldivesPrototype from "./pages/maldives/MaldivesPrototype";
+import RoomsPrototype from "./pages/RoomsPrototype";
+import FlightsDemo from "./pages/FlightsDemo";
+import MvItineraryGate from "./components/maldives/MvItineraryGate";
 import Listing from "./pages/Listing";
 import Detail from "./pages/Detail";
 import ItineraryDetail from "./pages/ItineraryDetail";
@@ -107,6 +113,11 @@ import DiscoverWF from "./pages/DiscoverWF";
 import DestinationV7, { DestinationV7Index } from "./pages/DestinationV7";
 import WishlistWF from "./pages/WishlistWF";
 import RoutesWF from "./pages/RoutesWF";
+import TripOptions from "./pages/TripOptions";
+import OptionsLab from "./pages/options/OptionsLab";
+import TogetherLab from "./pages/together/TogetherLab";
+import RatingPrompts from "./pages/RatingPrompts";
+import PartialLab from "./pages/PartialLab";
 import CompareVersions from "./pages/CompareVersions";
 import SavedWishlist from "./pages/SavedWishlist";
 import { WishlistHome, WishlistBoard } from "./pages/WishlistBoards";
@@ -131,12 +142,12 @@ function DestinationLayout() {
 }
 
 function AppContent({ userState, setUserState, otpVerified, setOtpVerified, leadData, setLeadData, selectedFlights, setSelectedFlights, selectedHotels, setSelectedHotels }) {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const showNudge = pathname === "/";
   const isPrototype = pathname.startsWith("/prototype/");
   // Returning users see the tab bar on /plan (their plans); new users get the full-screen login.
   const giftPaths = pathname === "/wallet" || pathname.startsWith("/gift-cards") || pathname.startsWith("/gift/") || pathname.startsWith("/g/") || pathname.startsWith("/registry");
-  const hideShell = pathname.startsWith("/together") || pathname.startsWith("/rating-prompts") || pathname === "/partial" || pathname === "/login-v2" || pathname === "/otp-sms" || pathname === "/logo-anim" || pathname === "/media-lab" || pathname === "/day-lab" || pathname === "/glance-lab" || pathname === "/rating-lab" || pathname === "/profile-lab" || pathname === "/activities-lab" || pathname === "/save-lab" || pathname === "/weather-lab" || pathname === "/dest-weather-lab" || pathname === "/plans-lab" || pathname === "/pending-lab" || pathname === "/honest-lab" || pathname === "/hotel-lab" || pathname === "/hotel-lab-2" || pathname === "/hotel-lab-3" || pathname === "/hotel-lab-3b" || pathname === "/consultant-lab" || pathname === "/booked-lab" || pathname === "/score-strip" || pathname.startsWith("/day-media") || pathname === "/build" || pathname === "/ai-photos" || pathname.startsWith("/compare/") || pathname.startsWith("/saved") || giftPaths || (pathname === "/plan" && userState === "new");
+  const hideShell = pathname === "/login-v2" || pathname === "/otp-sms" || pathname === "/logo-anim" || pathname === "/media-lab" || pathname === "/day-lab" || pathname === "/glance-lab" || pathname === "/rating-lab" || pathname === "/profile-lab" || pathname === "/activities-lab" || pathname === "/save-lab" || pathname === "/weather-lab" || pathname === "/dest-weather-lab" || pathname === "/plans-lab" || pathname === "/pending-lab" || pathname === "/honest-lab" || pathname === "/hotel-lab" || pathname === "/hotel-lab-2" || pathname === "/hotel-lab-3" || pathname === "/hotel-lab-3b" || pathname === "/consultant-lab" || pathname === "/booked-lab" || pathname === "/score-strip" || pathname.startsWith("/day-media") || pathname === "/build" || pathname === "/build-options" || pathname.startsWith("/options/") || pathname.startsWith("/options-lab") || pathname.startsWith("/together") || pathname.startsWith("/rating-prompts") || pathname === "/partial" || pathname === "/maldives-lab" || pathname.startsWith("/maldives/") || pathname === "/ai-photos" || pathname.startsWith("/compare/") || pathname.startsWith("/saved") || giftPaths || (pathname === "/plan" && userState === "new");
 
   if (isPrototype) {
     return (
@@ -149,11 +160,16 @@ function AppContent({ userState, setUserState, otpVerified, setOtpVerified, lead
   // The two share links (/day-media/v1, /day-media/v2) go to the dev team, so they
   // show only the screen, no demo-state switcher.
   // Design labs hide it too, so the cards can be judged without it on top of them.
-  const shareLink = pathname.startsWith("/together") || pathname.startsWith("/rating-prompts") || pathname === "/partial" || pathname.startsWith("/destination-v7") || pathname === "/otp-sms" || pathname === "/pending-lab" || pathname === "/honest-lab" || pathname.startsWith("/day-media/") || pathname === "/glance-lab" || pathname === "/rating-lab" || pathname === "/profile-lab" || pathname === "/activities-lab" || pathname === "/save-lab" || pathname === "/weather-lab" || pathname === "/dest-weather-lab" || pathname === "/plans-lab" || pathname === "/stage-home" || pathname === "/hotel-lab" || pathname === "/hotel-lab-2" || pathname === "/hotel-lab-3" || pathname === "/hotel-lab-3b" || pathname === "/consultant-lab" || pathname === "/booked-lab" || pathname === "/score-strip";
+  const shareLink = pathname.startsWith("/destination-v7") || pathname === "/otp-sms" || pathname === "/pending-lab" || pathname === "/honest-lab" || pathname.startsWith("/day-media/") || pathname === "/glance-lab" || pathname === "/rating-lab" || pathname === "/profile-lab" || pathname === "/activities-lab" || pathname === "/save-lab" || pathname === "/weather-lab" || pathname === "/dest-weather-lab" || pathname === "/plans-lab" || pathname === "/stage-home" || pathname === "/hotel-lab" || pathname === "/hotel-lab-2" || pathname === "/hotel-lab-3" || pathname === "/hotel-lab-3b" || pathname === "/consultant-lab" || pathname === "/booked-lab" || pathname === "/score-strip" || pathname.startsWith("/together") || pathname.startsWith("/rating-prompts") || pathname === "/partial" || pathname === "/maldives-lab" || pathname.startsWith("/maldives/") || search.includes("demo_rooms_");
 
   // The photo lab is a desktop testing tool that talks to Gemini for real, so
   // it sits outside the phone frame and outside the app shell entirely. On its
   // own subdomain it is the home page.
+  // The whole Maldives flow on one page: its own phone, outside the app's.
+  if (pathname === "/maldives-prototype") return <MaldivesPrototype />;
+  // Rooms for any party, the same way: every screen on one page.
+  if (pathname === "/rooms-prototype") return <RoomsPrototype />;
+
   if (pathname === "/lab" || (LAB_VARIANT && pathname === "/")) {
     return (
       <Routes>
@@ -171,14 +187,6 @@ function AppContent({ userState, setUserState, otpVerified, setOtpVerified, lead
             its own subdomain build, but it no longer stands in for /. */}
         <Route path="/" element={AI_PHOTOS_VARIANT ? <HomeAI userState={userState} /> : <HomeV5 />} />
         <Route path="/ai" element={<HomeAI userState={userState} />} />
-        {/* Plan together: every screen of the invite flow, on its own links. */}
-        <Route path="/together" element={<TogetherLab />} />
-        <Route path="/together/:screen" element={<TogetherLab />} />
-        {/* The App Store and Google Play rating cards, as they appear in our app. */}
-        <Route path="/rating-prompts" element={<RatingPrompts />} />
-        <Route path="/rating-prompts/:screen" element={<RatingPrompts />} />
-        {/* Partly booked trips: the cases, one at a time, in My Plans on this device. */}
-        <Route path="/partial" element={<PartialLab setUserState={setUserState} />} />
         {/* Review page for the invitation options. Not part of the feature. */}
         <Route path="/nudge-options" element={<NudgeOptions />} />
         <Route path="/ai-section-options" element={<AISectionOptions />} />
@@ -209,6 +217,12 @@ function AppContent({ userState, setUserState, otpVerified, setOtpVerified, lead
         <Route path="/chat" element={<ChatScreen />} />
         <Route path="/resort/:resortId" element={<ResortDetail />} />
         <Route path="/maldives-quote" element={<MaldivesQuote />} />
+        {/* The new Maldives flow: one itinerary with resorts to compare. */}
+        <Route path="/maldives-lab" element={<MaldivesLab setUserState={setUserState} />} />
+        <Route path="/maldives/new" element={<MaldivesNew setUserState={setUserState} />} />
+        <Route path="/maldives/trip/:dealId" element={<MaldivesTrip />} />
+        <Route path="/maldives/trip/:dealId/resort/:resortId" element={<MaldivesResortPage />} />
+        <Route path="/maldives/trip/:dealId/add" element={<MaldivesAddResort />} />
         <Route path="/destination-v7" element={<DestinationV7Index />} />
         <Route path="/destination-v7/:name" element={<DestinationV7 />} />
         <Route path="/destination/:name" element={<DestinationLayout />} />
@@ -216,7 +230,7 @@ function AppContent({ userState, setUserState, otpVerified, setOtpVerified, lead
         <Route path="/old-bali-page" element={<Destination name="Bali" />} />
         <Route path="/listing" element={<Listing userState={userState} leadData={leadData} />} />
         <Route path="/detail/:id" element={<Detail />} />
-        <Route path="/itinerary/:id" element={<ItineraryDetail selectedFlights={selectedFlights} selectedHotels={selectedHotels} setSelectedHotels={setSelectedHotels} />} />
+        <Route path="/itinerary/:id" element={<MvItineraryGate><ItineraryDetail userState={userState} otpVerified={otpVerified} setOtpVerified={setOtpVerified} selectedFlights={selectedFlights} selectedHotels={selectedHotels} setSelectedHotels={setSelectedHotels} /></MvItineraryGate>} />
         {/* The same screen, read-only: a trip somebody else booked, opened off
             the "Real itineraries by real travellers" rails. */}
         <Route path="/real/:id" element={<ItineraryDetail viewOnly selectedFlights={selectedFlights} selectedHotels={selectedHotels} setSelectedHotels={setSelectedHotels} />} />
@@ -235,6 +249,19 @@ function AppContent({ userState, setUserState, otpVerified, setOtpVerified, lead
         <Route path="/saved/activity/:dest/:id" element={<WishlistActivityDetail />} />
         <Route path="/saved/hotel/:dest/:id" element={<WishlistHotelDetail />} />
         <Route path="/build" element={<Build userState={userState} otpVerified={otpVerified} setOtpVerified={setOtpVerified} />} />
+        {/* The shorter way in: a plan choice after the dates, then two trips to choose between. */}
+        <Route path="/build-options" element={<Build twoOptions userState={userState} otpVerified={otpVerified} setOtpVerified={setOtpVerified} />} />
+        <Route path="/options/:dealId" element={<TripOptions />} />
+        <Route path="/options-lab/:look" element={<OptionsLab />} />
+        {/* Plan together: every screen of the invite flow, on its own links. */}
+        <Route path="/flights-demo" element={<FlightsDemo />} />
+        <Route path="/together" element={<TogetherLab />} />
+        <Route path="/together/:screen" element={<TogetherLab />} />
+        {/* The App Store and Google Play rating cards, as they appear in our app. */}
+        <Route path="/rating-prompts" element={<RatingPrompts />} />
+        <Route path="/rating-prompts/:screen" element={<RatingPrompts />} />
+        {/* Partly booked trips: the four cases, added to My Plans on this device. */}
+        <Route path="/partial" element={<PartialLab setUserState={setUserState} />} />
         <Route path="/login-v2" element={<LoginV2 showSkip />} />
         <Route path="/otp-sms" element={<OtpSmsLab />} />
         <Route path="/pending-lab" element={<PendingLab />} />
@@ -317,7 +344,7 @@ function AppContent({ userState, setUserState, otpVerified, setOtpVerified, lead
 
 export default function App() {
   // A demo page can ask for a returning user for this browser tab (the
-  // partly booked lab does, so My Plans shows its trip after a reload).
+  // partly booked lab does, so My Plans shows its trips after a reload).
   const [userState, setUserState] = useState(() => {
     try { return sessionStorage.getItem("30s_demo_user") || "new"; } catch { return "new"; }
   });
