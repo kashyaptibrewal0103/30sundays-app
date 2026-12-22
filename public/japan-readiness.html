@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Japan Launch Readiness</title>
+<meta name="claude:search" content="Requirements and readiness page for launching Japan as a destination in the 30 Sundays travel app: the app requirements for this release with acceptance criteria, the pages Japan needs, destination, city and itinerary data in the Trailix CMS, Japan-only needs, and open questions. White page with pink accents, status chips and ruled tables. Also called a launch spec, PRD or Jira ticket attachment.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --pink: #E31B53; --ink: #181D27; --sub: #535862; --line: #E9EAEB; --bg: #FFFFFF; --soft: #FAFAFA; --green: #027A48; --gfill: #ECFDF3; --amber: #B54708; --afill: #FFFAEB; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; }
+  }
+  :root[data-theme="dark"] { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; line-height: 22px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 72px; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .7px; color: var(--pink); margin: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin: 6px 0 8px; letter-spacing: -.4px; }
+  h2 { font-size: 21px; margin: 0 0 6px; letter-spacing: -.2px; }
+  h3 { font-size: 15.5px; margin: 22px 0 6px; }
+  p { margin: 0 0 10px; }
+  a { color: var(--pink); }
+  .lead { color: var(--sub); max-width: 800px; }
+  .muted { color: var(--sub); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 13.5px; text-decoration: none; }
+  .btn.solid { background: var(--pink); color: #fff; }
+  .btn.outline { border: 1.5px solid var(--pink); color: var(--pink); }
+  .url { font-size: 12.5px; color: var(--sub); margin-top: 6px; word-break: break-all; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
+  .toc a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .toc a:hover { color: var(--pink); }
+  section { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .box b.t { display: block; font-size: 14px; margin-bottom: 4px; }
+  ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13.5px; line-height: 19px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 11.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--sub); font-weight: 800; }
+  .tablewrap { overflow-x: auto; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding: 14px 2px 10px; scroll-snap-type: x mandatory; }
+  .shot { flex: 0 0 220px; scroll-snap-align: start; margin: 0; }
+  .shot img { width: 100%; display: block; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(16,24,40,.10); background: #fff; }
+  figcaption { margin-top: 8px; font-size: 12.5px; color: var(--sub); line-height: 18px; }
+  figcaption b { color: var(--ink); display: block; font-size: 13.5px; }
+  .note { border-left: 3px solid var(--pink); padding: 2px 0 2px 12px; margin: 10px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .chip.g { background: var(--gfill); color: var(--green); border: 1px solid rgba(2,122,72,.25); }
+  .chip.a { background: var(--afill); color: var(--amber); border: 1px solid rgba(181,71,8,.25); }
+  .chip.n { background: var(--soft); color: var(--sub); border: 1px solid var(--line); }
+  .quote { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  code { font-size: 12.5px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+  @media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } h1 { font-size: 24px; line-height: 30px; } }
+  .chip.r { background: #FEF3F2; color: #B42318; border: 1px solid rgba(180,35,24,.25); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.r { background: #2A1514; color: #F97066; } }
+  :root[data-theme="dark"] .chip.r { background: #2A1514; color: #F97066; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 22px; line-height: 28px; }
+  .kpi span { font-size: 12.5px; color: var(--sub); }
+  td.n { white-space: nowrap; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .req { counter-reset: r; list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; }
+  .req > li { counter-increment: r; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 10px 52px; position: relative; margin: 0; }
+  .req > li::before { content: counter(r); position: absolute; left: 16px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .req b.t { display: block; font-size: 15px; margin-bottom: 4px; }
+  .req ul { margin: 6px 0 4px; }
+  .split { border-left: 3px solid var(--ink); padding: 4px 0 4px 12px; margin: 12px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">REQUIREMENTS · JAPAN ON THE APP · 22 DEC 2026</p>
+  <h1>Japan: what the app needs, and what Trailix already has</h1>
+  <p class="lead">The app sells six countries today: Bali, Vietnam and Thailand are built and changed in the app, the Maldives has its own resort flow, and Mauritius and New Zealand end on a lead form. This page lists every screen a country needs, every data point each screen reads, what Bali, Vietnam and Thailand have, and what Trailix holds for Japan as of 21 December. The prototype has no Japan data at all, so every screen needs Japan added.</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>Complete</b><span>Japan's destination profile in Trailix (facts, 12 months, 6 bases, 12 FAQs, 45 photos)</span></div>
+    <div class="kpi"><b>6 of 6</b><span>base cities with full city profiles (only 5 of 156 cities have a photo)</span></div>
+    <div class="kpi"><b>185 · 207 · 174</b><span>tours, transfers and sights in Trailix (none rated yet)</span></div>
+    <div class="kpi"><b>0</b><span>day-plan templates, restaurants, shops, add-ons, travel times, and hotels linked to a city</span></div>
+  </div>
+
+  <nav class="toc">
+    <a href="#release">App requirements for this release</a><a href="#verdict">The short answer</a><a href="#pages">Pages Japan needs</a><a href="#dest">Destination data</a><a href="#city">City data</a><a href="#trip">Builder and itinerary data</a>
+    <a href="#japan">Japan-only needs</a><a href="#fixes">Trailix fixes</a><a href="#app">Where the app hard-codes countries</a><a href="#demand">What Japan sells today</a><a href="#questions">Open questions</a>
+  </nav>
+
+  <section id="release">
+    <h2>App requirements for this release</h2>
+    <p class="lead">Japan launches the way every live country works on the app today, without the in-app builder. A user can discover Japan, read its destination and city pages, send a Japan lead, and see the itinerary the seller makes for them, before and after booking.</p>
+    <p class="split"><b>Who does what.</b> Product fills all Japan content in Trailix (photos, text, itineraries, months, FAQs, cities). Tech shows that content on the app for Japan exactly as it does for the other countries. No Japan content should be typed into the app.</p>
+    <ol class="req">
+      <li><b class="t">Japan is listed as a destination</b>
+        <ul>
+          <li>Japan appears with its photo, name and flag 🇯🇵 everywhere the app lists countries: home destination cards, explore and search.</li>
+          <li>Tapping Japan opens the Japan destination page.</li>
+        </ul></li>
+      <li><b class="t">Destination page shows every section, as for other countries</b>
+        <ul>
+          <li>Each section another country shows is shown for Japan, filled from Trailix: hero and gallery, intro, vibes, places map, best time to visit, things to do, getting there (flights, airports, visa, currency), FAQs.</li>
+          <li>The itinerary rows are populated for Japan: ready-made itineraries, recent itineraries (recently booked trips), relaxed itineraries, and any other trip row other countries show.</li>
+          <li>Tapping an itinerary in these rows opens its itinerary detail page.</li>
+          <li>A section with no Japan data in Trailix is hidden, never shown empty or with another country's content.</li>
+        </ul></li>
+      <li><b class="t">City pages show every section, as for other countries</b>
+        <ul>
+          <li>The 6 Japan base cities (Tokyo, Osaka, Kyoto, Hakone, Fujikawaguchiko, Hiroshima) open from the destination page and the places map.</li>
+          <li>Each city page shows the same sections as other countries' city pages, filled from Trailix: photos, the honest bit, top things to do with map, when to go, real trips, how to reach, getting around, where to stay, where to eat, where to shop, pairs with, FAQs.</li>
+          <li>Same empty-section rule: hide it, never show another country's content.</li>
+        </ul></li>
+      <li><b class="t">A Japan lead can be created from the app</b>
+        <ul>
+          <li>Japan appears in the destination picker with its flag.</li>
+          <li>Choosing Japan opens the lead form (travellers, dates, nights, phone and OTP), like Mauritius and New Zealand. Japan does not go into the in-app itinerary builder in this release.</li>
+          <li>Submitting the form creates a lead with destination Japan in the CRM, and the lead reaches the Japan sales team.</li>
+          <li>The same applies when the lead form is opened from the Japan destination page, a city page or an itinerary.</li>
+        </ul></li>
+      <li><b class="t">The seller's itinerary is visible on the app</b>
+        <ul>
+          <li>When a seller creates a Japan itinerary for the user, it shows in My Plans and opens on the itinerary detail page.</li>
+          <li>The itinerary detail page shows every section it shows for other countries: at a glance, day plans, hotels, transfers, flights, consultant and cost breakdown.</li>
+          <li>Transfers between cities by train (bullet train, Fuji Excursion) show as train, not car.</li>
+          <li>Customise options (change hotel, change day plan) are hidden for Japan in this release, because Trailix has no Japan day-plan templates or city-linked hotels yet.</li>
+        </ul></li>
+      <li><b class="t">Booked trip details are populated for Japan</b>
+        <ul>
+          <li>A booked Japan trip opens on the booked trip details page with every section populated as for other countries: itinerary, hotels, flights, documents and payments.</li>
+          <li>The visa section shows Japan's visa (sticker visa via VFS) and its documents list. It must not fall back to Maldives content.</li>
+        </ul></li>
+    </ol>
+    <p class="note"><b>Out of scope for this release:</b> the in-app itinerary builder for Japan, and customising a Japan itinerary in the app. Both need the Trailix data listed under Builder and itinerary data below.</p>
+  </section>
+
+  <section id="verdict">
+    <h2>The short answer</h2>
+    <div class="grid2">
+      <div class="box"><b class="t">Ready now: Japan as a lead-form country</b>
+        <p class="muted">Like Mauritius and New Zealand. The home card, the destination page, the 6 city pages and the lead form can be filled from Trailix today. Two things to do first: make the visa facts agree, and hide or fill Where to eat and Where to shop.</p>
+      </div>
+      <div class="box"><b class="t">Not ready yet: Japan built in the app</b>
+        <p class="muted">Like Vietnam. Four things block it: no day-plan templates, hotels not linked to cities, no travel times, and no Japanese airports in the app's flight engine. The app also shows every transfer between cities as a car, and Japan moves by train.</p>
+      </div>
+    </div>
+    <p class="note">Suggested order: launch Japan as a lead-form country with its destination and city pages, fix the four blockers in Trailix, then turn on the in-app builder.</p>
+  </section>
+
+  <section id="pages">
+    <h2>Pages Japan needs</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Page</th><th>What it shows</th><th>Lead-form launch</th><th>In-app builder</th></tr>
+      <tr><td>Home, destination card</td><td>Photo, name, flag; from-price on older cards</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>Destination page</td><td>Hero and gallery, rating, intro, vibes, recently booked trips, places map, best time, trip rows, things to do, getting there (flights, airports, visa, currency), compare, FAQs, reviews</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>City pages (6 bases)</td><td>Photos, honest bit, top things to do with map, when to go, real trips, how to reach, getting around, where to stay, where to eat, where to shop, pairs with, FAQs</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>Lead form</td><td>Name, destination chip with flag, travellers, dates, nights, phone and OTP</td><td><span class="chip g">Needed</span></td><td>Replaced by the builder</td></tr>
+      <tr><td>Builder: travellers, dates, cities, activities, loader</td><td>Season and weather per month, nights rules, cities with crowd and tags, recommended routes, activities per city, loader reels</td><td>–</td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>Itinerary (seller-made)</td><td>At a glance, day plans and day options, transfers, hotels, flights, consultant, cost breakdown</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>Change hotel, hotel page, rooms</td><td>Hotels per city with photos, ratings, rooms, price difference</td><td>–</td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>Change day plan, activity detail</td><td>Day options from day-plan templates, ratings, photos</td><td>–</td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>Flights</td><td>Flights for your trip, steps per flight, booked together fares</td><td>–</td><td><span class="chip g">Needed</span></td></tr>
+      <tr><td>My Plans, booked trip, visa section</td><td>Plan card, booked trip, visa documents and status</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+    </table></div>
+  </section>
+
+  <section id="dest">
+    <h2>Destination data</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Data point</th><th>Where the app shows it</th><th>Bali, Vietnam, Thailand today</th><th>Japan in Trailix (21 Dec)</th><th>Status</th><th>What to do</th></tr>
+      <tr><td>Caption and description</td><td>Home card, destination page intro</td><td>Written per country</td><td>"Old temples and neon lights in a clean, safe country." plus a 39-word description</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Hero and gallery photos</td><td>Home card, destination hero, gallery</td><td>38 to 49 photos each</td><td>45 photos, hero set</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Vibes with photos</td><td>Destination page vibe windows</td><td>5 to 8 vibes</td><td>8 vibes (Seasonal colours, Ancient shrines, Fuji views, Neon nights, Street food, Theme parks, Pop culture, Hot springs), 3 to 6 photos each</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Months: season, weather, low and high °C, note</td><td>Best time band, travel dates step, city pages</td><td>12 of 12</td><td>12 of 12, with cherry blossom, Golden Week, rainy season and typhoon notes</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Ideal and default nights</td><td>Travel dates step (pre-fills nights)</td><td>Set per country</td><td>7 to 10 nights, pre-fills 7</td><td class='n'><span class="chip a">Partial</span></td><td>Add a minimum nights rule (the app warns below it). Suggest 5.</td></tr>
+      <tr><td>Bases (cities the app offers) with nights</td><td>Places map, cities step, recommended routes</td><td>7 to 11 bases</td><td>6: Tokyo 3 to 4N, Osaka 1 to 2N, Kyoto 2 to 3N, Hakone 2N, Fujikawaguchiko (day trip), Hiroshima 1 to 2N</td><td class='n'><span class="chip a">Partial</span></td><td>Decide if Fujikawaguchiko is a base or a day trip only (sold as an overnight in 5 deals). Nara, Nikko, Kamakura as day trips.</td></tr>
+      <tr><td>Flights from India</td><td>Getting there, compare, flights</td><td>Filled for Bali and Vietnam</td><td>6 routes: Delhi and Mumbai to Haneda and Narita, Bengaluru to Narita, Delhi to Kansai (from Feb 2027)</td><td class='n'><span class="chip a">Partial</span></td><td>The app offers 11 departure cities. Hyderabad, Chennai, Kolkata, Ahmedabad, Pune, Kochi, Jaipur, Indore have no route: add one-stop lines.</td></tr>
+      <tr><td>International airports</td><td>Getting there, flight legs</td><td>Filled</td><td>HND, NRT, KIX, NGO listed, each with "no line yet"</td><td class='n'><span class="chip a">Partial</span></td><td>Write the one line per airport (which cities it serves).</td></tr>
+      <tr><td>Visa for Indian passports</td><td>Getting there, compare, FAQs, booked trip visa section</td><td>Filled (e-visa or on arrival)</td><td>Sticker visa via VFS. The visa block says up to 30 days, about two weeks, about ₹1,300. The FAQ says up to 90 days, 5 to 7 working days.</td><td class='n'><span class="chip a">Partial</span></td><td>Make the two agree. Fill the short label and last-checked date. Add the documents checklist to the booked-trip visa section.</td></tr>
+      <tr><td>Currency</td><td>Getting there, FAQ</td><td>Rupiah, dong, baht with a conversion line</td><td>Only inside the FAQ (carry dollars, change to yen)</td><td class='n'><span class="chip a">Partial</span></td><td>Add a structured currency row: yen, ₹ rate, cash vs card note.</td></tr>
+      <tr><td>Common questions</td><td>Destination FAQ</td><td>5 to 12</td><td>12, including JR Pass, Fuji views, Disney, veg and Jain food, etiquette, safety</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Compare with</td><td>Compare band (two peers)</td><td>Two peers each</td><td>"Nothing to compare with yet"</td><td class='n'><span class="chip r">Missing</span></td><td>Pick two peers. Suggested: Vietnam and Thailand (price), or New Zealand (long haul).</td></tr>
+      <tr><td>Google rating and review cards</td><td>Title block, reviews band</td><td>Samples in the prototype; no destination has them in Trailix</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Add for every destination, Japan included.</td></tr>
+      <tr><td>Starting price per person</td><td>Home card, sticky bar, compare, trip rows</td><td>Hand-typed in the prototype</td><td>Not in the destination profile</td><td class='n'><span class="chip r">Missing</span></td><td>Set a from-price from sold Japan deals.</td></tr>
+      <tr><td>Real trips by real travellers</td><td>Home rail, destination and city pages</td><td>Built from sold itineraries</td><td>About 25 sold deals (to 18 Nov), 170 sold nights</td><td class='n'><span class="chip a">Partial</span></td><td>Enough for a small rail. Pick 6 to 10 sold trips with consent.</td></tr>
+      <tr><td>Traveller photos and videos</td><td>Traveller moments, day photos, real trips</td><td>15 per country in the prototype</td><td>3 submissions: 131 photos, 0 videos</td><td class='n'><span class="chip a">Partial</span></td><td>Collect more after trips; no videos yet.</td></tr>
+      <tr><td>Curated itineraries (trip rows)</td><td>Most loved, Relaxed, Under ₹X rows</td><td>9 to 16 per country</td><td>None as templates</td><td class='n'><span class="chip r">Missing</span></td><td>Write 6 to 8 Japan itineraries from the most sold routes.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="city">
+    <h2>City data (the 6 bases)</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Data point</th><th>Where the app shows it</th><th>Bali, Vietnam, Thailand today</th><th>Japan in Trailix (21 Dec)</th><th>Status</th><th>What to do</th></tr>
+      <tr><td>Tagline, description, coordinates</td><td>City page header, cities step</td><td>Filled for bases</td><td>All 6 bases filled; 34 of 156 cities have a tagline</td><td class='n'><span class="chip g">Ready</span></td><td>None for launch</td></tr>
+      <tr><td>Honest bit, positives, negatives</td><td>City page "…, honestly"</td><td>Filled for bases</td><td>Filled (Tokyo checked)</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Nights, crowd level, themes, tags</td><td>Cities step chips, route picker</td><td>Filled</td><td>Filled (Tokyo: 3 to 4N, gets busy, Culture, Nightlife, Family)</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>How to reach (from India and between cities)</td><td>City page</td><td>Filled</td><td>Filled: flight to HND, train to the city, train to Osaka and Kyoto, bus to Fuji</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Getting around</td><td>City page</td><td>Filled</td><td>Filled: subway with Suica, walking, taxis</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Where to stay: area, note, rooms to ask for, suggested hotels</td><td>City page</td><td>Filled</td><td>Filled, with 12 suggested hotels for Tokyo</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Months per city</td><td>City when to go</td><td>Filled</td><td>Filled for Tokyo</td><td class='n'><span class="chip g">Ready</span></td><td>Check the other 5 bases</td></tr>
+      <tr><td>City FAQs</td><td>City common questions</td><td>Filled</td><td>7 generated plus 9 extra for Tokyo</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>City photos</td><td>City hero, cities step, route picker</td><td>13 of 25 Vietnam cities, 27 of 85 Bali</td><td>5 of 156. Tokyo 7, Osaka 6, Kyoto 5, Hakone 3, Fujikawaguchiko 6, Hiroshima 0</td><td class='n'><span class="chip a">Partial</span></td><td>Photos for Hiroshima and the day-trip towns (Nara, Nikko, Kamakura).</td></tr>
+      <tr><td>Gallery photos (photos of the city's sights)</td><td>City gallery</td><td>Hanoi 12, Bangkok 11, Ubud 14</td><td>Tokyo 1, Hakone 2, the rest 0</td><td class='n'><span class="chip r">Missing</span></td><td>Add sight photos per base city.</td></tr>
+      <tr><td>City videos (landscape and portrait)</td><td>City hero, loader reels</td><td>Some Bali cities</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Not blocking. Add for Tokyo and Kyoto first.</td></tr>
+      <tr><td>Where to eat</td><td>City page restaurants with map pins</td><td>Bali 210, Vietnam 141, Thailand 70 restaurants</td><td>0 restaurants</td><td class='n'><span class="chip r">Missing</span></td><td>Add about 5 per base, with veg and Indian options marked. Or hide the section for Japan.</td></tr>
+      <tr><td>Where to shop</td><td>City page shops with map pins</td><td>Bali 17, Vietnam 20</td><td>0 shopping places</td><td class='n'><span class="chip r">Missing</span></td><td>Add about 3 per base (Nakamise, Nishiki, Shinsaibashi, Akihabara). Or hide the section.</td></tr>
+      <tr><td>Pairs with</td><td>City page "Travellers pair … with"</td><td>Filled</td><td>Filled (Tokyo pairs with Osaka, Kyoto, Fujikawaguchiko, Hakone)</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+    </table></div>
+  </section>
+
+  <section id="trip">
+    <h2>Builder and itinerary data</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Data point</th><th>Where the app shows it</th><th>Bali, Vietnam, Thailand today</th><th>Japan in Trailix (21 Dec)</th><th>Status</th><th>What to do</th></tr>
+      <tr><td>Sights (individual activities) with coordinates</td><td>Things to do, map pins, activities step</td><td>Hundreds per country</td><td>174 sights, 173 with a map pin, 3 to 7 photos each</td><td class='n'><span class="chip g">Ready</span></td><td>Fix city mapping (below)</td></tr>
+      <tr><td>Sight scores and ratings</td><td>Ratings on activity cards, day ratings</td><td>Scored for Bali, Vietnam, Thailand</td><td>All 174 "Unscored"</td><td class='n'><span class="chip r">Missing</span></td><td>Run the scoring; until then hide ratings for Japan.</td></tr>
+      <tr><td>Bookable tours</td><td>Day plans, activity detail</td><td>Vietnam 545, Thailand 444, Bali 1,382</td><td>185 (mostly tickets and passes: Osaka Amazing Pass, teamLab, USJ, Skytree, Mt Fuji and Kyoto day tours)</td><td class='n'><span class="chip g">Ready</span></td><td>None for launch</td></tr>
+      <tr><td>Tour reviews</td><td>Activity ratings and review counts</td><td>Hundreds of reviews in Bali, Vietnam, Thailand</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Collect after trips. Hide counts until there are 5 or more.</td></tr>
+      <tr><td>Leisure days</td><td>Free days in day plans</td><td>14 to 24</td><td>12</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Transfers</td><td>Transfer cards between and inside cities</td><td>159 to 208</td><td>207: airport transfers, bullet trains (Tokyo to Kyoto, Kyoto to Osaka), Fuji Excursion, Thunderbird</td><td class='n'><span class="chip g">Ready</span></td><td>The app must show trains, not cars (see Japan-only needs).</td></tr>
+      <tr><td>Day-plan templates (day combos)</td><td>Auto-built day plans, Change day plan options</td><td>Bali 19,419, Vietnam 5,836, Thailand 6,588</td><td>0. The recommender has no Japan</td><td class='n'><span class="chip r">Missing</span></td><td>Blocking for the in-app builder. Seed from the ~25 sold Japan itineraries plus hand-made combos per base.</td></tr>
+      <tr><td>Travel times between hotels, sights and stations</td><td>Day timing, "X min away"</td><td>Bali 2,070, Thailand 1,413, Vietnam 1,165 cached routes</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Run the routes job for the 6 bases (needs hotel to city mapping first).</td></tr>
+      <tr><td>Transit points</td><td>Flight legs, transfers, map</td><td>28 to 40</td><td>1,002 (61 airports, 47 train stations, 928 metro stations); 0 enriched</td><td class='n'><span class="chip a">Partial</span></td><td>Enrich the airports and main stations used by the bases.</td></tr>
+      <tr><td>Hotels with rooms</td><td>Stays, change hotel list, hotel page</td><td>Vietnam 36,413 in catalog, 562 sold</td><td>25,134 in catalog, 5,042 with rooms, 147 handpicked, 313 collection, 76 sold</td><td class='n'><span class="chip g">Ready</span></td><td>None for the catalog</td></tr>
+      <tr><td>Hotels linked to their city</td><td>Change hotel list per city, city "where to stay"</td><td>Vietnam cities show 3,584 hotels (Hanoi)</td><td>Every Japan city shows 0 hotels, although hotels carry the city name</td><td class='n'><span class="chip r">Missing</span></td><td>Blocking. Map hotels to city records (Tokyo, Osaka, Kyoto, Hakone, Fujikawaguchiko, Hiroshima).</td></tr>
+      <tr><td>Room details (size, beds, photos, view)</td><td>Hotel page rooms, room sheet</td><td>Filled from supplier</td><td>Filled (THE KNOT Tokyo: 23 rooms, sizes 14 to 21 m², 8 to 13 photos each)</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+      <tr><td>Room amenities, honest bit per hotel</td><td>Hotel page</td><td>Almost empty everywhere</td><td>Empty</td><td class='n'><span class="chip a">Partial</span></td><td>Same gap as other countries</td></tr>
+      <tr><td>Add-ons (visa, passes, SIM)</td><td>Add-ons on the itinerary, visa section</td><td>Vietnam 23, Bali 256</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Add: Japan visa assistance, JR Pass (optional), Suica, pocket wifi or eSIM, luggage forwarding.</td></tr>
+      <tr><td>Flight legs and fares</td><td>Flights section</td><td>Airports and fares in the flight engine</td><td>Airports exist as transit points; the app's flight engine has no Japanese airport</td><td class='n'><span class="chip r">Missing</span></td><td>Add HND, NRT, KIX, ITM, NGO, FUK, CTS, HIJ and Japan fare bands; allow into Tokyo, out of Osaka.</td></tr>
+      <tr><td>Travel consultants for Japan</td><td>Consultant card</td><td>Bali, Vietnam, Thailand teams</td><td>7 Japan sellers in the roster, 1 with an approved travel avatar (Nov)</td><td class='n'><span class="chip a">Partial</span></td><td>Approve avatars and profiles for the Japan team.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="japan">
+    <h2>Japan-only needs</h2>
+    <p class="muted">Things no current country needs, so neither the app nor Trailix has a place for them yet.</p>
+    <ul>
+      <li><b>Trains between cities.</b> The app shows every hop between cities as a car or van, and its route maths knows only car, flight and boat. Japan moves by bullet train (Tokyo to Kyoto 2h 15m), plus the Fuji Excursion and limited express trains. Trailix already sells these as transfers. The transfer card needs a train mode, train times and seat class (ordinary or Green Car).</li>
+      <li><b>Two airports for Tokyo, none for Kyoto.</b> Haneda and Narita both serve Tokyo; Kyoto uses Kansai or Itami. Flying into Tokyo and home from Osaka is the usual trip, so the flight legs must allow a different airport in and out.</li>
+      <li><b>JR Pass, Suica and city passes.</b> Most sold tours are passes (Osaka Amazing Pass, Tokyo Subway 48 and 72 hours, Kyoto bus pass). The FAQ says the JR Pass is usually not worth it. Decide whether passes are day activities or add-ons.</li>
+      <li><b>Luggage forwarding.</b> Trailix FAQs advise sending bags ahead (about ₹1,500 per bag). Worth an add-on.</li>
+      <li><b>Small rooms and ryokans.</b> City rooms are 14 to 20 m². The hotel page should say room size plainly. A ryokan or onsen night (Hakone) needs its own room type and meal note (kaiseki dinner).</li>
+      <li><b>Vegetarian and Jain food.</b> Dashi is in most dishes. Couples will ask; the FAQ answers it, and Where to eat should mark veg and Indian places.</li>
+      <li><b>Sticker visa with documents.</b> Not an e-visa or visa on arrival: bank statements, tax returns, a day-by-day plan with hotels. The booked-trip visa section today falls back to Maldives content.</li>
+      <li><b>Season spikes.</b> Cherry blossom (late March, early April), Golden Week (29 April to 5 May), autumn leaves (mid November to early December). These drive hotel prices and sell-outs; the dates step should say so.</li>
+      <li><b>Cash and yen.</b> Small places want cash; a currency line with a ₹ rate is needed.</li>
+    </ul>
+  </section>
+
+  <section id="fixes">
+    <h2>Trailix fixes found while checking</h2>
+    <ol>
+      <li><b>Hotels are not linked to cities.</b> Every Japan city shows 0 hotels, although 5,042 Japan hotels with rooms carry a city name (Tokyo, Osaka, Kyoto, Hakone, Fujikawaguchiko).</li>
+      <li><b>The visa facts disagree.</b> Visa block: up to 30 days, about two weeks, about ₹1,300. FAQ: up to 90 days, usually single entry, 5 to 7 working days.</li>
+      <li><b>Sights in the wrong city.</b> Senso-ji and Odaiba are filed under Urayasu (the Disney area). Lake Yamanaka and the Shibuya sumo show have no city.</li>
+      <li><b>All 174 sights are unscored.</b> Ratings on activity and day cards would be blank.</li>
+      <li><b>No restaurants, shopping places, add-ons or day combos</b> for Japan, and no cached travel times.</li>
+      <li><b>Airport lines are empty</b> ("no line yet" on HND, NRT, KIX, NGO), and 1,044 of 1,179 transit points are not enriched.</li>
+      <li><b>Compare with is empty</b>, and no destination has a Google rating or review cards.</li>
+    </ol>
+  </section>
+
+  <section id="app">
+    <h2>Where the app hard-codes countries</h2>
+    <p class="muted">For the engineering estimate. In the prototype these are hand-typed lists; in the real app most come from Trailix, but each list below decides whether Japan appears at all.</p>
+    <div class="tablewrap"><table>
+      <tr><th>What</th><th>Prototype file</th><th>Change for Japan</th></tr>
+      <tr><td>Home grid of six countries</td><td><code>data/homeV3Data.js</code> (<code>SIX</code>)</td><td>Add a seventh card; the copy "All six countries" changes</td></tr>
+      <tr><td>Which countries build in the app</td><td><code>pages/Build.jsx</code> and <code>pages/Plan.jsx</code> (<code>AUTO_ITINERARY_DESTS</code>)</td><td>Leave Japan out for the lead-form launch; add it for the builder</td></tr>
+      <tr><td>Destination pickers and flags</td><td><code>Build.jsx</code> (<code>PICK_DESTS</code>, <code>DEST_FLAGS</code>), <code>Plan.jsx</code> (<code>destNames</code>, <code>destFlags</code>)</td><td>Add Japan and 🇯🇵. Mauritius is also missing from the lead-form chips today.</td></tr>
+      <tr><td>Destination page content</td><td><code>data/destV7Data.js</code>, <code>data.js</code> (<code>destData</code>)</td><td>From Trailix</td></tr>
+      <tr><td>Nights, seasons, cities, coordinates</td><td><code>data/buildData.js</code> (<code>destMeta</code>, <code>destAreas</code>, <code>cityCoords</code>), <code>data/weatherData.js</code></td><td>From Trailix</td></tr>
+      <tr><td>City guides, food, shops, sights</td><td><code>data/regionGuide.js</code>, <code>regionFood.js</code>, <code>regionShops.js</code>, <code>sightCoords.js</code>, <code>activityLines.js</code></td><td>From Trailix</td></tr>
+      <tr><td>How to reach and transfer modes</td><td><code>data/regionReach.js</code>, <code>data/routeBuilder.js</code></td><td>Add rail with bullet-train speeds; today only car, flight and boat</td></tr>
+      <tr><td>Flights</td><td><code>data/flightData.js</code> (airlines, airports, city to airport, fare bands)</td><td>Add Japanese airports, JAL and ANA, a long-haul fare band, open-jaw</td></tr>
+      <tr><td>Journey map, compare versions, suggestions</td><td><code>components/JourneyMap.jsx</code>, <code>data/compareData.js</code>, <code>components/BetterTrip.jsx</code></td><td>Add Japan gateways and suggestions</td></tr>
+      <tr><td>Visa section on a booked trip</td><td><code>components/VisaSection.jsx</code></td><td>Stop the Maldives fallback; add Japan's documents</td></tr>
+      <tr><td>Cost breakdown</td><td><code>pages/ItineraryDetail.jsx</code></td><td>Confirm GST and TCS for Japan (the same as Bali, Vietnam, Thailand)</td></tr>
+    </table></div>
+  </section>
+
+  <section id="demand">
+    <h2>What Japan sells today</h2>
+    <ul>
+      <li>About 25 sold deals, all in the last 12 months (to 18 November). Trailix counts 170 sold nights and 1,246 quoted nights across Japan cities.</li>
+      <li>Where couples stay: Tokyo 61 sold nights, Osaka 52, Kyoto 34, Hakone 12, Fujikawaguchiko 5. Hiroshima 0, although it is a base.</li>
+      <li>Most quoted items: Osaka Amazing Pass (342 quotes), teamLab Biovortex Kyoto (243), Tokyo Subway 48 and 72 hour passes, Universal Studios Japan (196), Tokyo Skytree, the Mt Fuji and Hakone day tour (98).</li>
+      <li>Most quoted transfers: Osaka hotel to Kansai (181), bullet train Kyoto to Osaka (153), bullet train Tokyo to Kyoto (150), Haneda to Tokyo hotel (127).</li>
+      <li>Most sold hotels: APA Hotel Kayabacho Hatchobori (10), Vessel Inn Asakusa (8), Toyoko Inn Osaka Namba (7). Couples buy compact 3-star city hotels; 147 hotels are handpicked.</li>
+    </ul>
+    <p class="note">Booking figures come from earlier analysis of Postgres (to 18 November) and from Trailix counts on 21 December. Postgres and the BigQuery leads tables could not be refreshed today (Postgres did not resolve; the BigQuery leads tables stop in August).</p>
+  </section>
+
+  <section id="questions">
+    <h2>Open questions</h2>
+    <ol>
+      <li>Launch Japan as a lead-form country first, or wait for the in-app builder?</li>
+      <li>Is Fujikawaguchiko a base (one night) or only a day trip from Tokyo? Trailix says day trip; 5 sold deals stayed there.</li>
+      <li>Keep Hiroshima as a base with 0 sales and no photos, or replace it with Nara or Nikko as day trips?</li>
+      <li>Passes (JR, Suica, Osaka Amazing Pass): activities on a day, or add-ons?</li>
+      <li>Which visa facts are right: 30 or 90 days, two weeks or 5 to 7 working days?</li>
+      <li>For the six cities without non-stop flights, which hub do we show (Delhi, Singapore, Bangkok, Hong Kong)?</li>
+      <li>Show Where to eat and Where to shop as empty for Japan, or hide them until filled?</li>
+      <li>Do we need a ryokan night as a standard option in Hakone?</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>
