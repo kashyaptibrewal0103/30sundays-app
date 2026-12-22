@@ -43,7 +43,7 @@ export default function SimilarResorts({ mv, onOpen, onViewAll }) {
                   <ScoreChip score={r.booking} />
                 </div>
                 <span style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11.5, color: C.sub, whiteSpace: "nowrap", overflow: "hidden" }}>
-                  <TIcon size={12} color={C.inact} />{r.transfer.label}
+                  <TIcon size={12} color={C.inact} />{r.transfer.type === "seaplane" ? "Seaplane" : "Speedboat"}
                   <span style={{ color: C.inact }}>·</span>
                   <Utensils size={12} color={C.inact} />{MEALS[r.meal]}
                 </span>

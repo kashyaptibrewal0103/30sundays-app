@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronRight, Ship, Plane, Utensils, MapPin, Images, SlidersHorizontal, X as XIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, Ship, Plane, Utensils, MapPin, Images, SlidersHorizontal, Sparkles, X as XIcon } from "lucide-react";
 import { C } from "../../data";
 import { useDeals } from "../../data/deals";
-import { MV_RESORTS, mvPhotos, latestVersion, describeChanges, cheapestSplit, dateRange, fmtINR, MEALS } from "../../data/maldivesPlan";
+import { MV_RESORTS, mvPhotos, latestVersion, describeChanges, cheapestSplit, dateRange, fmtINR, MEALS, MEAL_COVERS } from "../../data/maldivesPlan";
 import CardReel from "../../components/CardReel";
 import { Stars, ScoreChip, FilterChip } from "../HotelListing";
 import { GoogleChip, PhotoGallery } from "../../components/maldives/mvKit";
@@ -12,8 +12,9 @@ import { GoogleChip, PhotoGallery } from "../../components/maldives/mvKit";
 //
 // The change-hotel screen, for the Maldives: every resort not already on the
 // plan, as the same card (photos with the dots under them, tap for the
-// gallery; name, stars and scores; where it is, the transfer and the meal
-// plan as that screen's icon lines; the price), with the same floating bar of
+// gallery; name, stars and scores; where it is; the meal plan and what it
+// covers; seaplane or speedboat and the amenities as chips, the same as the
+// options on the trip; the price), with the same floating bar of
 // quick filters at the bottom and one sheet for the rest and the sort. Tap a
 // resort for its page, choose a room split there, and add it.
 
@@ -31,6 +32,16 @@ const QUICK = [
   { key: "boat", label: "Speedboat", test: (r) => r.transfer.type === "speedboat" },
 ];
 const MEAL_FILTERS = ["ai", "fb", "hb"];
+
+// The same chip the resort options on the trip use: how you get there, then
+// the island's amenities.
+function Chip({ icon: Icon, children }) {
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 11.5, fontWeight: 500, color: C.head, whiteSpace: "nowrap", padding: "4px 9px", borderRadius: 999, background: C.bg }}>
+      <Icon size={12.5} color={C.sub} />{children}
+    </span>
+  );
+}
 
 function Fact({ icon: Icon, children }) {
   return (
@@ -105,16 +116,29 @@ export default function MaldivesAddResort() {
                   </button>
                 </CardReel>
                 <div style={{ padding: "10px 12px 11px", display: "flex", flexDirection: "column", gap: 7 }}>
-                  <p style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: C.head, lineHeight: 1.3 }}>{r.name}</p>
+                  <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
+                    <p style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 700, color: C.head, lineHeight: 1.3 }}>{r.name}</p>
+                    {/* The whole card opens the resort; the chevron says so. */}
+                    <span aria-hidden style={{ flexShrink: 0, width: 26, height: 26, borderRadius: "50%", background: C.bg, display: "grid", placeItems: "center", marginTop: -1 }}>
+                      <ChevronRight size={16} color={C.head} />
+                    </span>
+                  </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                     <Stars n={r.stars} />
                     <ScoreChip score={r.booking} />
                     <GoogleChip score={r.google} />
                   </div>
                   <Fact icon={MapPin}>{r.atoll}</Fact>
-                  <div style={{ display: "flex", gap: "5px 16px", flexWrap: "wrap" }}>
-                    <Fact icon={TIcon}>{r.transfer.label}</Fact>
-                    <Fact icon={Utensils}>{MEALS[r.meal]}</Fact>
+                  {/* The meal plan, and what it does and does not cover. */}
+                  <div data-testid={`mv-add-meal-${r.id}`} style={{ display: "flex", gap: 7, alignItems: "flex-start" }}>
+                    <Utensils size={13} color={C.sub} style={{ flexShrink: 0, marginTop: 3 }} />
+                    <p style={{ margin: 0, fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>
+                      <b style={{ color: C.head, fontWeight: 700 }}>{MEALS[r.meal]}</b>{MEAL_COVERS[r.meal] ? `: ${MEAL_COVERS[r.meal]}` : ""}
+                    </p>
+                  </div>
+                  <div data-testid={`mv-add-amenities-${r.id}`} style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                    <Chip icon={TIcon}>{r.transfer.type === "seaplane" ? "Seaplane" : "Speedboat"}</Chip>
+                    {(r.amenities || r.facts).map((f) => <Chip key={f} icon={Sparkles}>{f}</Chip>)}
                   </div>
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: `1px solid ${C.div}`, paddingTop: 9, marginTop: 1 }}>
                     <span>
@@ -122,7 +146,6 @@ export default function MaldivesAddResort() {
                       <span style={{ fontSize: 15, fontWeight: 700, color: C.head }}>{fmtINR(p.total)}</span>
                       <span style={{ fontSize: 11.5, color: C.sub }}> · {mv.nights} nights</span>
                     </span>
-                    <ChevronRight size={18} color={C.sub} style={{ flexShrink: 0 }} />
                   </div>
                 </div>
               </div>

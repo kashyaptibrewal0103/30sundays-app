@@ -1,6 +1,6 @@
-import { BedDouble, ChevronRight, Trash2, Utensils, Sparkles, Images, Clock } from "lucide-react";
+import { BedDouble, ChevronRight, Trash2, Utensils, Sparkles, Images, Clock, Ship, Plane } from "lucide-react";
 import { C } from "../../data";
-import { mvPhotos, splitRooms, fmtINR, MEALS } from "../../data/maldivesPlan";
+import { mvPhotos, splitRooms, fmtINR, MEALS, MEAL_COVERS, roomTags } from "../../data/maldivesPlan";
 import CardReel from "../CardReel";
 import { Stars, ScoreChip } from "../../pages/HotelListing";
 import { GoogleChip } from "./mvKit";
@@ -9,18 +9,22 @@ import { GoogleChip } from "./mvKit";
 //
 // Built like a card on the change-hotel screen: photos you swipe with the dots
 // under them (tap one for the gallery), the name, stars and scores the way
-// that screen shows them, a few facts, two lines about the place. Then what is
-// particular to a Maldives option: the rooms and their nights, and the price.
-// The whole card opens the resort.
+// that screen shows them. Then the meal plan with what it covers, how you get
+// there (seaplane or speedboat) and the island's amenities,
+// then the rooms on this trip in a panel of their own, and the price. The
+// whole card opens the resort; a chevron by the name says so.
 export default function MvOptionCard({ option, onOpen, onRooms, onRemove, onGallery }) {
   const { p } = option;
   const r = p.resort;
   const photos = mvPhotos(r);
-  const Fact = ({ icon: Icon, children }) => (
-    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 12, color: C.sub, whiteSpace: "nowrap" }}>
-      <Icon size={12.5} color={C.inact} />{children}
+  const meal = option.meal || r.meal;
+  const Chip = ({ icon: Icon, children }) => (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 5, flexShrink: 0, fontSize: 11.5, fontWeight: 500, color: C.head, whiteSpace: "nowrap", padding: "4px 9px", borderRadius: 999, background: C.bg }}>
+      <Icon size={12.5} color={C.sub} />{children}
     </span>
   );
+  const TransferIcon = r.transfer?.type === "seaplane" ? Plane : Ship;
+  const transferWord = r.transfer?.type === "seaplane" ? "Seaplane" : r.transfer ? "Speedboat" : null;
 
   return (
     <div data-testid={`mv-option-${r.id}`} onClick={onOpen} role="button"
@@ -36,9 +40,9 @@ export default function MvOptionCard({ option, onOpen, onRooms, onRemove, onGall
       <div style={{ padding: "10px 12px 0", display: "flex", flexDirection: "column", gap: 7 }}>
         <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
           <p style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 700, color: C.head, lineHeight: 1.3 }}>{r.name}</p>
-          {/* Said in words, not only an arrow: the card opens the resort's page. */}
-          <span data-testid={`mv-view-${r.id}`} style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 1, fontSize: 12.5, fontWeight: 700, color: C.p600, whiteSpace: "nowrap" }}>
-            View details <ChevronRight size={15} color={C.p600} />
+          {/* The whole card opens the resort's page; the chevron says so. */}
+          <span data-testid={`mv-view-${r.id}`} aria-hidden style={{ flexShrink: 0, width: 26, height: 26, borderRadius: "50%", background: C.bg, display: "grid", placeItems: "center", marginTop: -1 }}>
+            <ChevronRight size={16} color={C.head} />
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -46,22 +50,40 @@ export default function MvOptionCard({ option, onOpen, onRooms, onRemove, onGall
           <ScoreChip score={r.booking} />
           <GoogleChip score={r.google} />
         </div>
-        <div style={{ display: "flex", gap: "5px 16px", flexWrap: "wrap" }}>
-          <Fact icon={Utensils}>{MEALS[option.meal || r.meal]}</Fact>
-          {r.facts.slice(0, 2).map((f) => <Fact key={f} icon={Sparkles}>{f}</Fact>)}
+        {/* The meal plan, and what it does and does not cover. */}
+        <div data-testid={`mv-meal-${r.id}`} style={{ display: "flex", gap: 7, alignItems: "flex-start" }}>
+          <Utensils size={13} color={C.sub} style={{ flexShrink: 0, marginTop: 3 }} />
+          <p style={{ margin: 0, fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>
+            <b style={{ color: C.head, fontWeight: 700 }}>{MEALS[meal]}</b>{MEAL_COVERS[meal] ? `: ${MEAL_COVERS[meal]}` : ""}
+          </p>
         </div>
-        <p style={{ margin: 0, fontSize: 12.5, color: C.sub, lineHeight: "18px", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{r.blurb}</p>
+        {/* How you get there, then the island's amenities, as plain chips. */}
+        <div data-testid={`mv-amenities-${r.id}`} style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          {transferWord && <Chip icon={TransferIcon}>{transferWord}</Chip>}
+          {(r.amenities || r.facts).map((f) => <Chip key={f} icon={Sparkles}>{f}</Chip>)}
+        </div>
       </div>
 
-      <div style={{ margin: "10px 12px 0", paddingTop: 9, borderTop: `1px solid ${C.bg}` }}>
-        <p style={{ margin: "0 0 4px", fontSize: 11, fontWeight: 800, letterSpacing: ".5px", color: C.sub }}>YOUR ROOMS</p>
-        {splitRooms(r, option.split).map(({ room, nights }) => (
-          <div key={room.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0" }}>
-            <img src={room.images[0]} alt="" style={{ width: 44, height: 44, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
-            <span style={{ flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: 600, color: C.head, lineHeight: "18px" }}>{room.name}</span>
-            <span style={{ fontSize: 13, fontWeight: 700, color: C.sub, flexShrink: 0 }}>{nights}N</span>
-          </div>
-        ))}
+      {/* The rooms on this trip, in a panel of their own so they read as
+          the part that is yours. Each room says in brackets whether it gets
+          the sunset and whether it has its own pool. */}
+      <div data-testid={`mv-yourrooms-${r.id}`} style={{ margin: "12px 12px 0", padding: "10px 11px 8px", borderRadius: 12, border: `1px solid ${C.div}`, background: "#FAFAFB" }}>
+        <p style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 800, letterSpacing: ".4px", color: C.head }}>
+          <BedDouble size={14} color={C.head} /> YOUR ROOMS
+        </p>
+        {splitRooms(r, option.split).map(({ room, nights }) => {
+          const tags = roomTags(room);
+          return (
+            <div key={room.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0" }}>
+              <img src={room.images[0]} alt="" style={{ width: 46, height: 46, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
+              <span style={{ flex: 1, minWidth: 0, lineHeight: "18px" }}>
+                <span style={{ fontSize: 13.5, fontWeight: 700, color: C.head }}>{room.name}</span>
+                {tags.length > 0 && <span data-testid="mv-room-tags" style={{ fontSize: 12.5, fontWeight: 500, color: C.sub }}> ({tags.join(", ")})</span>}
+              </span>
+              <span style={{ fontSize: 13, fontWeight: 800, color: C.head, flexShrink: 0, background: C.white, border: `1px solid ${C.div}`, borderRadius: 8, padding: "2px 8px" }}>{nights}N</span>
+            </div>
+          );
+        })}
         {!p.priced && (
           <p style={{ margin: "6px 0 0", display: "flex", gap: 6, fontSize: 12, color: C.wText, lineHeight: "17px" }}>
             <Clock size={13} style={{ flexShrink: 0, marginTop: 2 }} />

@@ -29,9 +29,20 @@ export const MEAL_COVERS = {
   hb: "Breakfast and dinner every day. Lunch and drinks are extra.",
   fb: "All three meals, with soft drinks at meals. Alcohol is extra.",
   fbp: "All three meals and a set list of drinks, some alcohol included.",
-  ai: "All meals, snacks, and house drinks all day, alcohol included.",
+  ai: "All meals, snacks and house drinks all day, alcohol included.",
   aip: "Everything in all inclusive, plus premium drinks and the minibar.",
 };
+
+// ─── A room, said with what it looks out on ───
+// Whether the room gets the sunset, and its own pool or jacuzzi if it has
+// one, go in brackets after the name: "Water Villa (Sunset view, Private pool)".
+export function roomTags(room) {
+  const a = room.amenities || [];
+  const pool = a.includes("Private pool") ? "Private pool"
+    : a.includes("Plunge pool") ? "Plunge pool"
+    : a.some((x) => /jacuzzi/i.test(x)) ? "Jacuzzi" : null;
+  return [room.sunset == null ? null : room.sunset ? "Sunset view" : "No sunset view", pool].filter(Boolean);
+}
 
 const TRANSFER = {
   speedboat: (min) => ({ type: "speedboat", label: `Speedboat · ${min} min`, minutes: min }),
@@ -62,6 +73,8 @@ export const MV_RESORTS = [
     google: 4.5, gCount: 2140, booking: 8.9, bCount: 1310,
     photos: [30, 36, 33, 14, 47, 12, 15],
     facts: ["Infinity pool", "Spa", "Water sports"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Infinity pool", "Spa", "Gym", "Minibar", "Water sports"],
     tags: ["All inclusive", "Close to the airport", "Lively"],
     blurb: "A big, bright island twenty minutes from Malé. All inclusive, a long pool, and the easiest way into the Maldives.",
     about: "OBLU Xperience Ailafushi sits on a long, narrow island in North Malé Atoll, twenty minutes by speedboat from the airport. Its beach villas line the lagoon side and the water villas run out on a jetty to the east, so most rooms get a sunrise. Every stay is all inclusive, and the drinks list runs from breakfast to midnight.",
@@ -73,8 +86,8 @@ export const MV_RESORTS = [
       { icon: "fish", title: "The house reef is ordinary", body: "Good for a first snorkel, not for divers. The resort runs a boat to a better reef twice a day." },
     ],
     rooms: [
-      { id: "beach", name: "Beach Villa", short: "Steps from the sand, with an outdoor shower.", size: 62, sleeps: 3, view: "Beach view", perNight: 45000, images: [IMG(15), IMG(50)], amenities: ["King bed", "Outdoor shower", "Private deck", "Minibar", "Rain shower"] },
-      { id: "water", name: "Water Villa", short: "Over the lagoon, with a ladder into the sea.", size: 70, sleeps: 3, view: "Lagoon view", perNight: 58500, minNights: 2, images: [IMG(12), IMG(47)], amenities: ["King bed", "Sea ladder", "Glass floor panel", "Sun deck", "Bathtub"] },
+      { id: "beach", name: "Beach Villa", sunset: true, short: "Steps from the sand, with an outdoor shower.", size: 62, sleeps: 3, view: "Beach view", perNight: 45000, images: [IMG(15), IMG(50)], amenities: ["King bed", "Outdoor shower", "Private deck", "Minibar", "Rain shower"] },
+      { id: "water", name: "Water Villa", sunset: false, short: "Over the lagoon, with a ladder into the sea.", size: 70, sleeps: 3, view: "Lagoon view", perNight: 58500, minNights: 2, images: [IMG(12), IMG(47)], amenities: ["King bed", "Sea ladder", "Glass floor panel", "Sun deck", "Bathtub"] },
     ],
   },
   {
@@ -84,6 +97,8 @@ export const MV_RESORTS = [
     google: 4.6, gCount: 980, booking: 9.0, bCount: 640,
     photos: [9, 200, 53, 35, 31, 25],
     facts: ["Water park", "Spa", "Kids club"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Water park", "Pool", "Spa", "Kids club", "Minibar"],
     tags: ["All inclusive", "New", "Family friendly"],
     blurb: "A new, playful resort built around a lagoon, fifteen minutes from Malé. All inclusive, with a water park for the morning.",
     about: "Centara Mirage opened in 2023 on a reclaimed island in North Malé Atoll. The overwater villas curve round a shallow lagoon and face the sunrise, and the beachfront rooms have open-air baths in a walled garden. It is all inclusive, with five restaurants and a small water park.",
@@ -95,8 +110,8 @@ export const MV_RESORTS = [
       { icon: "users", title: "Families come for the water park", body: "Mornings near the pools can be loud in school holidays. The adults' pool is at the far end." },
     ],
     rooms: [
-      { id: "beachfront", name: "Beachfront Room with Open-air Bath", short: "On the sand, with a bath in a walled garden.", size: 58, sleeps: 3, view: "Beach view", perNight: 41000, images: [IMG(200), IMG(53)], amenities: ["King bed", "Open-air bathtub", "Garden", "Minibar", "Coffee machine"] },
-      { id: "overwater", name: "Overwater Sunrise Villa with Jacuzzi", short: "Over the lagoon, with a jacuzzi on the deck.", size: 74, sleeps: 3, view: "Sunrise view", perNight: 62000, minNights: 2, images: [IMG(35), IMG(31)], amenities: ["King bed", "Deck jacuzzi", "Sea ladder", "Sun loungers", "Bathtub"] },
+      { id: "beachfront", name: "Beachfront Room with Open-air Bath", sunset: true, short: "On the sand, with a bath in a walled garden.", size: 58, sleeps: 3, view: "Beach view", perNight: 41000, images: [IMG(200), IMG(53)], amenities: ["King bed", "Open-air bathtub", "Garden", "Minibar", "Coffee machine"] },
+      { id: "overwater", name: "Overwater Sunrise Villa with Jacuzzi", sunset: false, short: "Over the lagoon, with a jacuzzi on the deck.", size: 74, sleeps: 3, view: "Sunrise view", perNight: 62000, minNights: 2, images: [IMG(35), IMG(31)], amenities: ["King bed", "Deck jacuzzi", "Sea ladder", "Sun loungers", "Bathtub"] },
     ],
   },
   {
@@ -106,6 +121,8 @@ export const MV_RESORTS = [
     google: 4.6, gCount: 892, booking: 9.0, bCount: 412,
     photos: [11, 3, 24, 22, 17, 54],
     facts: ["House reef", "Dive centre", "Spa"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Pool", "Spa", "Dive centre", "Minibar"],
     tags: ["Quiet", "Great reef", "Indian food"],
     blurb: "A small island with about 40 villas and one of the best house reefs near Malé. Quiet, warm and good value.",
     about: "Cocogiri is a compact island in the untouched Vaavu Atoll, seventy minutes by speedboat from the airport. With around forty villas, it never feels full. The reef starts a few metres off the beach, and the dive centre is one of the best regarded in the atoll. Full board is included, and the kitchen cooks Indian food on request.",
@@ -117,8 +134,8 @@ export const MV_RESORTS = [
       { icon: "sparkles", title: "Simple rooms", body: "Clean and comfortable, but not new. You come here for the island, not the interiors." },
     ],
     rooms: [
-      { id: "beach", name: "Beach Villa", short: "A few steps from the water, shaded by palms.", size: 55, sleeps: 3, view: "Beach view", perNight: 34000, images: [IMG(13), IMG(23)], amenities: ["King bed", "Private terrace", "Outdoor shower", "Minibar"] },
-      { id: "water", name: "Water Villa", short: "On stilts over the reef, with a sea ladder.", size: 60, sleeps: 2, view: "Ocean view", perNight: 42500, minNights: 2, images: [IMG(54), IMG(224)], amenities: ["King bed", "Sea ladder", "Sun deck", "Bathtub"] },
+      { id: "beach", name: "Beach Villa", sunset: true, short: "A few steps from the water, shaded by palms.", size: 55, sleeps: 3, view: "Beach view", perNight: 34000, images: [IMG(13), IMG(23)], amenities: ["King bed", "Private terrace", "Outdoor shower", "Minibar"] },
+      { id: "water", name: "Water Villa", sunset: true, short: "On stilts over the reef, with a sea ladder.", size: 60, sleeps: 2, view: "Ocean view", perNight: 42500, minNights: 2, images: [IMG(54), IMG(224)], amenities: ["King bed", "Sea ladder", "Sun deck", "Bathtub"] },
     ],
   },
   {
@@ -128,6 +145,8 @@ export const MV_RESORTS = [
     google: 4.6, gCount: 1530, booking: 9.1, bCount: 870,
     photos: [21, 16, 18, 343, 37],
     facts: ["Adults only", "Spa", "Overwater pool"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Overwater pool", "Spa", "Gym", "Minibar"],
     tags: ["Adults only", "Quiet", "Overwater only"],
     blurb: "Adults only, overwater only. Thirty minutes from Malé, with Indian chefs on the team.",
     about: "Anantara Veli is an adults-only island in South Malé Atoll, thirty minutes by speedboat from the airport. Every room is over the water. It shares a lagoon with two sister resorts, so you can eat at their restaurants too.",
@@ -138,8 +157,8 @@ export const MV_RESORTS = [
       { icon: "wallet", title: "Half board is the base", body: "Lunch is extra. Most couples add full board, which is the better deal." },
     ],
     rooms: [
-      { id: "deluxe", name: "Deluxe Overwater Bungalow", short: "Over the lagoon, with a deck and a sea ladder.", size: 58, sleeps: 2, view: "Lagoon view", perNight: 41000, images: [IMG(34), IMG(32)], amenities: ["King bed", "Sea ladder", "Bathtub", "Sun deck"] },
-      { id: "pool", name: "Overwater Pool Bungalow", short: "The same, with a plunge pool on the deck.", size: 69, sleeps: 2, view: "Ocean view", perNight: 50500, minNights: 2, images: [IMG(134), IMG(36)], amenities: ["King bed", "Plunge pool", "Sea ladder", "Bathtub"] },
+      { id: "deluxe", name: "Deluxe Overwater Bungalow", sunset: false, short: "Over the lagoon, with a deck and a sea ladder.", size: 58, sleeps: 2, view: "Lagoon view", perNight: 41000, images: [IMG(34), IMG(32)], amenities: ["King bed", "Sea ladder", "Bathtub", "Sun deck"] },
+      { id: "pool", name: "Overwater Pool Bungalow", sunset: true, short: "The same, with a plunge pool on the deck.", size: 69, sleeps: 2, view: "Ocean view", perNight: 50500, minNights: 2, images: [IMG(134), IMG(36)], amenities: ["King bed", "Plunge pool", "Sea ladder", "Bathtub"] },
     ],
   },
   {
@@ -149,6 +168,8 @@ export const MV_RESORTS = [
     google: 4.5, gCount: 1210, booking: 8.8, bCount: 690,
     photos: [26, 28, 19, 29, 250],
     facts: ["Long beach", "Spa", "Whale sharks nearby"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Pool", "Spa", "Dive centre", "Kids club", "Minibar"],
     tags: ["Seaplane", "Indian food", "Good value"],
     blurb: "A seaplane resort at a sensible price. Big suites, a long white beach and an Indian chef.",
     about: "Centara Grand sits in South Ari Atoll, a 25 minute seaplane ride from Malé. The suites are larger than most at this price, the beach wraps round half the island, and South Ari is where whale sharks are seen all year.",
@@ -159,8 +180,8 @@ export const MV_RESORTS = [
       { icon: "clock", title: "Daylight flights only", body: "If your flight lands after 3 pm, plan a night near Malé. Your consultant will add it." },
     ],
     rooms: [
-      { id: "beach", name: "Beach Suite", short: "A large suite opening straight onto the sand.", size: 84, sleeps: 3, view: "Beach view", perNight: 43000, images: [IMG(50), IMG(13)], amenities: ["King bed", "Living area", "Outdoor shower", "Bathtub"] },
-      { id: "water", name: "Overwater Suite", short: "Over the lagoon, with a big sun deck.", size: 90, sleeps: 3, view: "Ocean view", perNight: 57000, minNights: 2, images: [IMG(224), IMG(47)], amenities: ["King bed", "Sea ladder", "Sun deck", "Bathtub"] },
+      { id: "beach", name: "Beach Suite", sunset: true, short: "A large suite opening straight onto the sand.", size: 84, sleeps: 3, view: "Beach view", perNight: 43000, images: [IMG(50), IMG(13)], amenities: ["King bed", "Living area", "Outdoor shower", "Bathtub"] },
+      { id: "water", name: "Overwater Suite", sunset: true, short: "Over the lagoon, with a big sun deck.", size: 90, sleeps: 3, view: "Ocean view", perNight: 57000, minNights: 2, images: [IMG(224), IMG(47)], amenities: ["King bed", "Sea ladder", "Sun deck", "Bathtub"] },
     ],
   },
   {
@@ -170,6 +191,8 @@ export const MV_RESORTS = [
     google: 4.7, gCount: 1890, booking: 9.2, bCount: 1120,
     photos: [32, 40, 48, 20, 10],
     facts: ["Private pools", "Underwater dining", "Spa"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Pool", "Spa", "Underwater restaurant", "Kids club", "Minibar"],
     tags: ["All inclusive", "Private pools", "Indian food"],
     blurb: "Every villa has its own pool, and the all inclusive plan includes a dinner under the sea.",
     about: "OZEN LIFE MAADHOO is in South Malé Atoll, 35 minutes by speedboat. Every villa, on the beach or over the water, has a private pool. The all inclusive plan covers fine dining, including one dinner at the underwater restaurant.",
@@ -180,8 +203,8 @@ export const MV_RESORTS = [
       { icon: "calendar", title: "Book the underwater dinner early", body: "There is one sitting a night and it fills up weeks ahead." },
     ],
     rooms: [
-      { id: "earth", name: "Earth Villa with Pool", short: "On the beach, with a pool in the garden.", size: 120, sleeps: 3, view: "Beach view", perNight: 57000, images: [IMG(53), IMG(200)], amenities: ["King bed", "Private pool", "Garden", "Outdoor shower"] },
-      { id: "wind", name: "Wind Villa with Pool", short: "Over the water, with a pool on the deck.", size: 135, sleeps: 3, view: "Ocean view", perNight: 76000, minNights: 2, images: [IMG(134), IMG(35)], amenities: ["King bed", "Private pool", "Sea ladder", "Bathtub"] },
+      { id: "earth", name: "Earth Villa with Pool", sunset: false, short: "On the beach, with a pool in the garden.", size: 120, sleeps: 3, view: "Beach view", perNight: 57000, images: [IMG(53), IMG(200)], amenities: ["King bed", "Private pool", "Garden", "Outdoor shower"] },
+      { id: "wind", name: "Wind Villa with Pool", sunset: true, short: "Over the water, with a pool on the deck.", size: 135, sleeps: 3, view: "Ocean view", perNight: 76000, minNights: 2, images: [IMG(134), IMG(35)], amenities: ["King bed", "Private pool", "Sea ladder", "Bathtub"] },
     ],
   },
   {
@@ -191,6 +214,8 @@ export const MV_RESORTS = [
     google: 4.8, gCount: 1460, booking: 9.4, bCount: 520,
     photos: [23, 6, 100, 267, 126],
     facts: ["Observatory", "Open-air cinema", "Spa"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Pool", "Spa", "Open-air cinema", "Observatory", "Minibar"],
     tags: ["Seaplane", "Ultra luxury", "Barefoot"],
     blurb: "Barefoot luxury in a UNESCO biosphere. Huge villas, an observatory and an open-air cinema.",
     about: "Soneva Fushi is a jungle island in Baa Atoll, a UNESCO biosphere reserve, thirty minutes by seaplane. Shoes come off on arrival. The villas are among the largest in the country, and the island has an observatory, an open-air cinema and a chocolate room.",
@@ -201,9 +226,9 @@ export const MV_RESORTS = [
       { icon: "wallet", title: "Extras add up", body: "Excursions and the spa are priced at the top end. Budget for them." },
     ],
     rooms: [
-      { id: "beachpool", name: "Beach Villa with Pool", short: "A private villa in the jungle, opening onto the beach.", size: 240, sleeps: 3, view: "Beach view", perNight: 88000, images: [IMG(15), IMG(200)], amenities: ["King bed", "Private pool", "Bicycle", "Outdoor bath"] },
-      { id: "water", name: "Water Retreat", short: "Over the lagoon, with a water slide off the deck.", size: 210, sleeps: 3, view: "Lagoon view", perNight: 104000, minNights: 2, images: [IMG(343), IMG(12)], amenities: ["King bed", "Water slide", "Private pool", "Sun deck"] },
-      { id: "jungle", name: "Jungle Reserve", short: "Deep in the trees, two floors and a pool.", size: 360, sleeps: 4, view: "Jungle view", perNight: 116000, minNights: 2, images: [IMG(16), IMG(23)], amenities: ["King bed", "Private pool", "Two floors", "Butler"] },
+      { id: "beachpool", name: "Beach Villa with Pool", sunset: true, short: "A private villa in the jungle, opening onto the beach.", size: 240, sleeps: 3, view: "Beach view", perNight: 88000, images: [IMG(15), IMG(200)], amenities: ["King bed", "Private pool", "Bicycle", "Outdoor bath"] },
+      { id: "water", name: "Water Retreat", sunset: true, short: "Over the lagoon, with a water slide off the deck.", size: 210, sleeps: 3, view: "Lagoon view", perNight: 104000, minNights: 2, images: [IMG(343), IMG(12)], amenities: ["King bed", "Water slide", "Private pool", "Sun deck"] },
+      { id: "jungle", name: "Jungle Reserve", sunset: false, short: "Deep in the trees, two floors and a pool.", size: 360, sleeps: 4, view: "Jungle view", perNight: 116000, minNights: 2, images: [IMG(16), IMG(23)], amenities: ["King bed", "Private pool", "Two floors", "Butler"] },
     ],
   },
   {
@@ -213,6 +238,8 @@ export const MV_RESORTS = [
     google: 4.9, gCount: 2010, booking: 9.5, bCount: 780,
     photos: [31, 29, 37, 40, 250],
     facts: ["Butler service", "Overwater spa", "Whale Bar"],
+    // What the island has, as amenities. Not places nearby or things to see.
+    amenities: ["Infinity pool", "Overwater spa", "Gym", "Butler service", "Minibar"],
     tags: ["Seaplane", "Ultra luxury", "Butler"],
     blurb: "A butler for every villa and a whale-shaped library over the lagoon. The Maldives at its most polished.",
     about: "The St. Regis Vommuli sits in Dhaalu Atoll, 45 minutes by seaplane. Every villa has a pool and a butler, and the restaurants are among the best in the country, including the overwater Orientale and the Whale Bar.",
@@ -223,8 +250,8 @@ export const MV_RESORTS = [
       { icon: "clock", title: "Daylight seaplanes only", body: "Land after 3 pm and you need a night near Malé. Your consultant will add it." },
     ],
     rooms: [
-      { id: "garden", name: "Garden Villa with Pool", short: "Among the trees, a minute from the beach.", size: 155, sleeps: 3, view: "Garden view", perNight: 118000, images: [IMG(21), IMG(13)], amenities: ["King bed", "Private pool", "Butler", "Outdoor shower"] },
-      { id: "overwater", name: "Overwater Villa with Pool", short: "Over the lagoon, with a pool and a sea ladder.", size: 155, sleeps: 3, view: "Ocean view", perNight: 152000, minNights: 2, images: [IMG(47), IMG(134)], amenities: ["King bed", "Private pool", "Butler", "Sea ladder"] },
+      { id: "garden", name: "Garden Villa with Pool", sunset: false, short: "Among the trees, a minute from the beach.", size: 155, sleeps: 3, view: "Garden view", perNight: 118000, images: [IMG(21), IMG(13)], amenities: ["King bed", "Private pool", "Butler", "Outdoor shower"] },
+      { id: "overwater", name: "Overwater Villa with Pool", sunset: true, short: "Over the lagoon, with a pool and a sea ladder.", size: 155, sleeps: 3, view: "Ocean view", perNight: 152000, minNights: 2, images: [IMG(47), IMG(134)], amenities: ["King bed", "Private pool", "Butler", "Sea ladder"] },
     ],
   },
 ];
