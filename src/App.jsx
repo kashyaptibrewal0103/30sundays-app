@@ -32,6 +32,7 @@ import MaldivesResortPage from "./pages/maldives/MaldivesResortPage";
 import MaldivesAddResort from "./pages/maldives/MaldivesAddResort";
 import MaldivesPrototype from "./pages/maldives/MaldivesPrototype";
 import RoomsPrototype from "./pages/RoomsPrototype";
+import LoadingLooks from "./pages/LoadingLooks";
 import FlightsDemo from "./pages/FlightsDemo";
 import MvItineraryGate from "./components/maldives/MvItineraryGate";
 import Listing from "./pages/Listing";
@@ -169,6 +170,8 @@ function AppContent({ userState, setUserState, otpVerified, setOtpVerified, lead
   if (pathname === "/maldives-prototype") return <MaldivesPrototype />;
   // Rooms for any party, the same way: every screen on one page.
   if (pathname === "/rooms-prototype") return <RoomsPrototype />;
+  // Five looks for the wait on the trip ideas, side by side.
+  if (pathname === "/loading-looks") return <LoadingLooks />;
 
   if (pathname === "/lab" || (LAB_VARIANT && pathname === "/")) {
     return (

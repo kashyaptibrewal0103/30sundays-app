@@ -2539,7 +2539,20 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
       {wizardEditable && (
         <>
           <Divider />
-          <BetterTrip dest={it.dest} route={tripRoute} onPick={(card) => setTripChange(reviewTripChange("route", card.route, tripStart))} />
+          <BetterTrip
+            dest={it.dest}
+            route={tripRoute}
+            onPick={(card) => setTripChange(reviewTripChange("route", card.route, tripStart))}
+            // The ideas take 20 to 30 seconds in the app, so the prototype
+            // waits 25 the first time a trip opens in a visit, then keeps
+            // them. ?btload=N sets the wait every time (0: none);
+            // ?btfail=relaxed (or all) fails a row once; ?btlook= picks
+            // another look (route, map, scene, photo).
+            loadMs={params.has("btload") ? Number(params.get("btload")) * 1000 || null : 25000}
+            cacheKey={params.has("btload") ? null : `30s_bt_${dealId || id}_${versionId || ""}_${tripRoute.map((r) => `${r.city}${r.n}`).join("-")}`}
+            failKey={params.get("btfail")}
+            look={params.get("btlook") || "deal"}
+          />
         </>
       )}
 
