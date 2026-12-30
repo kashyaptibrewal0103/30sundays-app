@@ -25,7 +25,7 @@ const hashStr = (s) => { let h = 0; for (let i = 0; i < (s || "").length; i++) h
 const PAD = 16;
 const SLATE = "#475467";        // neutral diff accent (never coral)
 const SLATE_BG = "#F2F4F7";
-const destFlags = { Thailand: "🇹🇭", Vietnam: "🇻🇳", Bali: "🇮🇩", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿", Mauritius: "🇲🇺" };
+const destFlags = { Thailand: "🇹🇭", Vietnam: "🇻🇳", Bali: "🇮🇩", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿", Mauritius: "🇲🇺", Japan: "🇯🇵", Singapore: "🇸🇬" };
 
 const inr = (n) => `₹${Math.round(n || 0).toLocaleString("en-IN")}`;
 const signed = (n) => `${n > 0 ? "+" : n < 0 ? "-" : ""}${inr(Math.abs(n))}`;

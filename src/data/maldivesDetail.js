@@ -27,7 +27,7 @@ export function mvDetail(r, { nights = 4, similar = [] } = {}) {
     amenities: ["Swimming pool", "Spa", "Restaurant", "Bar", "Free WiFi", "Beachfront", "Airport Transfer", "Room Service"],
     bookingScore: r.booking, reviewCount: r.bCount, checkInTime: "2:00 PM", checkOutTime: "12:00 PM",
     description: r.about,
-    rooms: r.rooms.map((rm) => ({ id: rm.id, name: rm.name, size: rm.size, pricePerNight: rm.perNight, images: rm.images, amenities: rm.amenities, description: rm.short, mealPlan: MEALS[r.meal] })),
+    rooms: r.rooms.map((rm) => ({ id: rm.id, name: rm.name, size: rm.size, sleeps: rm.sleeps, pricePerNight: rm.perNight, images: rm.images, amenities: rm.amenities, description: rm.short, mealPlan: MEALS[r.meal] })),
   }, { nights, similar });
 
   const faqs = mvFaqs(r);

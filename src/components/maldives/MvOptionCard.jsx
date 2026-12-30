@@ -1,9 +1,10 @@
 import { BedDouble, ChevronRight, Trash2, Utensils, Sparkles, Images, Clock, Ship, Plane } from "lucide-react";
 import { C } from "../../data";
-import { mvPhotos, splitRooms, fmtINR, MEALS, MEAL_COVERS, roomTags } from "../../data/maldivesPlan";
+import { mvPhotos, legsOf, roomNames, fmtINR, MEALS, MEAL_COVERS, roomTags } from "../../data/maldivesPlan";
+import { RoomsNote } from "../GroupRooms";
 import CardReel from "../CardReel";
 import { Stars, ScoreChip } from "../../pages/HotelListing";
-import { GoogleChip } from "./mvKit";
+import { GoogleChip, DoneChip } from "./mvKit";
 
 // ─── One resort option on the trip ───
 //
@@ -13,8 +14,14 @@ import { GoogleChip } from "./mvKit";
 // there (seaplane or speedboat) and the island's amenities,
 // then the rooms on this trip in a panel of their own, and the price. The
 // whole card opens the resort; a chevron by the name says so.
-export default function MvOptionCard({ option, onOpen, onRooms, onRemove, onGallery }) {
+//
+// For a group (`group`) each room says how many of it they get, the price says
+// who it is for, and `note` says when it is not the rooms they asked for.
+// `landed` is what just happened to it, "Added" or "Rooms changed": a ring runs
+// round the card, or round its rooms.
+export default function MvOptionCard({ option, ctx, group = false, note = null, noteKey, forWho, landed = null, onOpen, onRooms, onRemove, onGallery }) {
   const { p } = option;
+  const roomsOnly = /^Rooms/.test(landed || "");
   const r = p.resort;
   const photos = mvPhotos(r);
   const meal = option.meal || r.meal;
@@ -27,7 +34,7 @@ export default function MvOptionCard({ option, onOpen, onRooms, onRemove, onGall
   const transferWord = r.transfer?.type === "seaplane" ? "Seaplane" : r.transfer ? "Speedboat" : null;
 
   return (
-    <div data-testid={`mv-option-${r.id}`} onClick={onOpen} role="button"
+    <div data-testid={`mv-option-${r.id}`} className={landed && !roomsOnly ? "mv-land-ring mv-land-pop" : undefined} onClick={onOpen} role="button"
       style={{ borderRadius: 14, overflow: "hidden", background: C.white, cursor: "pointer", border: `1px solid ${C.div}`, boxShadow: "0 1px 4px rgba(24,30,76,0.05)" }}>
       <CardReel imgs={photos} alt={r.name} height={176} onTap={(i) => onGallery(i)}>
         <button data-testid={`mv-gallery-${r.id}`} onClick={(e) => { e.stopPropagation(); onGallery(0); }}
@@ -67,23 +74,25 @@ export default function MvOptionCard({ option, onOpen, onRooms, onRemove, onGall
       {/* The rooms on this trip, in a panel of their own so they read as
           the part that is yours. Each room says in brackets whether it gets
           the sunset and whether it has its own pool. */}
-      <div data-testid={`mv-yourrooms-${r.id}`} style={{ margin: "12px 12px 0", padding: "10px 11px 8px", borderRadius: 12, border: `1px solid ${C.div}`, background: "#FAFAFB" }}>
+      <div data-testid={`mv-yourrooms-${r.id}`} className={roomsOnly ? "mv-land-ring" : undefined} style={{ margin: "12px 12px 0", padding: "10px 11px 8px", borderRadius: 12, border: `1px solid ${C.div}`, background: "#FAFAFB" }}>
         <p style={{ margin: "0 0 4px", display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, fontWeight: 800, letterSpacing: ".4px", color: C.head }}>
           <BedDouble size={14} color={C.head} /> YOUR ROOMS
+          {roomsOnly && <span style={{ marginLeft: "auto" }}><DoneChip testid={`mv-mark-${r.id}`}>{landed}</DoneChip></span>}
         </p>
-        {splitRooms(r, option.split).map(({ room, nights }) => {
+        {legsOf(r, option.split, ctx).map(({ room, nights, stay }) => {
           const tags = roomTags(room);
           return (
             <div key={room.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 0" }}>
               <img src={room.images[0]} alt="" style={{ width: 46, height: 46, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
               <span style={{ flex: 1, minWidth: 0, lineHeight: "18px" }}>
-                <span style={{ fontSize: 13.5, fontWeight: 700, color: C.head }}>{room.name}</span>
+                <span style={{ fontSize: 13.5, fontWeight: 700, color: C.head }}>{group ? `${stay?.count || 1} ${roomNames(room.name, stay?.count || 1)}` : room.name}</span>
                 {tags.length > 0 && <span data-testid="mv-room-tags" style={{ fontSize: 12.5, fontWeight: 500, color: C.sub }}> ({tags.join(", ")})</span>}
               </span>
               <span style={{ fontSize: 13, fontWeight: 800, color: C.head, flexShrink: 0, background: C.white, border: `1px solid ${C.div}`, borderRadius: 8, padding: "2px 8px" }}>{nights}N</span>
             </div>
           );
         })}
+        {note && <RoomsNote stayKey={noteKey} style={{ margin: "6px 0 4px" }}>{note}</RoomsNote>}
         {!p.priced && (
           <p style={{ margin: "6px 0 0", display: "flex", gap: 6, fontSize: 12, color: C.wText, lineHeight: "17px" }}>
             <Clock size={13} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -95,6 +104,7 @@ export default function MvOptionCard({ option, onOpen, onRooms, onRemove, onGall
       <div onClick={(e) => e.stopPropagation()} style={{ display: "flex", alignItems: "center", gap: 8, margin: "10px 0 0", padding: "10px 12px 11px", borderTop: `1px solid ${C.div}` }}>
         <span style={{ flex: 1, minWidth: 0, fontSize: option.total != null ? 17 : 14.5, fontWeight: 800, color: option.total != null ? C.head : C.wText }}>
           {option.total != null ? fmtINR(option.total) : "On request"}
+          {group && option.total != null && <span data-testid={`mv-for-${r.id}`} style={{ display: "block", fontSize: 11.5, fontWeight: 500, color: C.sub }}>for {forWho}</span>}
         </span>
         <button data-testid={`mv-rooms-${r.id}`} onClick={onRooms} style={{ display: "inline-flex", alignItems: "center", gap: 5, padding: "8px 12px", borderRadius: 10, border: `1.5px solid ${C.p300}`, background: C.white, color: C.p600, fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: "inherit" }}>
           <BedDouble size={14} /> Change rooms

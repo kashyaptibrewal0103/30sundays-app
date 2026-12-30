@@ -24,7 +24,7 @@ import { airports, formatPrice, generateFlightsForRoute, HOME_CITIES } from "../
 const PINK = "#E31B53";
 const GREEN = "#2E7D32";
 const ORANGE = "#E07A00";
-const NOTE_UNSAVED = "Save the itinerary to see the latest fares and pricing";
+const NOTE_UNSAVED = "Save the itinerary to see the latest fares and availability";
 const NOTE_SAVED = "Fares as fetched when you last saved the itinerary";
 
 // ─── State, kept per trip ───
@@ -410,7 +410,7 @@ export function PkgChip({ kind }) {
 
 // One airline's flights: the app's card, plus the two things that can be done
 // to it. A deal is the same card holding every flight in it.
-export function FlightCard({ parts, travellers, onChange, onRemove, onDetails, testId, pkg, lock, chip, voucher }) {
+export function FlightCard({ parts, travellers, onChange, onRemove, onDetails, testId, pkg, lock, chip, voucher, readOnly }) {
   const f0 = parts[0].f;
   const fare = sum(parts.map((p) => p.f));
   return (
@@ -437,7 +437,7 @@ export function FlightCard({ parts, travellers, onChange, onRemove, onDetails, t
           </div>
         ))}
         {/* A booked flight has nothing to change here: the consultant does it. */}
-        {!lock && <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
+        {!lock && !readOnly && <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
           <button onClick={onChange} data-testid={`${testId}-change`} style={{ ...actBtn, border: `1px solid ${PINK}`, color: PINK }}>
             <ArrowLeftRight size={14} /> Change
           </button>
@@ -575,7 +575,7 @@ export function FareLoader({ title, sub, cards = 3 }) {
 }
 
 // ─── The section on the itinerary ───
-export function FlightsSection({ legs, chosen, changed = [], failed = [], failedNow = [], dropped = [], cause, refreshing, saved, city: fromCity, travellers, startISO, consultant, onAddFlights, onChangeCity, onChangeLegs, onRemoveLegs, onAddLeg, onDetails, onDismissChanges, lockFor = null, chipFor = null, voucherFor = null, banner = null, cityLocked = false }) {
+export function FlightsSection({ legs, chosen, changed = [], failed = [], failedNow = [], dropped = [], cause, refreshing, saved, city: fromCity, travellers, startISO, consultant, onAddFlights, onChangeCity, onChangeLegs, onRemoveLegs, onAddLeg, onDetails, onDismissChanges, lockFor = null, chipFor = null, voucherFor = null, banner = null, cityLocked = false, readOnly }) {
   const any = chosen.some(Boolean) || failed.length > 0;
   // On a partly booked trip, `lockFor(i)` says whether a flight is booked
   // (or waiting to be confirmed). A locked card has no Change or Remove and
@@ -583,7 +583,7 @@ export function FlightsSection({ legs, chosen, changed = [], failed = [], failed
   // above its details. `banner` says it once, at the top, when every flight
   // is booked. `cityLocked` keeps the city they fly from.
   const anyLocked = !!lockFor && legs.some((_, i) => lockFor(i));
-  const note = anyLocked ? null : saved ? NOTE_SAVED : NOTE_UNSAVED;
+  const note = anyLocked || readOnly ? null : saved ? NOTE_SAVED : NOTE_UNSAVED;
 
   // Nothing added yet (or everything taken out): the app's own empty card,
   // with the way in.
@@ -640,6 +640,7 @@ export function FlightsSection({ legs, chosen, changed = [], failed = [], failed
       lock={lockFor ? parts.map((p) => lockFor(p.i)).find(Boolean) || null : null}
       chip={lockFor && chipFor ? chipFor(parts.find((p) => lockFor(p.i))?.i ?? parts[0].i) : null}
       voucher={voucherFor ? voucherFor(parts[0].i) : null}
+      readOnly={readOnly}
       onChange={() => onChangeLegs(parts.map((p) => p.i))}
       onRemove={() => onRemoveLegs(parts.map((p) => p.i))}
       onDetails={() => onDetails(parts.map((p) => ({ f: p.f, kind: p.kind })))}
@@ -689,7 +690,7 @@ export function FlightsSection({ legs, chosen, changed = [], failed = [], failed
       <div data-testid="flights-from" style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
         <PlaneTakeoff size={14} color={C.sub} />
         <span style={{ flex: 1, fontSize: 12, color: C.sub }}>Flying from <b style={{ color: C.head, fontWeight: 600 }}>{fromCity}</b></span>
-        {!cityLocked && <button onClick={onChangeCity} data-testid="flights-change-city" style={{ ...linkBtn, color: PINK }}>Change city</button>}
+        {!cityLocked && !readOnly && <button onClick={onChangeCity} data-testid="flights-change-city" style={{ ...linkBtn, color: PINK }}>Change city</button>}
         {banner}
       </div>
 

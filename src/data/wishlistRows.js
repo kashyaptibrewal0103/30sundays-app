@@ -35,7 +35,8 @@ export function useRows(items, deals) {
         (d.properties || []).forEach((p) => (p.versions || []).forEach((v) => { if (v.id === it.id) hit = { deal: d, v, property: p.property }; }));
       });
       const itin = hit ? allItineraries.find((i) => i.id === (hit.v.itineraryId ?? hit.deal.itineraryId)) : null;
-      const nights = hit?.v.customizations?.travelDates?.nights ?? itin?.nights;
+      // A route hearted on a destination page carries its own nights and link.
+      const nights = hit?.v.customizations?.travelDates?.nights ?? itin?.nights ?? it.nights;
       const route = (itin?.route || []).map((r) => `${r.n}N ${r.city}`).join(" · ");
       return {
         ...it,
@@ -43,7 +44,7 @@ export function useRows(items, deals) {
         img: it.img || hit?.deal.img || itin?.img || null,
         sub: hit?.property || route || it.sub || itin?.name || "",
         meta: hit ? `V${hit.v.num}${itin?.price ? ` · From ₹${itin.price}/pp` : ""}` : "Plan",
-        open: itin ? `/itinerary/${itin.id}${hit ? `?dealId=${hit.deal.id}&versionId=${hit.v.id}` : ""}` : null,
+        open: itin ? `/itinerary/${itin.id}${hit ? `?dealId=${hit.deal.id}&versionId=${hit.v.id}` : ""}` : it.open || null,
         itineraryId: itin?.id ?? null,
         dealId: hit?.deal.id ?? null,
         pin: null,

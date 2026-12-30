@@ -2,57 +2,84 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { ExternalLink, RotateCcw, ChevronRight } from "lucide-react";
 import { C } from "../data";
-import { roomsDemoDeals, roomsLinks as L } from "../data/roomsDemo";
+import { roomsDemoDeals, mvRoomsDemoDeals, roomsLinks as L, mvRoomsLinks as M } from "../data/roomsDemo";
 
 // ─── Rooms for any party, on one page ───
 //
-// Bali, Vietnam and Thailand trips could only be built for two people, so a
-// hotel was always one room. Any party can be built now. This page walks
-// every screen that has to say how many rooms the trip holds: the trip, the
-// hotel page, its rooms, and the change-hotel list. Each step opens the real
-// screen in the phone, on a demo trip that is put back fresh every time.
+// Groups of two adults or more can plan a trip, and choose how many rooms they
+// want. This page walks every screen that follows from it. Each step opens the
+// real screen in the phone, on a demo trip that is put back fresh every time.
 
 const GROUPS = [
   {
     title: "A new trip",
     steps: [
-      { id: "who", title: "Who is travelling", url: "/build?dest=Bali", note: "Any number of adults and children, with an age for each child. Nothing here changes: the trip is now built for whoever is entered, not only for two." },
+      { id: "who", title: "Who is travelling, and rooms", url: "/build?dest=Bali", note: "Rooms sits under Adults and Children, as on MakeMyTrip. It starts at 1 and only the customer changes it, up to one room for each adult. Take Adults down to 1 to see the solo message: Continue turns grey." },
     ],
   },
   {
-    title: "The trip, for 4 adults",
+    title: "4 adults who asked for 1 room",
     steps: [
-      { id: "trip", title: "Hotels on the trip", url: L.trip("g4", "&at=hotels"), note: "Under the Hotels heading, one line for the whole trip: 2 rooms at every hotel, for 4 adults. Every hotel card then leads its room line with 2 rooms, before the room name and the meal plan. The count is the same on every card." },
-      { id: "cost", title: "Cost breakdown", url: L.trip("g4", "&at=cost"), note: "The Hotels row says 2 rooms at every hotel under it, so the amount is read as the cost of both rooms." },
+      { id: "one-trip", title: "The trip: fits in some cities", url: L.trip("g41", "&at=hotels"), note: "Ubud, Sanur and Canggu have a hotel with one room for 4 adults, so that is what they get. Seminyak has none. Its card says so in a strip that can be closed, and shows the fewest rooms that fit. Swipe the cards." },
+      { id: "one-list", title: "Change hotel: a city that can", url: L.list("g41"), note: "Hotels that fit 4 adults in 1 room come first. The rest follow under their own heading, each with the rooms it would need and the price for all of them." },
+      { id: "one-list-no", title: "Change hotel: a city that can't", url: L.list("g41", "", 1), note: "No hotel in Seminyak does it. Every hotel shows its best combination of rooms and the price for all of them." },
+      { id: "one-hotel-no", title: "Hotel page: a city that can't", url: L.hotel("g41", "&at=rooms", 1), note: "The same strip, above the rooms. Close it here or on the trip and it is gone from both." },
     ],
   },
   {
-    title: "A hotel on the trip",
+    title: "4 adults in 2 rooms",
     steps: [
-      { id: "hotel", title: "Hotel page: the stay", url: L.hotel("g4"), note: "The card under the hotel name now holds three facts: the nights and dates, 2 rooms with the room name, and 4 travellers. Under them, who goes in which room: Room 1: 2 adults, Room 2: 2 adults." },
-      { id: "rooms", title: "Your rooms", url: L.hotel("g4", "&at=rooms"), note: "The section is Your rooms. It opens with 2 rooms for your group and who is in each, then the room on the trip with a 2 rooms tag. Show more room types opens the rest." },
-      { id: "sheet", title: "Room details", url: L.hotel("g4", "&at=rooms&sheet=1"), note: "The room sheet starts with On your trip: 2 rooms of this type. Beds and Sleeps are said for each room." },
-      { id: "pick", title: "Pick another room type", url: L.hotel("g4", "&at=rooms&pick=2"), note: "All rooms change together: one room type for the whole group. Every price is the difference for both rooms, all nights. The bar says 2 x the room being replaced, the price for 2 rooms, 2 nights, and Replace rooms." },
-      { id: "confirm-room", title: "Replace your 2 rooms?", url: L.hotel("g4", "&at=rooms&pick=2&open=confirm"), note: "The confirmation names the count in the title, the sentence, the price line (This stay · 2 rooms, 2 nights) and the button: Replace 2 rooms." },
+      { id: "trip", title: "Hotels on the trip", url: L.trip("g4", "&at=hotels"), note: "Same room type reads as one line: 2 Classic Rooms. In Sanur only one of the cheapest room is left, so the stay is two room types and the card names both." },
+      { id: "rooms", title: "Your rooms: one type", url: L.hotel("g4", "&at=rooms"), note: "One card, tagged 2 rooms, with who is in each. Other options are picked as a set, with one price for all the rooms." },
+      { id: "mixed", title: "Your rooms: two types", url: L.hotel("g4", "&at=rooms", 2), note: "Two room types are two cards, each with who is in it. Show more options opens the other sets." },
+      { id: "breakup", title: "Room breakup", url: L.hotel("g4", "&open=breakup", 2), note: "Each room, who is in it, what it costs for the stay, and the total. It opens from Room breakup on the hotel page." },
+      { id: "confirm", title: "Replace your rooms?", url: L.hotel("g4", "&at=rooms&pick=2&open=confirm", 2), note: "The confirmation names the rooms they have and the rooms they are getting." },
+      { id: "other", title: "Another hotel", url: L.other("g4", "&at=rooms"), note: "Every set of rooms this hotel can offer the group. The price in the bar is for all the rooms, all nights." },
     ],
   },
   {
-    title: "Change hotel",
+    title: "I'll book it myself",
     steps: [
-      { id: "list", title: "Hotels to choose from", url: L.list("g4"), note: "The header says 2 rooms and the number of adults and children. Every hotel card says what its price difference is for: for 2 rooms, 2 nights. The count is the same on every card, because it comes from the party and not from the hotel." },
-      { id: "other", title: "Another hotel: select your room type", url: L.other("g4", "&at=rooms"), note: "Select your room type: You get 2 rooms of the type you pick. Each room card carries the 2 rooms tag and a price for both rooms." },
-      { id: "confirm-hotel", title: "Replace your hotel?", url: L.other("g4", "&at=rooms&open=confirm"), note: "Swapping the hotel names the new rooms as 2 x the room type, and the price as This stay · 2 rooms, 2 nights. Back on the trip the card shows the new hotel with 2 rooms." },
+      { id: "self", title: "On the trip's own hotel", url: L.hotel("g4"), note: "Tap a hotel card on the trip and it sits under Change hotel. It asks once, then the stay comes off the trip and its cost with it." },
+      { id: "self-other", title: "Not on any other hotel", url: L.other("g4"), note: "A hotel opened from the change hotel list only offers Replace hotel." },
+      { id: "self-card", title: "The card after that", url: L.trip("g4", "&at=hotels&selfbook=0"), note: "The Ubud card says they are booking it. Tap Choose a hotel to see the list again, pick any hotel, and it goes back on the trip with its price." },
     ],
   },
   {
-    title: "Other parties",
+    title: "Other groups",
     steps: [
-      { id: "g3", title: "3 adults: 2 rooms", url: L.hotel("g3"), note: "Three adults need two rooms: Room 1: 2 adults, Room 2: 1 adult." },
-      { id: "g31", title: "3 adults, 1 child: 2 rooms", url: L.hotel("g31"), note: "A room takes up to 3 guests. Room 1: 2 adults. Room 2: 1 adult, 1 child." },
-      { id: "g6", title: "6 adults: 3 rooms", url: L.trip("g6", "&at=hotels"), note: "3 rooms at every hotel, for 6 adults. Every card leads with 3 rooms." },
-      { id: "g6-hotel", title: "6 adults: the hotel page", url: L.hotel("g6", "&at=rooms"), note: "3 rooms for your group, two adults in each. Prices are for all 3 rooms." },
-      { id: "g22", title: "2 adults, 1 child, 1 infant: 1 room", url: L.hotel("g22"), note: "A child under 2 shares a bed and does not count, so two adults, a 6 year old and an infant fit one room." },
-      { id: "g2", title: "2 adults: 1 room, as today", url: L.trip("g2", "&at=hotels"), note: "A couple sees what they see today. No rooms line under Hotels; each card says 1 room before the room name." },
+      { id: "g31", title: "3 adults, 1 child", url: L.trip("g31", "&at=hotels"), note: "One room, as they asked." },
+      { id: "g42", title: "4 adults, 2 children", url: L.hotel("g42", "&at=rooms"), note: "Two rooms, with one child in each." },
+      { id: "g6", title: "6 adults", url: L.trip("g6", "&at=hotels"), note: "Three rooms, two adults in each." },
+      { id: "g2", title: "2 adults: as today", url: L.trip("g2", "&at=hotels"), note: "A couple sees what they see today." },
+    ],
+  },
+  {
+    title: "Maldives: 4 adults in 2 rooms",
+    steps: [
+      { id: "mv-who", title: "Who is travelling, and rooms", url: "/build?dest=Maldives", note: "The same step as Bali, Vietnam and Thailand, now with Rooms. It starts at 1 and only the customer changes it. 1 adult is stopped, with or without children." },
+      { id: "mv-trip", title: "The trip", url: M.trip("g4", "?at=resorts"), note: "Your rooms says how many of each: 2 Beach Villas for 2 nights, then 2 Water Villas for 2. The price is for all 4 adults." },
+      { id: "mv-rooms", title: "Your room split", url: M.resort("g4", "oblu-ailafushi", "&at=rooms"), note: "Every way to stay names the number of rooms and who is in each. The price is for all of them." },
+      { id: "mv-breakup", title: "Room breakup", url: M.resort("g4", "oblu-ailafushi", "&open=breakup"), note: "One part for each room type in the stay: which nights, who is in each room and what it costs." },
+      { id: "mv-cost", title: "Cost breakdown", url: M.trip("g4", "?at=cost"), note: "The Rooms row names the rooms it is for." },
+    ],
+  },
+  {
+    title: "Maldives: asked for 1 room",
+    steps: [
+      { id: "mv-part", title: "3 adults: only part of the stay fits", url: M.trip("g3", "?at=resorts"), note: "At Cocogiri the Beach Villa holds 3 adults and the Water Villa holds 2. So they get 1 room, then 2, and a strip on the card says so. The strip can be closed." },
+      { id: "mv-one", title: "4 adults: some resorts can", url: M.trip("g41", "?at=resorts"), note: "Resorts with a two bedroom villa do it in 1 room and are offered first. OBLU has none, so it shows 2 rooms and says so." },
+      { id: "mv-one-list", title: "4 adults: add resort", url: M.add("g41"), note: "Resorts that fit 4 adults in 1 room come first. The rest follow under their own heading, with no strip." },
+      { id: "mv-one-hotel", title: "4 adults: a resort that can't", url: M.resort("g41", "oblu-ailafushi", "&at=rooms"), note: "The same strip, above the rooms. Close it here or on the trip and it is gone from both." },
+      { id: "mv-none", title: "5 adults: no resort can", url: M.trip("g51", "?at=resorts"), note: "No resort has a room for 5 adults. One strip above the resorts says so, instead of one on every card." },
+    ],
+  },
+  {
+    title: "Maldives: other groups",
+    steps: [
+      { id: "mv-own", title: "8 adults, 4 rooms: too few left", url: M.resort("g8", "centara-mirage", "&own=1"), note: "Make your own combination says how many of each room the group gets. Only 3 of the overwater villas are left and they need 4, so it says so and cannot be picked." },
+      { id: "mv-family", title: "2 adults, 2 children", url: M.trip("g22", "?at=resorts"), note: "One room, as they asked. Adults-only resorts are left out, here and in the list of resorts." },
+      { id: "mv-couple", title: "2 adults: as today", url: M.trip("g2", "?at=resorts"), note: "A couple sees what they see today." },
     ],
   },
 ];
@@ -63,7 +90,7 @@ const DEALS_KEY = "30s_deals_v1";
 function seed() {
   try {
     sessionStorage.setItem("30s_demo_user", "lead");
-    const demo = roomsDemoDeals();
+    const demo = [...roomsDemoDeals(), ...mvRoomsDemoDeals()];
     const ids = new Set(demo.map((d) => d.id));
     const now = JSON.parse(localStorage.getItem(DEALS_KEY) || "[]").filter((d) => !ids.has(d.id));
     localStorage.setItem(DEALS_KEY, JSON.stringify([...demo, ...now]));
@@ -76,7 +103,7 @@ export default function RoomsPrototype() {
   const [src, setSrc] = useState(null);
   const [scale, setScale] = useState(1);
   const [narrow, setNarrow] = useState(false);
-  const step = STEPS.find((s) => s.id === params.get("step")) || STEPS[1];
+  const step = STEPS.find((s) => s.id === params.get("step")) || STEPS[0];
   const index = STEPS.indexOf(step);
 
   useEffect(() => {
@@ -111,8 +138,7 @@ export default function RoomsPrototype() {
       <div style={{ padding: "20px 20px 12px", borderBottom: `1px solid ${C.div}` }}>
         <p style={{ margin: 0, fontSize: 11, fontWeight: 800, letterSpacing: ".7px", color: C.p600 }}>30 SUNDAYS · PROTOTYPE</p>
         <h1 style={{ margin: "6px 0 4px", fontSize: 21, lineHeight: "27px", color: C.head }}>Rooms for any number of travellers</h1>
-        <p style={{ margin: 0, fontSize: 13, color: C.sub, lineHeight: "19px" }}>Bali, Vietnam and Thailand trips for more than two people. Pick a step; the phone opens there and you can keep tapping.</p>
-        <a href="/rooms-requirements.html" target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 8, fontSize: 13, fontWeight: 700, color: C.p600 }}>Read the requirement document</a>
+        <p style={{ margin: 0, fontSize: 13, color: C.sub, lineHeight: "19px" }}>Groups and families, and how many rooms they want. Pick a step; the phone opens there and you can keep tapping.</p>
       </div>
       <div className="hide-scrollbar" style={{ flex: 1, overflowY: "auto", padding: "8px 12px 12px" }}>
         {GROUPS.map((g) => (

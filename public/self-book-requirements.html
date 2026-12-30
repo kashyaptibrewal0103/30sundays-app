@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>I'll Book It Myself Requirement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --pink: #E31B53; --ink: #181D27; --sub: #535862; --line: #E9EAEB; --bg: #FFFFFF; --soft: #FAFAFA; --green: #027A48; --gfill: #ECFDF3; --amber: #B54708; --afill: #FFFAEB; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; }
+  }
+  :root[data-theme="dark"] { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; line-height: 22px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 72px; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .7px; color: var(--pink); margin: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin: 6px 0 8px; letter-spacing: -.4px; }
+  h2 { font-size: 21px; margin: 0 0 6px; letter-spacing: -.2px; }
+  h3 { font-size: 15.5px; margin: 22px 0 6px; }
+  p { margin: 0 0 10px; }
+  a { color: var(--pink); }
+  .lead { color: var(--sub); max-width: 800px; }
+  .muted { color: var(--sub); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 13.5px; text-decoration: none; }
+  .btn.solid { background: var(--pink); color: #fff; }
+  .btn.outline { border: 1.5px solid var(--pink); color: var(--pink); }
+  .url { font-size: 12.5px; color: var(--sub); margin-top: 6px; word-break: break-all; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
+  .toc a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .toc a:hover { color: var(--pink); }
+  section { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .box b.t { display: block; font-size: 14px; margin-bottom: 4px; }
+  ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13.5px; line-height: 19px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 11.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--sub); font-weight: 800; }
+  .tablewrap { overflow-x: auto; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding: 14px 2px 10px; scroll-snap-type: x mandatory; }
+  .shot { flex: 0 0 220px; scroll-snap-align: start; margin: 0; }
+  .shot img { width: 100%; display: block; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(16,24,40,.10); background: #fff; }
+  figcaption { margin-top: 8px; font-size: 12.5px; color: var(--sub); line-height: 18px; }
+  figcaption b { color: var(--ink); display: block; font-size: 13.5px; }
+  .note { border-left: 3px solid var(--pink); padding: 2px 0 2px 12px; margin: 10px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .chip.g { background: var(--gfill); color: var(--green); border: 1px solid rgba(2,122,72,.25); }
+  .chip.a { background: var(--afill); color: var(--amber); border: 1px solid rgba(181,71,8,.25); }
+  .chip.n { background: var(--soft); color: var(--sub); border: 1px solid var(--line); }
+  .quote { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  code { font-size: 12.5px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+  @media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } h1 { font-size: 24px; line-height: 30px; } }
+  /* One page: tighter than the long documents. */
+  .wrap { padding-bottom: 40px; }
+  section { margin-top: 22px; padding-top: 18px; }
+  h2 { font-size: 17px; }
+  .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 12px; }
+  .shots .shot img { border-radius: 14px; }
+  @media (max-width: 760px) { .shots { display: flex; overflow-x: auto; } .shots .shot { flex: 0 0 200px; } }
+  @media print { @page { size: A4; margin: 9mm; } body { font-size: 10px; line-height: 14px; } .wrap { padding: 0; max-width: none; } h1 { font-size: 18px; line-height: 22px; } h2 { font-size: 12.5px; } section { margin-top: 8px; padding-top: 7px; } .links { margin: 6px 0; } .btn { padding: 4px 10px; font-size: 10px; } .url, figcaption, table, figcaption b { font-size: 9px; line-height: 12px; } th, td { padding: 3px 6px; } li { margin: 1px 0; } p, ul, ol { margin-bottom: 4px; } .grid2 { grid-template-columns: 1fr 1fr; } .box { padding: 7px 10px; } .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } .shots .shot img { box-shadow: none; border-radius: 8px; height: 190px; object-fit: contain; object-position: top; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">REQUIREMENT · HOTEL DETAILS · 29 DEC 2026</p>
+  <h1>Let customers book a stay themselves from the hotel details screen</h1>
+  <p class="lead">Some customers already have a place to stay in one city, or want to book it on their own. Today the option is only at the end of the change hotel list, where it is easy to miss. We are adding it to the page of the hotel on their trip, with a way to come back to us later.</p>
+  <div class="links">
+    <a class="btn solid" href="https://30sundays-app-two.vercel.app/rooms-prototype?step=self">Open the prototype</a>
+    <a class="btn outline" href="https://30sundays-app-two.vercel.app/rooms-prototype?step=self-card">See the card after that</a>
+  </div>
+  <p class="url">https://30sundays-app-two.vercel.app/rooms-prototype?step=self</p>
+
+  <section>
+    <h2>How it works</h2>
+    <ol>
+      <li><b>On the hotel page,</b> "I'll book it myself" is a text link under <b>Change hotel</b>, so Change hotel stays the main button.</li>
+      <li><b>It asks once.</b> "Yes, I'll book it myself" removes the hotel. "Keep this hotel" changes nothing.</li>
+      <li><b>Back on the trip,</b> the card says "You're booking this stay", and the hotel's own price comes off the total.</li>
+      <li><b>Choose a hotel</b> on that card opens the hotel list for the city, with full prices. The hotel they removed is in the list too.</li>
+      <li><b>Add hotel</b> on any hotel page asks once, then puts it on the trip and adds its price to the total.</li>
+    </ol>
+    <div class="shots">
+      <figure class="shot"><a href="https://30sundays-app-two.vercel.app/rooms-prototype?step=self"><img src="rooms-shots/hotel-own.jpg?v=3" alt="1. Under Change hotel" /></a><figcaption><b>1. Under Change hotel</b></figcaption></figure>
+      <figure class="shot"><a href="https://30sundays-app-two.vercel.app/rooms-prototype?step=self"><img src="rooms-shots/self-confirm.jpg?v=3" alt="2. It asks once" /></a><figcaption><b>2. It asks once</b></figcaption></figure>
+      <figure class="shot"><a href="https://30sundays-app-two.vercel.app/rooms-prototype?step=self-card"><img src="rooms-shots/self-card.jpg?v=3" alt="3. The card on the trip" /></a><figcaption><b>3. The card on the trip</b></figcaption></figure>
+      <figure class="shot"><a href="https://30sundays-app-two.vercel.app/rooms-prototype?step=self-card"><img src="rooms-shots/self-list.jpg?v=3" alt="4. Choose a hotel" /></a><figcaption><b>4. Choose a hotel</b></figcaption></figure>
+      <figure class="shot"><a href="https://30sundays-app-two.vercel.app/rooms-prototype?step=self-card"><img src="rooms-shots/self-add-confirm.jpg?v=3" alt="5. Hotel added back" /></a><figcaption><b>5. Hotel added back</b></figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid2">
+      <div class="box"><b class="t">Show it</b>
+        <ul>
+          <li>On the page of the hotel that is on the trip now.</li>
+          <li>For leads, in Bali, Vietnam and Thailand.</li>
+          <li>At the end of the change hotel list, as today.</li>
+        </ul>
+      </div>
+      <div class="box"><b class="t">Do not show it</b>
+        <ul>
+          <li>On a hotel opened from the change hotel list.</li>
+          <li>Once they have picked other rooms on the page.</li>
+          <li>On a booked hotel, or a trip being only viewed.</li>
+          <li>In the Maldives, where the resort is the whole trip.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Rules and data</h2>
+    <ul>
+      <li><b>Price:</b> take off exactly that hotel's price, for all its rooms and nights. In the prototype the total goes from ₹1,98,000 to ₹1,78,800, and back to ₹1,98,000 when the same hotel is added again.</li>
+      <li><b>Only that city changes.</b> Other hotels, day plans and flights stay as they are. They can do this for more than one city.</li>
+      <li><b>Save on the trip version</b> that this stay is booked by the customer, with its city and dates. In the prototype it is lost on reload; in the app it must not be.</li>
+      <li><b>PDF and consultant portal</b> show the stay as booked by the customer, so nobody books a hotel for it.</li>
+      <li><b>Tracking:</b> stay self-booked (hotel, city, price removed, screen) and hotel added back (hotel, same hotel or not, price added).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Copy</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Where</th><th>Words</th></tr>
+      <tr><td>Confirmation</td><td><b>Book this Ubud stay yourself?</b> We'll remove this hotel from your package and its cost from your trip total. You can add a hotel back anytime.</td></tr>
+      <tr><td>Trip card</td><td><b>You're booking this stay.</b> We won't arrange a hotel in Ubud. It's removed from your total. Changed your mind? Pick any hotel and we'll book it.</td></tr>
+      <tr><td>Adding a hotel</td><td><b>Add this hotel?</b> We'll book Ubud Grand Resort (2 Classic Rooms) for your Ubud stay, and add its cost to your trip total.</td></tr>
+    </table></div>
+    <p class="note"><b>Open question:</b> should we ask for the name or address of the hotel they booked? We need it for airport pickups and day plan timings.</p>
+  </section>
+</div>
+</body>
+</html>

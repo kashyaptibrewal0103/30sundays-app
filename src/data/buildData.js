@@ -7,6 +7,9 @@
 
 import { destData, reviews } from "../data";
 import { cityVibes } from "./dayOptions";
+import { stayPlan } from "./hotelData";
+import { tripRooms } from "./rooms";
+import { JPSG_AREAS, JPSG_CAPTIONS, JPSG_COORDS, JPSG_META, actPhoto } from "./japanSingapore";
 
 // Canonical trip vibes shown as 1-tap chips, mapped to the cityVibes labels we
 // rank activities against.
@@ -58,6 +61,7 @@ export const destMeta = {
     minNights: 8, defaultNights: 10,
     peak: ["Dec","Jan","Feb"], shoulder: ["Mar","Apr","Oct","Nov"],
   },
+  ...JPSG_META,
 };
 
 // Curated, ordered candidate areas per destination. Every city here exists in
@@ -111,6 +115,7 @@ export const destAreas = {
     { city: "Wanaka", emoji: "🌲", n: 2, crowd: "Low", tag: "Alpine lake and big hikes", blurb: "Mellower alpine lake town with big hikes." },
     { city: "Christchurch", emoji: "🌳", n: 2, crowd: "Low", tag: "Garden city, gateway south", blurb: "Garden city and gateway to the south." },
   ],
+  ...JPSG_AREAS,
 };
 
 // Approximate lat/lng per area, so the route map can place cities at their true
@@ -142,6 +147,7 @@ export const cityCoords = {
   Auckland: { lat: -36.8485, lng: 174.7633 }, Rotorua: { lat: -38.1368, lng: 176.2497 },
   Queenstown: { lat: -45.0312, lng: 168.6626 }, Wanaka: { lat: -44.7032, lng: 169.1321 },
   Christchurch: { lat: -43.5321, lng: 172.6362 },
+  ...JPSG_COORDS,
 };
 
 // Destinations the builder supports (have both areas and cityVibes coverage).
@@ -155,6 +161,7 @@ export const destCaption = {
   Maldives: "Overwater villas and glass-clear lagoons. A quiet, romantic island switch-off.",
   "Sri Lanka": "Tea hills, rock forts and golden beaches. Lots of variety in one compact, easy loop.",
   "New Zealand": "Fiords, alps and vineyards. Big scenery and proper adventure for active couples.",
+  ...JPSG_CAPTIONS,
 };
 
 // Light social proof for the picker.
@@ -165,6 +172,9 @@ export const destSocial = {
   Maldives: { trending: true, booked: "6 hrs ago" },
   "Sri Lanka": { trending: false, booked: "2 days ago" },
   "New Zealand": { trending: false, booked: "yesterday" },
+  Mauritius: { trending: false, booked: "2 days ago" },
+  Japan: { trending: true, booked: "5 hrs ago" },
+  Singapore: { trending: false, booked: "yesterday" },
 };
 
 // Short visa label derived from destData (e.g. "Visa on Arrival", "E-Visa required").
@@ -293,7 +303,7 @@ export function activityPool(dest, route, selectedVibes = []) {
           name,
           vibe: v.vibe,
           recommended: matchLabels.size > 0 && matchLabels.has(v.vibe),
-          img: areaImg(dest, stop.city, i) || null,
+          img: actPhoto(name) || areaImg(dest, stop.city, i) || null,
         });
       });
     });
@@ -343,6 +353,20 @@ export function estimatePerPerson(dest, nights) {
   const baseNights = destMeta[dest]?.defaultNights || 7;
   const perPerson = start * (0.55 + 0.45 * (nights / baseNights));
   return Math.round(perPerson / 500) * 500;
+}
+
+// What a group's rooms add to or take off the price for each person. The
+// estimate above is two people sharing one room at every hotel, so this is the
+// difference between that and the rooms this group actually gets.
+function roomsPerPerson(it) {
+  const { party, travellers, group } = tripRooms(it);
+  if (!group) return 0;
+  const couple = { adults: 2, kids: 0, ages: [], rooms: null };
+  return it.days.reduce((sum, d, i) => {
+    const two = stayPlan(it, i, couple)?.base.pricePerNight || 0;
+    const all = stayPlan(it, i, party)?.base.pricePerNight || 0;
+    return sum + (all / travellers - two / 2) * d.n;
+  }, 0);
 }
 
 // ─── the synthesis ───
@@ -456,7 +480,7 @@ export function synthesizeItinerary({ dest, nights, route, picksByCity, vibes, s
   // High numeric id keeps day-option seeds working and never collides with the
   // seed itineraries (whose ids are <= ~106). A route-change reuses the old id.
   const id = idOverride ?? (900000 + (buildSeq++));
-  return {
+  const built = {
     id,
     custom: true,
     dest,
@@ -477,6 +501,9 @@ export function synthesizeItinerary({ dest, nights, route, picksByCity, vibes, s
     dayMeta: buildDayMeta(dest, route, nights),
     actReport,
   };
+  const forRooms = perPerson + roomsPerPerson(built);
+  built.price = formatINR(Math.round(Math.max(perPerson * 0.6, forRooms) / 500) * 500);
+  return built;
 }
 
 // ─── The two trips a new plan starts with ───

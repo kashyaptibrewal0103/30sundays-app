@@ -36,6 +36,8 @@ export default function HotelStayCard({
   // How many rooms the trip holds at this hotel. Said first on the room line,
   // in ink, because a party of four needs to see "2 rooms" before the room name.
   rooms,
+  // A group's rooms, drawn by the caller, in place of the room line.
+  roomsNode,
 }) {
   const cardStyle = {
     width, minWidth: width, flexShrink: width ? 0 : undefined,
@@ -104,7 +106,7 @@ export default function HotelStayCard({
         </div>
 
         {/* Room type (never truncated) */}
-        {(roomType || rooms) && (
+        {roomsNode || ((roomType || rooms) && (
           <p style={{ fontSize: 12.5, color: C.sub, margin: 0, lineHeight: "17px" }}>
             {rooms ? (
               <span data-testid="stay-rooms" style={{ display: "inline-flex", alignItems: "center", gap: 4, verticalAlign: "bottom", fontWeight: 700, color: C.head, whiteSpace: "nowrap" }}>
@@ -115,7 +117,7 @@ export default function HotelStayCard({
             {rooms && roomType ? " · " : null}
             {roomType}
           </p>
-        )}
+        ))}
 
         {/* Region (clickable), with refundability on the right */}
         {(city || freeCancellation != null) && (

@@ -50,9 +50,8 @@ const AMENITY_ICON = {
 };
 const iconFor = (label) => AMENITY_ICON[label] || "sparkles";
 
-// `roomCount` is how many rooms the trip holds here: every price on the
-// screen is for all of them, for the whole stay.
-function toRooms(h, nights, roomCount = 1) {
+// Prices are for the whole stay, against the cheapest room.
+export function toRooms(h, nights) {
   const list = h.rooms || [];
   if (list.length === 0) return HOTEL.rooms;
   const prices = list.map((r) => r.pricePerNight || 0);
@@ -63,7 +62,7 @@ function toRooms(h, nights, roomCount = 1) {
     name: r.name,
     size: r.size || 32,
     beds: r.bedType || "1 King bed",
-    sleeps: 2,
+    sleeps: r.sleeps || 2,
     // A room's view comes from the room if it has one, then from the hotel's
     // own tags, and otherwise not at all. Cycling the hotel's filter tags put
     // "5 star" where a view should be.
@@ -72,7 +71,7 @@ function toRooms(h, nights, roomCount = 1) {
       || null,
     mealPlan: r.mealPlan || "Breakfast included",
     refundable: h.freeCancellation !== false,
-    priceDelta: ((r.pricePerNight || 0) - cheapest) * nights * roomCount,
+    priceDelta: ((r.pricePerNight || 0) - cheapest) * nights,
     images: r.images && r.images.length ? r.images : HOTEL.rooms[0].images,
     description:
       r.description ||
@@ -84,7 +83,7 @@ function toRooms(h, nights, roomCount = 1) {
 
 export function detailFromHotel(h, opts = {}) {
   if (!h) return HOTEL;
-  const { nights = 3, currentStay = null, similar = [], roomCount = 1 } = opts;
+  const { nights = 3, currentStay = null, similar = [], total: stayTotal } = opts;
 
   const seed = hashOf(h.id || h.name);
   const booking = r1(clamp(h.bookingScore || 8.6, 5, 9.9));
@@ -96,9 +95,9 @@ export function detailFromHotel(h, opts = {}) {
   const googleScore = r1(clamp(booking / 2 + 0.1, 3, 5));
   const taScore = r1(clamp(booking / 2 - 0.1, 3, 5));
 
-  const rooms = toRooms(h, nights, roomCount);
+  const rooms = toRooms(h, nights);
   const cheapest = Math.min(...(h.rooms || []).map((r) => r.pricePerNight || 0), Infinity);
-  const total = Number.isFinite(cheapest) && cheapest > 0 ? cheapest * nights * roomCount : HOTEL.total;
+  const total = stayTotal || (Number.isFinite(cheapest) && cheapest > 0 ? cheapest * nights : HOTEL.total);
 
   const photos = (h.images || []).length
     ? h.images.map((im) => ({

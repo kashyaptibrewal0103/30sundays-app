@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { C } from "../../data";
+import { stayLabel } from "../../data/maldivesPlan";
 
 // ─── Cost breakdown ───
 //
@@ -7,7 +8,8 @@ import { C } from "../../data";
 // transfers, children), then taxes and the total. Only priced rows show. With
 // more than one resort on the plan, a pill per resort sits on top and the rows
 // are that resort's; with one, there are no pills.
-export default function MvCost({ numbers, estimate }) {
+// `ctx` is given for a group: the Rooms row then names the rooms it is for.
+export default function MvCost({ numbers, estimate, ctx = null }) {
   const [pick, setPick] = useState(0);
   const opts = numbers.options;
   const cur = opts[Math.min(pick, opts.length - 1)];
@@ -19,7 +21,7 @@ export default function MvCost({ numbers, estimate }) {
   const transferName = p.resort.transfer.type === "seaplane" ? "Seaplane transfers" : "Speedboat transfers";
   const rows = [
     { label: "Flights", value: numbers.flights, note: "This flight price may be outdated. Contact your travel consultant for the latest fares." },
-    { label: "Rooms", value: p.rooms - (p.childRooms || 0), always: true },
+    { label: "Rooms", value: p.rooms - (p.childRooms || 0), always: true, note: ctx ? stayLabel(p.resort, cur.split, ctx) : null },
     { label: `Meal plan (${p.mealName})`, value: p.meal - (p.childMeal || 0) },
     { label: transferName, value: p.transfers - (p.childTransfers || 0) },
     { label: "Child charges", value: p.child || 0 },

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus, Star, X } from "lucide-react";
+import { Check, Minus, Plus, Star, X } from "lucide-react";
 import { C } from "../../data";
 import SourceLogo from "../hotel_detail/SourceLogo";
 import { splitRooms } from "../../data/maldivesPlan";
@@ -96,6 +96,15 @@ export function Pill({ children, tone = "grey" }) {
 }
 
 // A short-lived note at the bottom of the screen.
+// What just happened, beside the thing it happened to: Added, Rooms changed.
+export function DoneChip({ children, testid }) {
+  return (
+    <span data-testid={testid} className="mv-land-chip" style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 9px 2px 7px", borderRadius: 999, background: "#ECFDF3", color: "#027A48", fontSize: 11.5, fontWeight: 700, lineHeight: "16px", letterSpacing: 0, whiteSpace: "nowrap" }}>
+      <Check size={12} strokeWidth={3} /> {children}
+    </span>
+  );
+}
+
 export function Toast({ text, bottom = 96 }) {
   if (!text) return null;
   return (

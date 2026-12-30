@@ -10,6 +10,7 @@ export const airlines = [
   { code: "IX", name: "Air India Express", type: "lcc", alliance: null },
   { code: "QZ", name: "AirAsia", type: "lcc", alliance: null },
   { code: "TG", name: "Thai Airways", type: "full-service", alliance: "Star Alliance" },
+  { code: "NH", name: "ANA", type: "full-service", alliance: "Star Alliance" },
   { code: "SQ", name: "Singapore Airlines", type: "full-service", alliance: "Star Alliance" },
   { code: "EK", name: "Emirates", type: "full-service", alliance: null },
   { code: "MH", name: "Malaysia Airlines", type: "full-service", alliance: "Oneworld" },
@@ -61,6 +62,9 @@ export const airports = {
   AKL: { city: "Auckland", country: "New Zealand", code: "AKL" },
   ZQN: { city: "Queenstown", country: "New Zealand", code: "ZQN" },
   CHC: { city: "Christchurch", country: "New Zealand", code: "CHC" },
+  // Japan
+  HND: { city: "Tokyo", country: "Japan", code: "HND" },
+  KIX: { city: "Osaka", country: "Japan", code: "KIX" },
   // Hubs
   SIN: { city: "Singapore", country: "Singapore", code: "SIN" },
   KUL: { city: "Kuala Lumpur", country: "Malaysia", code: "KUL" },
@@ -98,6 +102,11 @@ export const cityToAirport = {
   // New Zealand
   "Auckland": "AKL", "Queenstown": "ZQN", "Rotorua": "AKL", "Waiheke": "AKL",
   "Christchurch": "CHC", "Milford": "ZQN", "Wanaka": "ZQN",
+  // Japan: in through Tokyo, out through Osaka, trains in between
+  "Tokyo": "HND", "Hakone": "HND", "Fujikawaguchiko": "HND",
+  "Kyoto": "KIX", "Osaka": "KIX", "Hiroshima": "KIX",
+  // Singapore
+  "Marina Bay": "SIN", "Sentosa": "SIN", "Orchard": "SIN", "Chinatown": "SIN", "Kampong Glam": "SIN",
 };
 
 // ─── Route airline pools ───
@@ -230,16 +239,20 @@ const priceRanges = {
   shortHaul: { min: 14000, max: 45000 },    // SEA destinations
   mediumHaul: { min: 18000, max: 55000 },    // Maldives, Sri Lanka
   longHaul: { min: 45000, max: 150000 },     // New Zealand
+  japan: { min: 26000, max: 72000 },
 };
 
 function getRouteType(from, to) {
   const fromCountry = airports[from]?.country;
   const toCountry = airports[to]?.country;
   if (fromCountry === toCountry) return "domestic";
+  if (toCountry === "Japan" || fromCountry === "Japan") return "japan";
   if (["New Zealand"].includes(toCountry) || ["New Zealand"].includes(fromCountry)) return "longHaul";
   if (["Maldives", "Sri Lanka"].includes(toCountry) || ["Maldives", "Sri Lanka"].includes(fromCountry)) return "mediumHaul";
   return "shortHaul";
 }
+
+const oneOf = (from, to, codes) => codes.includes(from) || codes.includes(to);
 
 // ─── Deterministic pseudo-random ───
 function seededRandom(seed) {
@@ -265,6 +278,10 @@ function formatDuration(hours) {
   const m = Math.round((hours - h) * 60 / 5) * 5;
   return m > 0 ? `${h}h ${m}m` : `${h}h 00m`;
 }
+
+// Hours ahead of India. Used on Japan and Singapore flights, so they land at
+// local time. The older countries still show the plain flying time.
+const AHEAD = { HND: 3.5, KIX: 3.5, SIN: 2.5 };
 
 function addHoursToTime(time, hours) {
   const [h, m] = time.split(":").map(Number);
@@ -349,6 +366,26 @@ export function generateFlightsForRoute(from, to, date, pax = 2) {
           { codes: ["SQ", "NZ"], stops: 2, hubCodes: ["DEL", "SIN"], durationRange: [20, 28] },
           { codes: ["MH", "NZ"], stops: 2, hubCodes: ["BOM", "KUL"], durationRange: [21, 30] },
         ]
+      : rt === "japan"
+      ? [
+          // Tokyo is direct from Delhi, Mumbai and Bengaluru. Osaka and every
+          // other Indian city take one change.
+          ...(oneOf(from, to, ["HND"]) && oneOf(from, to, ["DEL", "BOM", "BLR"])
+            ? [{ codes: ["AI"], stops: 0, hubCodes: [], durationRange: [7.75, 9] }, { codes: ["NH"], stops: 0, hubCodes: [], durationRange: [8, 9] }]
+            : [{ codes: ["AI"], stops: 1, hubCodes: ["DEL"], durationRange: [11, 15] }]),
+          { codes: ["SQ"], stops: 1, hubCodes: ["SIN"], durationRange: [13, 18] },
+        ]
+      : oneOf(from, to, ["SIN"]) && !oneOf(from, to, ["DEL", "BOM", "BLR", "MAA", "CCU"])
+      ? [
+          { codes: ["6E"], stops: 1, hubCodes: ["BOM"], durationRange: [8, 11] },
+          { codes: ["AI"], stops: 1, hubCodes: ["DEL"], durationRange: [9, 12] },
+        ]
+      : oneOf(from, to, ["SIN"])
+      ? [
+          { codes: ["SQ"], stops: 0, hubCodes: [], durationRange: [5, 6.25] },
+          { codes: ["6E"], stops: 0, hubCodes: [], durationRange: [5, 6.25] },
+          { codes: ["AI"], stops: 0, hubCodes: [], durationRange: [5, 6.25] },
+        ]
       : [
           { codes: ["AI"], stops: 1, hubCodes: ["SIN"], durationRange: [8, 13] },
           { codes: ["6E", "QZ"], stops: 1, hubCodes: ["KUL"], durationRange: [9, 14] },
@@ -385,7 +422,8 @@ export function generateFlightsForRoute(from, to, date, pax = 2) {
     const duration = minDur + rand() * (maxDur - minDur);
 
     // Arrival
-    const arrival = addHoursToTime(dep, duration);
+    const local = oneOf(from, to, Object.keys(AHEAD)) ? (code) => (AHEAD[code] || 0) - (AHEAD[from] || 0) : () => 0;
+    const arrival = addHoursToTime(dep, duration + local(to));
 
     // Price (with variation)
     const basePrice = range.min + rand() * (range.max - range.min);
@@ -432,9 +470,9 @@ export function generateFlightsForRoute(from, to, date, pax = 2) {
       const layover = 1.5 + rand() * 3; // 1.5-4.5 hours
       const secondLegDur = duration - firstLegDur - layover;
 
-      const firstArr = addHoursToTime(dep, firstLegDur);
-      const secondDep = addHoursToTime(dep, firstLegDur + layover);
-      const secondArr = addHoursToTime(dep, duration);
+      const firstArr = addHoursToTime(dep, firstLegDur + local(hub));
+      const secondDep = addHoursToTime(dep, firstLegDur + layover + local(hub));
+      const secondArr = addHoursToTime(dep, duration + local(to));
 
       const opAirline1 = primaryAirline;
       const opAirline2 = secondaryAirline || primaryAirline;
@@ -596,6 +634,8 @@ export function getFlightLegs(itinerary, homeCity = "Indore", startLabel = "Jun 
   for (let i = 0; i < visitedAirports.length - 1; i++) {
     const curr = visitedAirports[i];
     const next = visitedAirports[i + 1];
+    // Nobody flies Tokyo to Osaka on these trips: it is a train.
+    if (airports[curr.code]?.country === "Japan") continue;
     if (curr.code !== next.code) {
       // Calculate the date offset based on nights
       let nightsSoFar = 0;

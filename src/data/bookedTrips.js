@@ -12,8 +12,8 @@ import { SIX } from "./homeV3Data";
 // of styles. Three cards all saying "5 nights" tells a couple nothing; 5, 7
 // and 12 tells them we do short breaks and long hauls both.
 
-// The six we sell, in the order the home screen lists them.
-const DESTS = ["Vietnam", "Bali", "Thailand", "New Zealand", "Maldives", "Mauritius"];
+// The countries we sell, in the order the home screen lists them.
+const DESTS = ["Vietnam", "Bali", "Thailand", "New Zealand", "Maldives", "Mauritius", "Japan", "Singapore"];
 
 // ─── Maldives and Mauritius ───
 //

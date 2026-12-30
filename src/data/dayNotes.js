@@ -81,6 +81,11 @@ const PLACE_RULES = [
     note: "The sun is stronger than it feels in the sea breeze. Reef-safe sunscreen, reapplied." },
   { match: /queenstown|wanaka|rotorua|christchurch|auckland|te anau|franz josef/i,
     note: "Four seasons in one day here. Take a waterproof layer even when the morning looks clear." },
+  // Japan, Singapore
+  { match: /tokyo|osaka|kyoto|hiroshima|hakone|fujikawaguchiko/i,
+    note: "Wear shoes that slip off easily. Temples and inns ask you to leave them at the door." },
+  { match: /marina bay|sentosa|orchard|chinatown|kampong glam/i,
+    note: "Showers come and go fast. Carry a small umbrella and keep the hot afternoon for indoors." },
 ];
 
 // Returns one note for the day, or null when nothing applies. A day with tours

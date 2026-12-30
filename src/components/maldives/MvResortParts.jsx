@@ -1,10 +1,12 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, ChevronRight, Shuffle } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, Shuffle, Users } from "lucide-react";
 import { C } from "../../data";
 import { Section, Tag } from "../hotel_refined/kit";
 import { RoomSheet } from "../hotel_refined/sections";
 import { R, SHADOW, T, A } from "../hotel_refined/tokens";
-import { allSplits, splitKey, splitRooms, priceOption, defaultSplit, fmtINR, mvInclusions, mvExclusions } from "../../data/maldivesPlan";
+import { RoomsNote } from "../GroupRooms";
+import { guestsLabel } from "../../data/rooms";
+import { allSplits, rankedSplits, splitKey, legsOf, roomNames, roomsCount, mvGroup, mvWho, priceOption, fmtINR, mvInclusions, mvExclusions } from "../../data/maldivesPlan";
 
 // ─── Room split, the way the hotel page does rooms ───
 //
@@ -16,21 +18,21 @@ import { allSplits, splitKey, splitRooms, priceOption, defaultSplit, fmtINR, mvI
 // the top four follow. Under them, Make your own combination opens every room
 // at the resort. Tap a room for the room sheet the hotel page uses.
 const TOP = 4;
-// The ways most couples stay, in order: the opening split (beach then water),
-// then two rooms with the nights shared most evenly, then a room on its own.
-function topSplits(resort, nights, list, skip) {
-  const open = splitKey(defaultSplit(resort, nights));
-  const score = (x) => (x.key === open ? -100 : 0)
-    + (x.size === 2 ? Math.abs(Object.values(x.split)[0] - Object.values(x.split)[1]) : x.size === 1 ? 20 : 50);
-  return list.filter((x) => x.p.priced && !skip.includes(x.key)).sort((a, b) => score(a) - score(b)).slice(0, TOP);
+// In order: the ones in the rooms the group asked for, then the opening split
+// (beach then water), then two rooms with the nights shared most evenly, then a
+// room on its own.
+function topSplits(resort, ctx, list, skip) {
+  return rankedSplits(resort, ctx).map(({ split }) => list.find((x) => x.key === splitKey(split)))
+    .filter((x) => x && !skip.includes(x.key)).slice(0, TOP);
 }
 
 // leadKey: a resort being added opens with a split chosen for it. That split
 // leads the list the way the split on your trip does, and the rest follow
 // under Other ways to stay.
-export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentKey, currentPrice, custom = null, onCustom, leadKey = null }) {
+export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentKey, currentPrice, custom = null, onCustom, leadKey = null, note = null, noteKey }) {
   const [room, setRoom] = useState(null);
-  const splits = useMemo(() => allSplits(resort, nights).map((split) => ({
+  const group = mvGroup(ctx);
+  const splits = useMemo(() => allSplits(resort, nights, ctx).map((split) => ({
     split, key: splitKey(split), size: Object.keys(split).length,
     p: priceOption({ resortId: resort.id, split, meal: value.meal }, { ...ctx, nights }),
   })), [resort, nights, ctx, value.meal]);
@@ -43,7 +45,7 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
     ? { split: custom, key: customKey, size: Object.keys(custom).length, p: priceOption({ resortId: resort.id, split: custom, meal: value.meal }, { ...ctx, nights }) }
     : null;
   const lead = !currentKey && leadKey ? splits.find((x) => x.key === leadKey) || null : null;
-  const top = topSplits(resort, nights, splits, [currentKey, customKey, lead?.key].filter(Boolean));
+  const top = topSplits(resort, ctx, splits, [currentKey, customKey, lead?.key].filter(Boolean));
   // The split chosen for you when adding a resort may not be a top pick: it
   // then leads the list, so what the bar says is always on screen.
   const chosenExtra = selKey && selKey !== currentKey && selKey !== customKey && selKey !== lead?.key && !top.some((x) => x.key === selKey)
@@ -64,7 +66,7 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
         boxShadow: chosen ? "0 4px 18px rgba(253,1,79,0.14)" : SHADOW.card,
       }}>
         {(isCurrent || isMine || isLead) && <p style={{ margin: "0 0 9px", fontSize: 10.5, fontWeight: 800, letterSpacing: ".5px", color: isMine ? A.pink : C.sub }}>{isMine ? "YOUR COMBINATION" : isLead ? "PICKED FOR YOU" : "ON YOUR TRIP"}</p>}
-        {splitRooms(resort, x.split).map(({ room: rm, nights: n }, i) => (
+        {legsOf(resort, x.split, ctx).map(({ room: rm, nights: n, stay }, i) => (
           <div key={rm.id} role="button" tabIndex={0} onClick={() => setRoom(detailRoom(rm.id))}
             style={{ display: "flex", gap: 12, padding: i ? "10px 0 0" : 0, marginTop: i ? 10 : 0, borderTop: i ? `1px solid ${C.bg}` : "none", cursor: "pointer" }}>
             <div style={{ position: "relative", width: 92, height: 80, flexShrink: 0 }}>
@@ -73,13 +75,18 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
             </div>
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
-                <p style={{ ...T.h3, margin: 0, fontSize: 14, flex: 1, minWidth: 0 }}>{rm.name}</p>
+                <p style={{ ...T.h3, margin: 0, fontSize: 14, flex: 1, minWidth: 0 }}>{group ? `${stay?.count || 1} ${roomNames(rm.name, stay?.count || 1)}` : rm.name}</p>
                 <span style={{ flexShrink: 0, fontSize: 12, fontWeight: 800, color: C.head, background: C.bg, borderRadius: 6, padding: "3px 7px" }}>{n} night{n === 1 ? "" : "s"}</span>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "7px 0 0" }}>
                 <Tag>{rm.size} m²</Tag>
                 <Tag>{rm.view}</Tag>
               </div>
+              {group && stay && (
+                <p data-testid="mv-who" style={{ margin: "7px 0 0", fontSize: 12, color: C.head, lineHeight: "17px" }}>
+                  {stay.rooms.map((s) => `Room ${s.no}: ${guestsLabel(s)}`).join("  ·  ")}
+                </p>
+              )}
             </div>
           </div>
         ))}
@@ -102,6 +109,13 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
   return (
     <>
       <Section title={currentKey ? "Your room split" : lead ? "Your room split" : "Select room split"}>
+        {group && value.split && (
+          <div data-testid="mv-rooms-needed" style={{ display: "flex", gap: 11, alignItems: "center", marginBottom: 14, padding: "12px 13px", borderRadius: R.card, border: `1px solid ${C.div}`, background: C.white }}>
+            <span style={{ width: 34, height: 34, borderRadius: R.well, background: C.bg, flexShrink: 0, display: "grid", placeItems: "center" }}><Users size={17} color={C.head} /></span>
+            <p style={{ ...T.h3, margin: 0, fontSize: 14 }}>{roomsCount(resort, value.split, ctx)} for {mvWho(ctx)}</p>
+          </div>
+        )}
+        {note && <RoomsNote stayKey={noteKey} style={{ marginBottom: 14 }}>{note}</RoomsNote>}
         <div data-testid="mv-room-picker" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {mine && card(mine, false, true)}
           {current && card(current, true)}

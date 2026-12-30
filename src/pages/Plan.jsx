@@ -7,6 +7,7 @@ import MvPlanCard from "../components/maldives/MvPlanCard";
 import PastPlans from "../components/PastPlans";
 import DatePicker from "../components/DatePicker";
 import LoginV2 from "./LoginV2";
+import { isLeadDest } from "../data/japanSingapore";
 import { useDeals } from "../data/deals";
 
 const funLines = [
@@ -73,13 +74,13 @@ const IlloOtp = () => (
   </svg>
 );
 
-const destNames = ["Thailand", "Vietnam", "Bali", "Maldives", "Sri Lanka", "New Zealand"];
+const destNames = ["Thailand", "Vietnam", "Bali", "Maldives", "Mauritius", "New Zealand", "Japan", "Singapore", "Sri Lanka"];
 // Only couple trips to these destinations get an itinerary auto-generated.
 // Anything else is routed to the sales team, who build it manually.
 const AUTO_ITINERARY_DESTS = ["Thailand", "Vietnam", "Bali"];
 // Returning users without a fresh lead inquiry still land on a populated plan list.
 const DEFAULT_PLAN_DESTS = ["Bali", "Thailand", "Vietnam"];
-const destFlags = { Thailand: "🇹🇭", Vietnam: "🇻🇳", Bali: "🇮🇩", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿" };
+const destFlags = { Thailand: "🇹🇭", Vietnam: "🇻🇳", Bali: "🇮🇩", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿", Mauritius: "🇲🇺", Japan: "🇯🇵", Singapore: "🇸🇬" };
 const adultOptions = [2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export default function Plan({ userState, setUserState, leadData, setLeadData }) {
@@ -98,6 +99,9 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
   // Returning users (lead / customer / trip done) go straight to their plans.
   // Only a brand-new user is asked to log in first.
   const isReturning = userState !== "new";
+  // Asking for a country our team plans opens the form for them too. We know
+  // their number, so it skips the code and goes straight to our team.
+  const [asking, setAsking] = useState(isReturning && !returnTo && isLeadDest(preselectedDest));
   // Signed out, the My Plans tab is the start of a plan, not a form: it opens
   // the trip wizard on its destination step. "Log in / Sign up" (from Account
   // or My Trips) opens the sign-up screen on its own. The lead form is kept
@@ -105,6 +109,7 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
   const toWizard = !isReturning && !returnTo && !preselectedDest;
 
   useEffect(() => {
+    if (asking) return;
     if (isReturning) {
       if (returnTo === "trips") {
         navigate("/trips", { replace: true });
@@ -122,7 +127,7 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
   // phase: "details" | "auth" | "curating" | "success"
   // The lead form comes first; phone/OTP ("auth", handled by LoginV2) is the
   // last step, after the form is filled.
-  const [phase, setPhase] = useState(isReturning ? "success" : returnTo ? "auth" : "details");
+  const [phase, setPhase] = useState(asking ? "details" : isReturning ? "success" : returnTo ? "auth" : "details");
   const [countryIdx, setCountryIdx] = useState(0);
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
@@ -238,7 +243,7 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
   // Determine CTA state per phase (auth phase has its own CTA inside LoginV2)
   let ctaLabel = "";
   let ctaEnabled = false;
-  if (phase === "details") { ctaLabel = "Explore Itineraries"; ctaEnabled = name.trim().length > 0 && dests.length > 0; }
+  if (phase === "details") { ctaLabel = dests.length > 0 && dests.every(isLeadDest) ? "Send request" : "Explore Itineraries"; ctaEnabled = name.trim().length > 0 && dests.length > 0; }
 
   // Finalise once the form is filled AND phone is verified: brief curating
   // state, then land on the plans list (or the sales-request message).
@@ -275,7 +280,8 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
       const autoEligible = dests.length > 0 && dests.every((d) => AUTO_ITINERARY_DESTS.includes(d));
       const salesRequest = !(isCouple && autoEligible);
       const data = {
-        phone,
+        ...(asking ? { ...leadData, hasPlans: true } : {}),
+        phone: asking ? leadData?.phone || phone : phone,
         countryCode: country.code,
         name: name.trim(),
         dests,
@@ -286,6 +292,12 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
         salesRequest,
       };
       setLeadData(data);
+      if (asking) {
+        setAsking(false);
+        setPhase("curating");
+        setTimeout(() => navigate("/"), 2400);
+        return;
+      }
       setUserState("lead");
       // Form done - now verify the phone (OTP) as the final step.
       setPhase("auth");
@@ -353,7 +365,7 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
 
       {/* ═══ SUCCESS SCREEN (post-signup, stays on Plan page) ═══ */}
       {/* ═══ SUCCESS, sales-handled request: card + call CTA only, no plans ═══ */}
-      {phase === "success" && leadData?.salesRequest && (
+      {phase === "success" && leadData?.salesRequest && !leadData.hasPlans && (
         <div style={{ flex: 1, display: "flex", flexDirection: "column", minHeight: 0, padding: "12px 16px 90px" }}>
           <h1 style={{ fontSize: 18, fontWeight: 700, color: C.head, margin: "0 0 12px" }}>My Plans</h1>
 
@@ -390,7 +402,7 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
         </div>
       )}
 
-      {phase === "success" && !leadData?.salesRequest && (
+      {phase === "success" && (!leadData?.salesRequest || leadData.hasPlans) && (
         <>
           {/* Header */}
           {(() => {
@@ -465,6 +477,17 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
 
           {/* Content — live vacations first, then past enquiries, collapsed */}
           <div style={{ flex: 1, overflowY: "auto", padding: "8px 16px 80px" }} className="hide-scrollbar">
+            {/* Their request for a country our team plans, above the plans they
+                already have. */}
+            {leadData?.salesRequest && (
+              <div data-testid="open-request" style={{ display: "flex", gap: 12, alignItems: "center", background: C.white, border: `1px solid ${C.div}`, borderRadius: 14, padding: "12px 14px", marginBottom: 12 }}>
+                <Bell size={18} color={C.p600} style={{ flexShrink: 0 }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <p style={{ fontSize: 14, fontWeight: 700, color: C.head, margin: 0 }}>We are working on your {(leadData.dests || []).join(" and ")} request</p>
+                  <p style={{ fontSize: 12.5, color: C.sub, margin: "2px 0 0", lineHeight: "17px" }}>A travel consultant will call you. Your itinerary will show up here.</p>
+                </div>
+              </div>
+            )}
             {activeCards.length > 0 ? (
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {activeCards.map(card => card.kind === "maldives" ? (
@@ -773,7 +796,7 @@ export default function Plan({ userState, setUserState, leadData, setLeadData })
             position: "absolute", bottom: 0, left: 0, right: 0,
             padding: "12px 20px 40px",
             background: "linear-gradient(0deg, rgba(255,255,255,1) 70%, rgba(255,255,255,0) 100%)",
-            zIndex: 5,
+            zIndex: 21,
           }}>
             <button
               onClick={ctaAction}

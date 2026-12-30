@@ -1,6 +1,8 @@
 // ─── Mock Trip Data for My Trips ───
 const CDN = "https://cdn.30sundays.club/app_content";
 
+import { jpsgTrips } from "./jpsgTrips";
+
 // Helper to add/subtract days from today
 const addDays = (d, n) => {
   const r = new Date(d);
@@ -1071,6 +1073,9 @@ export const mockTrips = [
       ];
     })(),
   },
+
+  // ── Japan and Singapore, upcoming ──
+  ...jpsgTrips({ addDays, fmt, fmtDisplay, today }),
 
   // ── Trip 3: Completed Vietnam ──
   {

@@ -36,6 +36,8 @@ export const HOME_V2_COUNTRIES = [
   { name: "Maldives", flag: "🇲🇻", sub: "Overwater villas & coral reefs" },
   { name: "Mauritius", flag: "🇲🇺", sub: "Volcanic peaks & turquoise lagoons" },
   { name: "New Zealand", flag: "🇳🇿", sub: "Fiords, peaks & epic road trips" },
+  { name: "Japan", flag: "🇯🇵", sub: "Shrines, neon & Mount Fuji" },
+  { name: "Singapore", flag: "🇸🇬", sub: "Skyline, gardens & street food" },
 ];
 
 // Portrait video poster pool (using Bali/Vietnam imagery as placeholders)

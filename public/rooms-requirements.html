@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Rooms For Any Party Requirement</title>
+<title>Rooms For Any Group Requirement</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
 <style>
@@ -59,42 +59,36 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="kicker">REQUIREMENT · ROOMS FOR ANY NUMBER OF TRAVELLERS · 27 NOV 2026</p>
-  <h1>Bali, Vietnam and Thailand trips for any party, with the right number of rooms</h1>
-  <p class="lead">Today the app builds and customises Bali, Vietnam and Thailand trips only for two travellers, so every hotel is one room. We now open this to any number of adults and children. Day plans stay the same for any party, and flights already handle every traveller. Hotels are the part that changes: a bigger party needs more rooms, and every screen that shows a hotel or a room has to say how many, clearly, and price all of them.</p>
+  <p class="kicker">REQUIREMENT · TRAVELLERS AND ROOMS · UPDATED 29 DEC 2026</p>
+  <h1>Bali, Vietnam, Thailand and Maldives trips for any group, in the number of rooms they ask for</h1>
+  <p class="lead">Groups and families can now plan a trip, and they choose how many rooms they want. Not every hotel can fit every group in that many rooms, so each city is worked out on its own: a hotel that fits when there is one, and the fewest rooms that fit when there is not. Every screen that shows a hotel says which rooms, how many, and what all of them cost.</p>
 
   <div class="links">
-    <a class="btn solid" href="/rooms-prototype">Open the prototype, every step and case</a>
+    <a class="btn solid" href="/rooms-prototype">Open the prototype, every step</a>
     <a class="btn outline" href="/build?dest=Bali">Try it in the app: build a Bali trip</a>
+    <a class="btn outline" href="/build?dest=Maldives">Build a Maldives trip</a>
   </div>
   <p class="url">Prototype link: <span id="proto-url">/rooms-prototype</span>. Every step opens the real screen in the phone, on a demo trip, and you can keep tapping from there. Every screenshot below links to its step.</p>
 
   <nav class="toc">
-    <a href="#problem">The problem</a><a href="#scope">Scope</a><a href="#rules">The rules</a><a href="#cases">Every case</a>
-    <a href="#who">1. Who is travelling</a><a href="#trip">2. The trip</a><a href="#hotel">3. The hotel page</a><a href="#rooms">4. Rooms on the hotel page</a><a href="#change">5. Change hotel</a>
+    <a href="#changed">What changed</a><a href="#scope">Scope</a><a href="#rules">The rules</a><a href="#cases">Examples</a>
+    <a href="#who">1. Who is travelling</a><a href="#trip">2. The trip</a><a href="#hotel">3. The hotel page</a><a href="#change">4. Change hotel</a><a href="#self">5. I'll book it myself</a><a href="#recreate">6. Recreate this trip</a><a href="#maldives">7. The Maldives</a>
     <a href="#pricing">Pricing</a><a href="#data">What development needs</a><a href="#copy">Copy</a><a href="#corners">Corner cases</a><a href="#tracking">Tracking</a><a href="#questions">Open questions</a>
   </nav>
 
-  <section id="problem">
-    <h2>The problem</h2>
-    <div class="grid2">
-      <div class="box"><b class="t">Today</b>
-        <ul>
-          <li>A Bali, Vietnam or Thailand trip is built and customised in the app only when there are exactly 2 travellers.</li>
-          <li>Every hotel is one room. The app never says how many rooms, because it is always one.</li>
-          <li>The hotel page says "2 travellers" and the change-hotel list says "1 room, 2" for every trip.</li>
-          <li>Hotel prices and price differences are for one room.</li>
-        </ul>
-      </div>
-      <div class="box"><b class="t">With this</b>
-        <ul>
-          <li>A trip is built for any number of adults and children entered on Who is travelling.</li>
-          <li>The app works out how many rooms the party needs and holds that many at every hotel.</li>
-          <li>The trip, the hotel page, the room list and the change-hotel list all say the number of rooms.</li>
-          <li>Every hotel price and price difference is for all the rooms, for every night of the stay.</li>
-        </ul>
-      </div>
-    </div>
+  <section id="changed">
+    <h2>What changed since the 27 November version</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Topic</th><th>Before</th><th>Now</th></tr>
+      <tr><td>Number of rooms</td><td>Worked out by the app from the group</td><td>The customer sets it, with a plus and minus on Who is travelling. It starts at 1 and the app never changes it for them or suggests a number.</td></tr>
+      <tr><td>Solo travellers</td><td>1 adult was allowed</td><td>Fewer than 2 adults is not allowed, with or without children. A message says so and Continue is grey.</td></tr>
+      <tr><td>Rooms from city to city</td><td>The same number at every hotel</td><td>Can differ by city, because not every city has a hotel that fits.</td></tr>
+      <tr><td>Room types in one stay</td><td>One type for the whole group</td><td>One type, or two when that is the best way to fit them. Both are named.</td></tr>
+      <tr><td>Picking other rooms</td><td>One room type at a time</td><td>A full set of rooms for the group, with one price.</td></tr>
+      <tr><td>Who is in which room</td><td>A grey strip on the hotel page</td><td>The strip, and a Room breakup sheet with the price of each room.</td></tr>
+      <tr><td>I'll book it myself</td><td>Only at the end of the change hotel list</td><td>Also on the page of the hotel that is on the trip. The card then lets them choose a hotel again.</td></tr>
+      <tr><td>The Maldives</td><td>Not covered. No Rooms row, and every price was for one room.</td><td>Covered. The same Rooms row and rules, worked out for each resort. See section 7.</td></tr>
+    </table></div>
   </section>
 
   <section id="scope">
@@ -102,20 +96,20 @@
     <div class="grid2">
       <div class="box"><b class="t">In scope</b>
         <ul>
-          <li>Bali, Vietnam and Thailand: new trips and customisation, for leads.</li>
-          <li>Any party: 1 to 12 adults, 0 to 6 children (the limits on Who is travelling today).</li>
-          <li>The number of rooms on: the trip's Hotels section and hotel cards, the cost breakdown, the hotel page, the room list, the room details sheet, the replace bar and confirmation, the change-hotel list and its map.</li>
-          <li>Hotel prices for all rooms.</li>
+          <li>Bali, Vietnam, Thailand and the Maldives: new trips and customisation, for leads.</li>
+          <li>2 to 12 adults and 0 to 6 children. Odd numbers are fine.</li>
+          <li>Who is travelling, the trip, the hotel page, change hotel and its map, and Recreate this trip.</li>
+          <li>Hotel prices for all the rooms.</li>
         </ul>
       </div>
       <div class="box"><b class="t">Not in scope</b>
         <ul>
-          <li>Day plans: the same for any party. No change.</li>
-          <li>Flights: traveller details already cover every traveller. No change.</li>
-          <li>Different room types in different rooms (for example 1 suite and 1 deluxe). One room type for the whole party.</li>
-          <li>Letting the customer change the number of rooms, or who sleeps in which room.</li>
-          <li>The Maldives (its own flow), Mauritius and New Zealand (lead form).</li>
-          <li>Booked trips and vouchers.</li>
+          <li>Solo travellers, and 1 adult with children.</li>
+          <li>Day plans: the same for any group. No change.</li>
+          <li>Flights: they already cover every traveller. No change.</li>
+          <li>Letting the customer choose who sleeps in which room.</li>
+          <li>The Maldives: "I'll book it myself" (the resort is the whole trip), and two room types on the same nights.</li>
+          <li>The older trip form behind My Plans, which still turns away groups and children.</li>
         </ul>
       </div>
     </div>
@@ -123,149 +117,219 @@
 
   <section id="rules">
     <h2>The rules</h2>
+    <p>These apply to all four destinations. In the Maldives, read "resort" for "city" and "hotel". What is different there is in <a href="#maldives">section 7</a>.</p>
     <ol>
-      <li><b>The party decides the number of rooms.</b> It is worked out once for the trip, from the adults, the children and the children's ages.</li>
-      <li><b>A room takes up to 3 guests:</b> 2 adults and 1 child, or 1 adult and 2 children. Never more than 2 adults.</li>
-      <li><b>A child under 2 is an infant.</b> An infant shares a bed and does not count towards the 3.</li>
-      <li><b>Every room has at least one adult.</b></li>
-      <li><b>Every hotel on the trip holds the same number of rooms.</b> The number does not change from city to city or from hotel to hotel.</li>
-      <li><b>One room type for the whole party.</b> The customer picks a room type and gets that many rooms of it. Changing the room type changes all the rooms together.</li>
-      <li><b>Every hotel price is for all the rooms, for all the nights of the stay.</b> This applies to a room's extra cost, a hotel's price difference, and the total in the confirmation.</li>
-      <li><b>The number of rooms is always said in words:</b> "1 room", "2 rooms", "3 rooms". It is shown for a couple too, so the screens are the same for everyone.</li>
+      <li><b>At least 2 adults.</b> With fewer, the customer cannot continue.</li>
+      <li><b>The customer sets the number of rooms.</b> It starts at 1. Adding adults or children does not change it.</li>
+      <li><b>Every room has at least 1 adult.</b> So the most rooms they can ask for is the number of adults. If they take adults away and there are now more rooms than adults, rooms comes down to match.</li>
+      <li><b>Each city is worked out on its own.</b> The hotel we put on the trip is one that fits the group in the rooms they asked for, if the city has one.</li>
+      <li><b>If no hotel in a city fits,</b> show the fewest rooms that fit the group, at the lowest price, and say so.</li>
+      <li><b>Never fewer rooms than they asked for.</b> Someone who asks for 3 rooms gets 3, even if 2 would do.</li>
+      <li><b>How many people a room holds comes from the hotel.</b> Each room type has a limit for adults and a limit for guests. A child under 2 shares a bed and does not count.</li>
+      <li><b>A stay can be two room types,</b> when one type does not have enough rooms left or a mix is the lowest price. Both are always named.</li>
+      <li><b>Every hotel price is for all the rooms, for all the nights of the stay.</b></li>
+      <li><b>A couple sees what they see today.</b> The new room lines are for a group, a family, or anyone who asked for more than 1 room.</li>
     </ol>
-    <p class="note">In short: 1 or 2 adults is 1 room, 3 or 4 adults is 2 rooms, 5 or 6 adults is 3 rooms, and so on. Children share with adults until a room would hold more than 3 guests.</p>
-    <h3>How the rooms are filled</h3>
+    <h3>Who goes in which room</h3>
     <ul>
-      <li>Adults are shared across the rooms as evenly as possible: 3 adults in 2 rooms is 2 and 1.</li>
-      <li>Each child then goes to the room with the fewest guests.</li>
-      <li>Infants go to the first room, then the next.</li>
-      <li>The hotel page shows this as "Room 1: 2 adults · Room 2: 1 adult, 1 child". The customer cannot edit it in the app.</li>
+      <li>Adults are shared across the rooms as evenly as the rooms allow.</li>
+      <li>Each child then goes to the room with the fewest guests that has space.</li>
+      <li>Children under 2 are shared across the rooms last.</li>
     </ul>
   </section>
 
   <section id="cases">
-    <h2>Every case</h2>
+    <h2>Examples</h2>
     <div class="tablewrap"><table>
-      <tr><th>Party</th><th>Rooms</th><th>Who goes where</th><th>Why</th></tr>
-      <tr><td>1 adult</td><td><span class="chip n">1 room</span></td><td>Room 1: 1 adult</td><td>One adult, one room</td></tr>
-      <tr><td>2 adults</td><td><span class="chip n">1 room</span></td><td>Room 1: 2 adults</td><td>As today</td></tr>
-      <tr><td>2 adults, 1 child</td><td><span class="chip n">1 room</span></td><td>Room 1: 2 adults, 1 child</td><td>3 guests fit one room</td></tr>
-      <tr><td>2 adults, 1 child, 1 infant</td><td><span class="chip n">1 room</span></td><td>Room 1: 2 adults, 1 child, 1 infant</td><td>The infant does not count</td></tr>
-      <tr><td>1 adult, 2 children</td><td><span class="chip n">1 room</span></td><td>Room 1: 1 adult, 2 children</td><td>3 guests fit one room</td></tr>
-      <tr><td>2 adults, 2 children</td><td><span class="chip g">2 rooms</span></td><td>Room 1: 1 adult, 1 child · Room 2: 1 adult, 1 child</td><td>4 guests do not fit one room</td></tr>
-      <tr><td>3 adults</td><td><span class="chip g">2 rooms</span></td><td>Room 1: 2 adults · Room 2: 1 adult</td><td>At most 2 adults in a room</td></tr>
-      <tr><td>3 adults, 1 child</td><td><span class="chip g">2 rooms</span></td><td>Room 1: 2 adults · Room 2: 1 adult, 1 child</td><td></td></tr>
-      <tr><td>4 adults</td><td><span class="chip g">2 rooms</span></td><td>Room 1: 2 adults · Room 2: 2 adults</td><td></td></tr>
-      <tr><td>4 adults, 2 children</td><td><span class="chip g">2 rooms</span></td><td>Room 1: 2 adults, 1 child · Room 2: 2 adults, 1 child</td><td></td></tr>
-      <tr><td>5 adults</td><td><span class="chip g">3 rooms</span></td><td>2 adults · 2 adults · 1 adult</td><td></td></tr>
-      <tr><td>5 adults, 1 child</td><td><span class="chip g">3 rooms</span></td><td>2 adults · 2 adults · 1 adult, 1 child</td><td></td></tr>
-      <tr><td>6 adults</td><td><span class="chip g">3 rooms</span></td><td>2 adults in each</td><td></td></tr>
-      <tr><td>7 adults</td><td><span class="chip g">4 rooms</span></td><td>2 · 2 · 2 · 1 adult</td><td></td></tr>
-      <tr><td>1 adult, 3 children</td><td><span class="chip a">Decide</span></td><td>4 guests, and only one adult</td><td>Does not fit the rule. See open questions.</td></tr>
+      <tr><th>They ask for</th><th>The city has</th><th>They get</th><th>What we say</th></tr>
+      <tr><td>4 adults, 1 room</td><td>A hotel with a room for 4 adults</td><td><span class="chip g">1 Family Room</span></td><td>Nothing extra. It is what they asked for.</td></tr>
+      <tr><td>4 adults, 1 room</td><td>No hotel with a room for 4 adults</td><td><span class="chip a">2 Premium Suites</span></td><td>No hotel in Seminyak fits 4 adults in 1 room, so you get 2 rooms.</td></tr>
+      <tr><td>4 adults, 2 rooms</td><td>Enough rooms of one type</td><td><span class="chip g">2 Classic Rooms</span></td><td>Nothing extra</td></tr>
+      <tr><td>4 adults, 2 rooms</td><td>Only 1 left of the lowest priced type</td><td><span class="chip g">1 Executive Suite and 1 Sheraton Club Double Room</span></td><td>Both types are named, each on its own line</td></tr>
+      <tr><td>3 adults and 1 child, 1 room</td><td>A room for 3 adults and 4 guests</td><td><span class="chip g">1 room</span></td><td>Nothing extra</td></tr>
+      <tr><td>4 adults and 2 children, 2 rooms</td><td>Rooms for 2 adults and 1 child</td><td><span class="chip g">2 rooms</span></td><td>Room 1: 2 adults, 1 child · Room 2: 2 adults, 1 child</td></tr>
+      <tr><td>2 adults, 2 rooms</td><td>Any hotel</td><td><span class="chip g">2 rooms</span></td><td>Room 1: 1 adult · Room 2: 1 adult</td></tr>
+      <tr><td>1 adult, or 1 adult and 1 child</td><td></td><td><span class="chip a">Not allowed</span></td><td>We are not serving solo travellers as of now. Please add at least 2 adults to continue.</td></tr>
     </table></div>
   </section>
 
   <section id="who">
     <h2>1. Who is travelling</h2>
-    <p>No change to the screen. It already takes the customer's name, the number of adults, the number of children and an age for each child. What changes is what happens next: the trip is built for whoever is entered, not only for two.</p>
     <ul>
-      <li>The party (adults, children, each child's age) is saved on the trip and on every version of it.</li>
-      <li>The number of rooms is worked out from the party when the trip is built.</li>
-      <li>The steps after this (travel dates, cities, activities, the loader) do not change.</li>
+      <li><b>A Rooms row</b> sits under Adults and Children, with the same plus and minus. It has no helper text.</li>
+      <li>Plus stops at the number of adults. Minus stops at 1.</li>
+      <li><b>With 1 adult</b> the Rooms row goes away, the message shows in its place, and Continue is grey and cannot be tapped. This is the same with children added.</li>
+      <li>Adding a second adult clears the message and turns Continue back on.</li>
+      <li>The group and the number of rooms are saved on the trip and on every version of it.</li>
     </ul>
-    <div class="row" data-shots="who:Who is travelling, 4 adults:who"></div>
+    <div class="row" data-shots="who:4 adults, rooms starts at 1:who|who-family:4 adults, 2 children, 2 rooms:who|who-solo:1 adult is stopped:who|who-solo-child:1 adult and a child is stopped:who"></div>
   </section>
 
   <section id="trip">
     <h2>2. The trip</h2>
-    <p>The trip has three parts: day plans, hotels and flights. Day plans and flights do not change. Hotels do.</p>
-    <h3>Hotels section</h3>
+    <p>Day plans and flights do not change. Hotels do.</p>
+    <h3>The line under the Hotels heading</h3>
     <ul>
-      <li><b>One line under the Hotels heading</b>, with a bed icon: "<b>2 rooms</b> at every hotel, for 4 adults". With children: "for 3 adults, 1 child". It is shown only when the trip has more than 1 room.</li>
-      <li><b>Every hotel card</b> starts its room line with a bed icon and the count in bold: "<b>2 rooms</b> · Deluxe Room · Breakfast included". A trip with 1 room says "1 room".</li>
-      <li>The count is the same on every card of the trip.</li>
-      <li>The same card is used for "Tonight's stay" in the day-by-day view, with the same count.</li>
-      <li>After a hotel or room change, the unsaved-changes list names the count: "The Mulia Bali · 2 x Classic Room".</li>
+      <li>The same everywhere: "<b>2 rooms</b> at every hotel, for 4 adults".</li>
+      <li>Different by city: "<b>1 room</b> in Ubud, Sanur and Canggu; <b>2 rooms</b> in Seminyak, for 4 adults".</li>
+      <li>A stay they are booking themselves is left out of this line.</li>
+    </ul>
+    <h3>Each hotel card</h3>
+    <ul>
+      <li>One room type: "<b>2 Classic Rooms</b>". Two room types: one line for each. The meal plan is on the line under it.</li>
+      <li>There is no room breakup link on the card. It is on the hotel page.</li>
+      <li><b>When no hotel in the city fits,</b> a yellow strip on the card says: "No hotel in Seminyak fits 4 adults in 1 room, so you get 2 rooms."</li>
+      <li>The strip has a cross. Closing it here also closes it on that hotel's page, and the other way round. It comes back only if the group, the rooms or the city changes. In the prototype it also comes back when the page is reloaded.</li>
+      <li>If they pick a hotel that needs more rooms in a city where others fit, the strip says: "This hotel can't fit 4 adults in 1 room, so you get 2 rooms."</li>
     </ul>
     <h3>Cost breakdown</h3>
-    <ul>
-      <li>The Hotels row says "2 rooms at every hotel" under it when there is more than 1 room.</li>
-      <li>The amount is for all rooms. No other row changes.</li>
-    </ul>
-    <div class="row" data-shots="trip-hotels:4 adults, 2 rooms at every hotel:trip|trip-hotels-6:6 adults, 3 rooms:g6|trip-hotels-2:2 adults, 1 room, no line under Hotels:g2|trip-cost:Cost breakdown, Hotels row:cost"></div>
+    <ul><li>The Hotels row carries the same words as the line under the Hotels heading.</li></ul>
+    <div class="row" data-shots="trip-fits:Ubud fits them in 1 room:one-trip|trip-no-fit:Seminyak does not, and says so:one-trip|trip-same-type:2 rooms of one type:trip|trip-two-types:2 rooms of two types:trip|trip-cost:Cost breakdown:trip|trip-couple:2 adults, as today:g2"></div>
   </section>
 
   <section id="hotel">
     <h2>3. The hotel page</h2>
-    <p>The card under the hotel name used to be one line: dates, nights and "2 travellers". It now holds three facts side by side.</p>
-    <div class="tablewrap"><table>
-      <tr><th>Fact</th><th>Top line</th><th>Under it</th></tr>
-      <tr><td>Nights</td><td>2 nights</td><td>Check-in date to check-out date</td></tr>
-      <tr><td>Rooms</td><td>2 rooms (icon in pink when more than 1)</td><td>The room type on the trip</td></tr>
-      <tr><td>Travellers</td><td>4 travellers</td><td>4 adults. With children: 3 adults, 1 child. Infants are named: 2 adults, 1 child, 1 infant.</td></tr>
-    </table></div>
+    <h3>The card under the hotel name</h3>
     <ul>
-      <li><b>Who goes where</b>, on a grey strip under the three facts, when there is more than 1 room: "Room 1: 2 adults · Room 2: 1 adult, 1 child".</li>
-      <li>Check-in and check-out times stay as the last line of the card.</li>
-      <li>With 1 room the strip is not shown and the card reads "1 room".</li>
+      <li>Three facts side by side: nights with dates, rooms with the room names, and travellers with adults and children.</li>
+      <li>Under them, who is in each room: "Room 1: 2 adults · Room 2: 2 adults", with <b>Room breakup</b> on the right.</li>
     </ul>
-    <div class="row" data-shots="hotel-stay:4 adults:hotel|hotel-stay-31:3 adults, 1 child:g31|hotel-stay-3:3 adults:g3|hotel-stay-22:2 adults, 1 child, 1 infant, 1 room:g22|hotel-stay-2:2 adults, as today:g2"></div>
-  </section>
-
-  <section id="rooms">
-    <h2>4. Rooms on the hotel page</h2>
-    <h3>The hotel on your trip</h3>
+    <h3>Room breakup, a bottom sheet</h3>
     <ul>
-      <li>The section is called <b>Your rooms</b> (Your room when there is 1).</li>
-      <li>It opens with a box: "<b>2 rooms for your group</b>" and who goes in each room.</li>
-      <li>The room on the trip comes next, with a dark <b>2 rooms</b> tag before its size and bed.</li>
-      <li>"Show 2 more room types" opens the other room types. The heading is "Other room types", with: "All rooms change together. Prices are the difference for 2 rooms, 2 nights."</li>
-      <li>Every room card carries the same 2 rooms tag.</li>
+      <li>One row for each room: its name, who is in it, its bed, how many it fits, and its price for the stay.</li>
+      <li>The total for all the rooms and nights at the end.</li>
+      <li>On another hotel, a last line says how much more or less it is than the hotel on the trip.</li>
     </ul>
-    <h3>Room details sheet</h3>
+    <h3>Your rooms</h3>
     <ul>
-      <li>First row: "On your trip: 2 rooms of this type".</li>
-      <li>Beds and Sleeps are said per room: "1 King bed in each room", "2 adults in each room".</li>
-      <li>The button reads "Choose 2 rooms" with the extra cost for all rooms. With 1 room it stays "Choose this room".</li>
+      <li>It opens with "2 rooms for 4 adults", then the yellow strip when it applies. The strip can be closed.</li>
+      <li><b>One room type is one card,</b> tagged "2 rooms", with who is in each.</li>
+      <li><b>Two room types are two cards,</b> each tagged "1 room", with who is in it.</li>
+      <li><b>Show 2 more options</b> opens "Other rooms for your group". Each option is a full set of rooms with one price, the difference from their rooms now. A set of two types is one option with a row for each type. Tapping a row opens that room's details.</li>
+      <li>Picking a set changes the bar at the bottom to <b>Replace rooms</b>. It asks once, naming the rooms they have and the rooms they are getting.</li>
     </ul>
-    <h3>Picking another room type</h3>
-    <ul>
-      <li>Select on a room card picks that room type for all the rooms.</li>
-      <li>The bar at the bottom shows: Replacing "2 x Superior Twin Room", the old and new price of the stay, the difference, and under it "for 2 rooms, 2 nights". The button reads <b>Replace rooms</b>.</li>
-      <li>The confirmation: title "Replace your 2 rooms?", the sentence "You're changing all 2 rooms at Ubud Grand Resort from Superior Twin Room to Classic Room.", the price line "This stay · 2 rooms, 2 nights", and the button "Replace 2 rooms".</li>
-    </ul>
-    <div class="row" data-shots="hotel-rooms:Your rooms, 4 adults:rooms|hotel-rooms-6:Your rooms, 6 adults:g6-hotel|room-sheet:Room details:sheet|hotel-pick:Another room type picked:pick|confirm-room:Replace your 2 rooms?:confirm-room"></div>
+    <div class="row" data-shots="hotel-own:The hotel on the trip:self|breakup:Room breakup:breakup|rooms-one-type:Your rooms, one type:rooms|rooms-two-types:Your rooms, two types:mixed|rooms-no-fit:A city where nothing fits:one-hotel-no|rooms-options:Other rooms for the group:rooms|confirm-rooms:Replace your rooms?:confirm"></div>
   </section>
 
   <section id="change">
-    <h2>5. Change hotel</h2>
-    <h3>The list of hotels</h3>
+    <h2>4. Change hotel</h2>
+    <h3>The list</h3>
     <ul>
-      <li>The header used to say "1 room, 2" for every trip. It now says the trip's own numbers: dates, "<b>2 rooms</b>", an adult icon with the number of adults and, when there are children, a child icon with the number of children.</li>
-      <li><b>Every hotel card</b> says what its price is for, beside the price difference: a bed icon and "for 2 rooms, 2 nights". The count is the same on every card, because it comes from the party and not from the hotel.</li>
-      <li>The price difference ("More by ₹24,000", "Lesser by ₹6,800") is for all rooms, all nights.</li>
-      <li>Wishlist cards at the top and the card on the map view say the same.</li>
-      <li>Only hotels that can give that many rooms on the dates are listed.</li>
+      <li>The header says the dates, the rooms they asked for, and the number of adults and children. When no hotel in the city fits, the rooms are left out of the header, because each card says its own.</li>
+      <li>Order: wishlist hotels first, then <b>hotels that fit</b>, then a heading "<b>Hotels that need more rooms</b>" with "These can't fit 4 adults in 1 room." and the rest under it.</li>
+      <li>When no hotel in the city fits, there is no such heading and <b>no yellow strip</b>. It is one plain list.</li>
+      <li>Each card names the rooms they would get there, and its price is for all of them: "Lesser by ₹14,400 · for 2 rooms, 2 nights".</li>
+      <li>A hotel that cannot hold the group in any number of rooms is not listed.</li>
+      <li>The map uses the same prices.</li>
     </ul>
     <h3>Another hotel's page</h3>
     <ul>
-      <li>The rooms section is called <b>Select your room type</b>, with: "You get 2 rooms of the type you pick. Any extra cost is for 2 rooms, 2 nights."</li>
-      <li>The same "2 rooms for your group" box, and the 2 rooms tag on every room card.</li>
-      <li>The bar shows the stay's price for all rooms and "for 2 rooms, 2 nights", with <b>Replace hotel</b>.</li>
-      <li>The confirmation names the rooms: "You're swapping Ubud Grand Resort for The Mulia Bali (2 x Classic Room)." and "This stay · 2 rooms, 2 nights".</li>
-      <li>Back on the trip, the card shows the new hotel with "2 rooms · Classic Room", and the change waits to be saved, as today.</li>
+      <li>The section is called <b>Select your rooms</b>. Every set of rooms the hotel can offer is listed, lowest price first, and the first is already picked.</li>
+      <li>The bar shows the price for all the rooms and nights, with <b>Replace hotel</b>.</li>
+      <li>There is no "I'll book it myself" here.</li>
     </ul>
-    <div class="row" data-shots="list:The list, header and wishlist:list|list-card:Hotel cards:list|list-map:Map view:list|other-rooms:Select your room type:other|confirm-hotel:Replace your hotel?:confirm-hotel|trip-swapped:Back on the trip:trip"></div>
+    <div class="row" data-shots="list-top:The list, header and wishlist:one-list|list-fits:Hotels that fit come first:one-list|list-more-rooms:Then hotels that need more rooms:one-list|list-no-fit:A city where nothing fits:one-list-no|list-map:Map view:one-list-no|other-hotel:Another hotel's page:other|confirm-hotel:Replace your hotel?:other"></div>
+  </section>
+
+  <section id="self">
+    <h2>5. I'll book it myself</h2>
+    <p>For someone who already has a place to stay in one city, or wants to book it on their own.</p>
+    <ol>
+      <li><b>Where it is.</b> They tap a hotel card on the trip. On that hotel's page, "I'll book it myself" is the second option in the bar, under Change hotel. It is a text link, so Change hotel stays the main button.</li>
+      <li><b>Where it is not.</b> Any hotel opened from the change hotel list, and once they have picked other rooms on their own hotel's page.</li>
+      <li><b>It asks once:</b> "Book this Ubud stay yourself?" with "Yes, I'll book it myself" and "Keep this hotel".</li>
+      <li><b>Back on the trip,</b> the card says "You're booking this stay", and that hotel's price comes off the total.</li>
+      <li><b>Choose a hotel</b> on that card opens the list of hotels for the city again. The hotel they removed is in the list too. There is nothing to compare with now, so each card shows its full price, not a difference.</li>
+      <li><b>On a hotel's page</b> the bar reads "Adding to your trip" with <b>Add hotel</b>. It asks once, then the hotel is on the trip and its price is added to the total.</li>
+    </ol>
+    <p class="note">"Book it myself" at the end of the change hotel list stays as it is today. It is hidden once they are already booking that stay themselves.</p>
+    <div class="row" data-shots="hotel-own:Under Change hotel:self|self-confirm:It asks once:self|self-card:The card on the trip:self-card|self-list:Choose a hotel, full prices:self-card|self-add:Add hotel:self-card|self-add-confirm:Add this hotel?:self-card"></div>
+  </section>
+
+  <section id="recreate">
+    <h2>6. Recreate this trip</h2>
+    <ul>
+      <li>The sheet on somebody else's trip follows the same rules: any group of 2 or more adults, children allowed, and a Rooms row that starts at 1.</li>
+      <li>With 1 adult it shows the same message and the button cannot be tapped.</li>
+    </ul>
+    <div class="row" data-shots="recreate:3 adults, 2 rooms:/real/102"></div>
+  </section>
+
+  <section id="maldives">
+    <h2>7. The Maldives</h2>
+    <p>A Maldives trip has no cities. It has up to 4 resorts to compare, and a stay often moves from one room type to another, like 2 nights in a Beach Villa and then 2 in a Water Villa. So rooms are worked out <b>for each resort, and for each part of the stay</b>.</p>
+
+    <h3>What is the same</h3>
+    <ul>
+      <li>The Rooms row on Who is travelling. It starts at 1 and only the customer changes it.</li>
+      <li>1 adult is stopped, with or without children, with the same message.</li>
+      <li>Who goes in which room, the Room breakup sheet, and the yellow strip with its cross.</li>
+      <li>A couple sees what they see today, at the same prices.</li>
+    </ul>
+
+    <h3>What is different</h3>
+    <ol>
+      <li><b>The whole group moves together.</b> On any night everyone is in the same room type: 2 Beach Villas for 2 nights, then 2 Water Villas for 2 nights.</li>
+      <li><b>The number of rooms can change within a stay.</b> At Cocogiri the Beach Villa holds 3 adults and the Water Villa holds 2. So 3 adults who ask for 1 room get 1 Beach Villa, then 2 Water Villas.</li>
+      <li><b>The 3 resorts on a new trip</b> are ones that fit the group in the rooms they asked for. If there are not enough, the ones that need the fewest extra rooms come next.</li>
+      <li><b>Two bedroom villas</b> are offered only when the other rooms at that resort cannot hold the group in the rooms they asked for.</li>
+      <li><b>Too few rooms left:</b> a room type the group cannot get enough of is not in the ways to stay. In Make your own combination it is shown but cannot be picked.</li>
+      <li><b>Adults-only resorts are left out when there is a child under the resort's age limit,</b> from the 3 resorts, Similar resorts and Add resort. This is new, and it is our suggestion. See open questions.</li>
+    </ol>
+
+    <h3>Examples</h3>
+    <div class="tablewrap"><table>
+      <tr><th>They ask for</th><th>Resort</th><th>They get</th><th>What we say</th></tr>
+      <tr><td>4 adults, 2 rooms</td><td>OBLU Xperience Ailafushi</td><td><span class="chip g">2 Beach Villas, then 2 Water Villas</span></td><td>Nothing extra</td></tr>
+      <tr><td>4 adults, 1 room</td><td>Centara Mirage, with a two bedroom suite</td><td><span class="chip g">1 Family Beachfront Suite</span></td><td>Nothing extra</td></tr>
+      <tr><td>4 adults, 1 room</td><td>OBLU, with no room for 4 adults</td><td><span class="chip a">2 Beach Villas, then 2 Water Villas</span></td><td>This resort can't fit 4 adults in 1 room, so you get 2 rooms.</td></tr>
+      <tr><td>3 adults, 1 room</td><td>Cocogiri, beach then water</td><td><span class="chip a">1 Beach Villa, then 2 Water Villas</span></td><td>The Water Villa can't fit 3 adults in 1 room, so you get 2 rooms for those nights.</td></tr>
+      <tr><td>5 adults, 1 room</td><td>Every resort</td><td><span class="chip a">2 rooms</span></td><td>One strip above the resorts: No resort fits 5 adults in 1 room, so each one shows the fewest rooms that fit.</td></tr>
+      <tr><td>2 adults and 2 children, 1 room</td><td>OBLU Xperience Ailafushi</td><td><span class="chip g">1 Beach Villa, then 1 Water Villa</span></td><td>Nothing extra</td></tr>
+    </table></div>
+
+    <h3>The trip</h3>
+    <ul>
+      <li>Under "Your resort options": "<b>2 rooms</b> at every resort, for 4 adults". When resorts differ: "You asked for <b>1 room</b> for 4 adults. Each resort shows the rooms you get."</li>
+      <li><b>Your rooms</b> on each card says how many of each: "2 Beach Villas", "2 Water Villas", each with its nights.</li>
+      <li>The price is for everyone and says so: "for 4 adults".</li>
+      <li>The yellow strip sits in Your rooms on the card it is about. When no resort can do it, there is one strip above the resorts and none on the cards.</li>
+      <li>Similar resorts: resorts that fit come first. Each price says "for 2 rooms, 4 nights".</li>
+      <li>Cost breakdown: the Rooms row names the rooms it is for.</li>
+      <li>Changing dates from Customise keeps the group and the rooms.</li>
+      <li>After rooms are changed or a resort is added, the trip goes to that resort and marks the change. See the <a href="/maldives-requirements.html#save">Maldives requirement, section 5</a>.</li>
+    </ul>
+    <div class="row" data-shots="mv-who:Who is travelling, with rooms:mv-who|mv-trip:2 rooms at every resort:mv-trip|mv-asked:Resorts that differ:mv-one|mv-one:A resort that can't:mv-one|mv-part:Only part of the stay fits:mv-part|mv-none:No resort can:mv-none|mv-cost:Cost breakdown:mv-cost|mv-family:2 adults, 2 children:mv-family|mv-couple:2 adults, as today:mv-couple"></div>
+
+    <h3>The resort page</h3>
+    <ul>
+      <li>The card under the resort name says the adults and children, the rooms, who is in each room, and <b>Room breakup</b>. When the rooms change during the stay it says "1 room, then 2 rooms", and who is in each is in the breakup.</li>
+      <li><b>Room breakup</b> has one part for each room type: which nights, who is in each room, how many it fits and its price. The total is the same as the Rooms row in the cost breakdown when there are no children. With children, the cost breakdown shows their share in its own row.</li>
+      <li><b>Your room split</b> opens with "2 rooms for 4 adults", then the yellow strip when it applies. Closing the strip here closes it on the trip card too.</li>
+      <li>Every way to stay names the number of rooms and who is in each, with one price for all of it. Ways that need no extra rooms come first.</li>
+      <li><b>Make your own combination</b> says how many of each room they get. With too few left: "Only 3 left on your dates. Your group needs 4."</li>
+      <li>The confirmation, Now and New, names the rooms with their number.</li>
+    </ul>
+    <h3>Add resort</h3>
+    <p class="muted">The full list of resorts, from Customise or View all. It was called View resorts.</p>
+    <ul>
+      <li>The header says the rooms they asked for and the adults and children. If no resort in the list fits, the rooms are left out.</li>
+      <li>Resorts that fit come first, then "<b>Resorts that need more rooms</b>" with "These can't fit 4 adults in 1 room." When none fit, it is one plain list. There is no yellow strip.</li>
+      <li>Each card names the rooms they would get, and the price says how many rooms it is for.</li>
+    </ul>
+    <div class="row" data-shots="mv-resort:The resort page:mv-rooms|mv-breakup-part:Breakup, 1 room then 2:mv-part|mv-rooms:Your room split:mv-rooms|mv-one-hotel:A resort that can't:mv-one-hotel|mv-confirm:Change your room split?:mv-part|mv-own:Too few rooms left:mv-own|mv-list:Resorts that fit come first:mv-one-list|mv-list-more:Then those that need more:mv-one-list"></div>
+    <p class="note">For everything else about a Maldives trip, see the <a href="/maldives-requirements.html">Maldives requirement</a>.</p>
   </section>
 
   <section id="pricing">
     <h2>Pricing</h2>
     <ul>
-      <li>A stay's price = the room type's price per night × nights × number of rooms.</li>
-      <li>A room type's extra cost on the hotel page = (its price per night minus the cheapest room type's) × nights × rooms.</li>
-      <li>A hotel's price difference in the list = (its price per night minus the current hotel's) × nights × rooms.</li>
-      <li>The trip total moves by exactly the amount shown. In the prototype, swapping to The Mulia Bali shows +₹13,200 and the trip total goes from ₹1,96,000 to ₹2,09,200.</li>
-      <li>Children: the prototype prices every traveller the same. Child pricing (extra bed, child without bed, free infants) needs the real rates. See open questions.</li>
+      <li>A stay's price = the price per night of every room in it, added up, × nights.</li>
+      <li>A hotel's price difference = its stay's price minus the price of the stay on the trip now.</li>
+      <li>The trip total moves by exactly the amount shown.</li>
+      <li><b>Booking a stay themselves takes off that hotel's own price,</b> and adding a hotel puts back the price on its card. In the prototype, Ubud Grand Resort is ₹19,200: the total goes from ₹1,98,000 to ₹1,78,800, and back to ₹1,98,000 when it is added again.</li>
+      <li>Children: outside the Maldives, the prototype does not have child rates. See open questions.</li>
+      <li><b>In the Maldives</b> each room is priced on its own, on the rate for two adults, with more for a third adult or a child in that room. A two bedroom villa's rate covers four adults. Meals, transfers and green tax are for each person. Children under 2 are free of all of these. These are sample rates. The real ones come from the resort.</li>
     </ul>
   </section>
 
@@ -273,46 +337,45 @@
     <h2>What development needs</h2>
     <div class="tablewrap"><table>
       <tr><th>What</th><th>Detail</th></tr>
-      <tr><td>Party on the trip</td><td>Adults, children and each child's age, saved on the trip and on every version. Sent with every build, rebuild and price request.</td></tr>
-      <tr><td>Number of rooms</td><td>Worked out on the server from the party with the rules above, and returned with the trip, so the app, the consultant's portal and the PDF always agree. The app does not work it out on its own.</td></tr>
-      <tr><td>Who goes where</td><td>Returned with the trip: for each room, adults, children and infants.</td></tr>
-      <tr><td>Hotel search</td><td>Ask the supplier for that many rooms with that occupancy for the dates. Return only hotels that can give all of them.</td></tr>
-      <tr><td>Room types</td><td>For each hotel, only room types with that many rooms free. Each with its price for one room per night, so the app can show the total.</td></tr>
-      <tr><td>A stay on the trip</td><td>Hotel, room type, number of rooms, nights, and the price for all rooms.</td></tr>
-      <tr><td>Rebuilds</td><td>A change of dates or cities keeps the party. The number of rooms is worked out again and stays the same unless the party changed.</td></tr>
-      <tr><td>Older trips</td><td>A trip saved with only a head count is read as that many adults.</td></tr>
-      <tr><td>PDF and consultant portal</td><td>Show the same number of rooms per hotel. The portal already shows "Total (2 nights × 2 rooms)".</td></tr>
+      <tr><td>On the trip</td><td>Adults, children, each child's age, and the number of rooms asked for. Saved on every version and sent with every build, rebuild and price request.</td></tr>
+      <tr><td>Room limits</td><td>For each room type: the most adults, the most guests, and how many are left on the dates. All three come from the supplier. In the prototype they are sample data.</td></tr>
+      <tr><td>Matching rooms to the group</td><td>Done on the server for each hotel: the rooms, who is in each, the price, and whether it is the number they asked for. The app only shows it, so the app, the consultant portal and the PDF agree.</td></tr>
+      <tr><td>For each Maldives resort</td><td>The same room limits and rooms left, for each room type. The minimum age, for adults-only resorts. Whether the resort fits the group in the rooms asked for, and whether any resort does.</td></tr>
+      <tr><td>A Maldives stay</td><td>The parts in order. Each has a room type, its nights, how many rooms, and who is in each.</td></tr>
+      <tr><td>For each city</td><td>Whether any hotel fits the group in the rooms asked for. It decides the wording of the yellow strip and whether the list is split.</td></tr>
+      <tr><td>A stay on the trip</td><td>Hotel, the list of rooms (type and who is in each), nights, and the price for all of them. It must allow two room types.</td></tr>
+      <tr><td>A stay they book themselves</td><td>Saved on the trip version, not only on the phone. In the prototype it is lost when the page is reloaded.</td></tr>
+      <tr><td>The number of rooms today</td><td>In our bookings the room count on the trip is almost always 1, even for big groups. The count on each hotel is the right one. Use that.</td></tr>
+      <tr><td>Older trips</td><td>They have no number of rooms saved. Read it from the group: 3 adults is 1 room, 4 or 5 is 2, 6 or 7 is 3. No yellow strip on these, because nobody was asked.</td></tr>
+      <tr><td>PDF and consultant portal</td><td>Show the same rooms for each hotel, with both types when there are two.</td></tr>
     </table></div>
   </section>
 
   <section id="copy">
     <h2>Copy</h2>
     <div class="tablewrap"><table>
-      <tr><th>Where</th><th>1 room</th><th>More than 1 room</th></tr>
-      <tr><td>Trip, under Hotels</td><td>Not shown</td><td>2 rooms at every hotel, for 4 adults</td></tr>
-      <tr><td>Trip, hotel card</td><td>1 room · Deluxe Room · Breakfast included</td><td>2 rooms · Deluxe Room · Breakfast included</td></tr>
-      <tr><td>Cost breakdown, Hotels row</td><td>Not shown</td><td>2 rooms at every hotel</td></tr>
-      <tr><td>Hotel page, stay card</td><td>1 room</td><td>2 rooms, then Room 1: 2 adults · Room 2: 2 adults</td></tr>
-      <tr><td>Rooms section, own hotel</td><td>Your room</td><td>Your rooms</td></tr>
-      <tr><td>Rooms section, another hotel</td><td>Select your room</td><td>Select your room type</td></tr>
-      <tr><td>Under that heading</td><td>3 room types. Any extra cost is for all 2 nights.</td><td>You get 2 rooms of the type you pick. Any extra cost is for 2 rooms, 2 nights.</td></tr>
-      <tr><td>Box above the rooms</td><td>Not shown</td><td>2 rooms for your group</td></tr>
-      <tr><td>Room card tag</td><td>Not shown</td><td>2 rooms</td></tr>
-      <tr><td>Other rooms heading</td><td>Other rooms</td><td>Other room types</td></tr>
-      <tr><td>Under it</td><td>Prices are the difference from your room, for all 2 nights.</td><td>All rooms change together. Prices are the difference for 2 rooms, 2 nights.</td></tr>
-      <tr><td>Show more</td><td>Show 2 more rooms</td><td>Show 2 more room types</td></tr>
-      <tr><td>Room sheet, first row</td><td>Not shown</td><td>On your trip: 2 rooms of this type</td></tr>
-      <tr><td>Room sheet button</td><td>Choose this room</td><td>Choose 2 rooms</td></tr>
-      <tr><td>Bar, what is replaced</td><td>Superior Twin Room</td><td>2 x Superior Twin Room</td></tr>
-      <tr><td>Bar, under the price</td><td>· 2 nights</td><td>for 2 rooms, 2 nights</td></tr>
-      <tr><td>Bar button, same hotel</td><td>Replace room</td><td>Replace rooms</td></tr>
-      <tr><td>Confirmation title</td><td>Replace your room?</td><td>Replace your 2 rooms?</td></tr>
-      <tr><td>Confirmation sentence</td><td>You're changing your room at…</td><td>You're changing all 2 rooms at…</td></tr>
-      <tr><td>Confirmation price line</td><td>This stay · 2 nights</td><td>This stay · 2 rooms, 2 nights</td></tr>
-      <tr><td>Confirmation button</td><td>Replace room</td><td>Replace 2 rooms</td></tr>
-      <tr><td>Hotel swap sentence</td><td>…for The Mulia Bali (Classic Room).</td><td>…for The Mulia Bali (2 x Classic Room).</td></tr>
-      <tr><td>Change-hotel header</td><td>1 room · 2</td><td>2 rooms · 4 (adults), and children when there are any</td></tr>
-      <tr><td>Change-hotel card</td><td>for 1 room, 2 nights</td><td>for 2 rooms, 2 nights</td></tr>
+      <tr><th>Where</th><th>Words</th></tr>
+      <tr><td>Who is travelling, fewer than 2 adults</td><td><b>We're so sorry! 😔</b><br>We are not serving solo travellers as of now. Please add at least 2 adults to continue.</td></tr>
+      <tr><td>Trip, under Hotels, the same everywhere</td><td>2 rooms at every hotel, for 4 adults</td></tr>
+      <tr><td>Trip, under Hotels, different by city</td><td>1 room in Ubud, Sanur and Canggu; 2 rooms in Seminyak, for 4 adults</td></tr>
+      <tr><td>Hotel card, one type</td><td>2 Classic Rooms</td></tr>
+      <tr><td>Hotel card, two types</td><td>1 Executive Suite<br>1 Sheraton Club Double Room</td></tr>
+      <tr><td>Yellow strip, no hotel in the city fits</td><td>No hotel in Seminyak fits 4 adults in 1 room, so you get 2 rooms.</td></tr>
+      <tr><td>Yellow strip, only this hotel does not fit</td><td>This hotel can't fit 4 adults in 1 room, so you get 2 rooms.</td></tr>
+      <tr><td>Rooms section, hotel on the trip</td><td>Your rooms · 2 rooms for 4 adults</td></tr>
+      <tr><td>Rooms section, another hotel</td><td>Select your rooms · Each price is for all of it: 2 rooms, 2 nights.</td></tr>
+      <tr><td>Other options</td><td>Other rooms for your group · Prices are the difference from your rooms, for 2 rooms, 2 nights.</td></tr>
+      <tr><td>Confirmation, rooms</td><td>Replace your rooms? You're changing your rooms at Sanur Grand Resort from 1 Executive Suite + 1 Sheraton Club Double Room to 2 Sheraton Club Double Rooms.</td></tr>
+      <tr><td>Change hotel, second group</td><td>Hotels that need more rooms · These can't fit 4 adults in 1 room.</td></tr>
+      <tr><td>Maldives, no resort fits</td><td>No resort fits 5 adults in 1 room, so each one shows the fewest rooms that fit.</td></tr>
+      <tr><td>Maldives, this resort does not fit</td><td>This resort can't fit 4 adults in 1 room, so you get 2 rooms.</td></tr>
+      <tr><td>Maldives, part of the stay does not fit</td><td>The Water Villa can't fit 3 adults in 1 room, so you get 2 rooms for those nights.</td></tr>
+      <tr><td>Maldives, Add resort, second group</td><td>Resorts that need more rooms · These can't fit 4 adults in 1 room.</td></tr>
+      <tr><td>Maldives, too few left</td><td>Only 3 left on your dates. Your group needs 4.</td></tr>
+      <tr><td>Hotel on the trip, second option</td><td>I'll book it myself</td></tr>
+      <tr><td>Its confirmation</td><td>Book this Ubud stay yourself? We'll remove this hotel from your package and its cost from your trip total. You can add a hotel back anytime.</td></tr>
+      <tr><td>The card after that</td><td>You're booking this stay. We won't arrange a hotel in Ubud. It's removed from your total. Changed your mind? Pick any hotel and we'll book it. <b>Choose a hotel</b></td></tr>
+      <tr><td>Adding a hotel again</td><td>Add this hotel? We'll book Ubud Grand Resort (2 Classic Rooms) for your Ubud stay, and add its cost to your trip total. <b>Add hotel</b></td></tr>
     </table></div>
   </section>
 
@@ -320,16 +383,18 @@
     <h2>Corner cases</h2>
     <div class="tablewrap"><table>
       <tr><th>Case</th><th>What happens</th></tr>
-      <tr><td>A hotel does not have enough rooms of any type on the dates</td><td>It is not in the change-hotel list.</td></tr>
-      <tr><td>A hotel has enough rooms in some room types only</td><td>Only those room types are shown on its page.</td></tr>
-      <tr><td>The hotel on the trip loses rooms before Save</td><td>The existing sold-out flow: the card is marked Sold out and the customer picks another hotel.</td></tr>
-      <tr><td>Dates or cities change</td><td>The trip is rebuilt for the same party, with the same number of rooms.</td></tr>
-      <tr><td>The party changes</td><td>Not possible from the trip today. See open questions. When it is, the trip is rebuilt and the number of rooms worked out again.</td></tr>
-      <tr><td>A room type sleeps fewer than the room needs</td><td>It is not shown for that party (for example a room with one single bed).</td></tr>
-      <tr><td>The stay a customer books themselves</td><td>As today: the card says "You're booking this stay" and shows no rooms.</td></tr>
-      <tr><td>A plan shared with a co-traveller</td><td>They see the same number of rooms; it belongs to the trip.</td></tr>
-      <tr><td>Two travellers</td><td>Everything works as today. The only visible change is "1 room" on the hotel card, the stay card and the change-hotel cards.</td></tr>
-      <tr><td>Older saved trips</td><td>Read as that many adults, with rooms worked out from that.</td></tr>
+      <tr><td>A big group leaves Rooms at 1</td><td>We take it as 1 room. Where no hotel can do it, the card says so and shows the fewest rooms that fit.</td></tr>
+      <tr><td>No hotel in the city can hold the group at all</td><td>Did not happen in the prototype with 2 to 12 adults and up to 6 children. The live app needs an answer. See open questions.</td></tr>
+      <tr><td>A room type has too few rooms left</td><td>It is offered together with another type, or not at all.</td></tr>
+      <tr><td>The hotel on the trip loses rooms before Save</td><td>The existing sold-out flow.</td></tr>
+      <tr><td>Dates or cities change</td><td>The group and the number of rooms stay as they were. Every city is worked out again.</td></tr>
+      <tr><td>They change the hotel, and the new one needs more rooms</td><td>The card names the new rooms, the line under Hotels updates, and the price is for all of them.</td></tr>
+      <tr><td>They book every stay themselves</td><td>Every card says so, and the line under Hotels is not shown.</td></tr>
+      <tr><td>Maldives: a new trip for a very big group</td><td>With 2 to 12 adults and up to 6 children, the prototype always finds 3 resorts.</td></tr>
+      <tr><td>Maldives: an older trip with a child and an adults-only resort</td><td>The resort comes off when the trip is built again for new dates, another is added in its place, and a message says so.</td></tr>
+      <tr><td>Maldives: an older trip with no number of rooms saved</td><td>Read from the group, as for the other destinations. No yellow strip.</td></tr>
+      <tr><td>A trip being only viewed, or a hotel already booked</td><td>The rooms are shown with nothing to choose, no prices, and no "I'll book it myself".</td></tr>
+      <tr><td>A plan shared with a co-traveller</td><td>They see the same rooms. They belong to the trip.</td></tr>
     </table></div>
   </section>
 
@@ -337,31 +402,34 @@
     <h2>Tracking</h2>
     <div class="tablewrap"><table>
       <tr><th>Event</th><th>When</th><th>Properties</th></tr>
-      <tr><td>Trip built</td><td>A trip is built</td><td>adults, children, infants, rooms</td></tr>
-      <tr><td>Hotel page opened</td><td>A hotel page opens</td><td>rooms, travellers</td></tr>
-      <tr><td>Room details opened</td><td>The room sheet opens</td><td>rooms</td></tr>
-      <tr><td>Room type selected</td><td>Select on a room card</td><td>hotel_id, room_id, rooms, price_delta</td></tr>
-      <tr><td>Rooms replaced</td><td>Replace rooms confirmed</td><td>hotel_id, from_room, to_room, rooms, price_delta</td></tr>
-      <tr><td>Hotel replaced</td><td>Replace hotel confirmed</td><td>rooms, price_delta for all rooms</td></tr>
-      <tr><td>Change-hotel list opened</td><td>The list opens</td><td>rooms, hotels_shown</td></tr>
+      <tr><td>Solo message shown</td><td>Adults goes below 2</td><td>children</td></tr>
+      <tr><td>Trip built</td><td>A trip is built</td><td>adults, children, infants, rooms asked for, cities that do not fit</td></tr>
+      <tr><td>Rooms strip closed</td><td>The cross on the yellow strip</td><td>screen, city</td></tr>
+      <tr><td>Room breakup opened</td><td>The sheet opens</td><td>hotel_id, rooms</td></tr>
+      <tr><td>Change hotel list opened</td><td>The list opens</td><td>rooms asked for, hotels that fit, hotels that need more</td></tr>
+      <tr><td>Maldives events</td><td>Trip built, resort list opened, room split changed, resort added</td><td>rooms asked for, rooms given in each part of the stay, fits</td></tr>
+      <tr><td>Rooms replaced</td><td>Replace rooms confirmed</td><td>hotel_id, from_rooms, to_rooms, price_delta</td></tr>
+      <tr><td>Hotel replaced</td><td>Replace hotel confirmed</td><td>rooms, fits, price_delta</td></tr>
+      <tr><td>Stay self-booked</td><td>"Yes, I'll book it myself"</td><td>hotel_id, city, price removed, screen</td></tr>
+      <tr><td>Hotel added back</td><td>Add hotel confirmed</td><td>hotel_id, same hotel or not, price added</td></tr>
     </table></div>
     <p class="muted">Where the app already sends one of these events, add the properties to it rather than making a new event.</p>
-    <p class="muted">Worth watching: the share of new trips with more than 2 travellers, and whether they save and reach a consultant at the same rate as couples.</p>
+    <p class="muted">Worth watching: how many groups leave Rooms at 1, and how often a city does not fit. If both are high, 1 is the wrong place to start.</p>
   </section>
 
   <section id="questions">
     <h2>Open questions</h2>
     <ol>
-      <li><b>The room rule.</b> Is "up to 3 guests, at most 2 adults, infants under 2 free" right for all three countries, or does operations use a different one (for example 2 children in a room with 2 adults)?</li>
-      <li><b>One adult with three or more children.</b> The rule cannot fit them: 4 guests, and a second room would have no adult. Should the app build with 1 room and let the consultant sort it out, or stop and send them to a consultant?</li>
+      <li><b>No hotel fits at all.</b> For a very big group a city may have nothing on the dates. Do we show the city without a hotel, or send them to a consultant?</li>
       <li><b>Child pricing.</b> Child with bed, child without bed and infants are priced differently by hotels. Which rates do we show, and from what age?</li>
-      <li><b>Changing the party later.</b> Customise has Cities, Travel dates, Hotels and Day plans, but no Travellers. Should the customer be able to change adults and children on a saved trip?</li>
-      <li><b>Extra room by choice.</b> Three adults may prefer 3 rooms, or a family may want 2. Should the customer be able to add a room?</li>
-      <li><b>Family rooms.</b> Some hotels have rooms for 4. Should a family of 4 be offered 1 family room instead of 2 rooms?</li>
-      <li><b>Rooms next to each other.</b> Groups ask for connecting or nearby rooms. Do we say anything, or leave it to the consultant?</li>
-      <li><b>Hotel upgrades.</b> The "Hotel upgrades available" banner on the trip still shows a price for one room. It should follow the same rule: all rooms.</li>
+      <li><b>What is a child.</b> Who is travelling says 0 to 17 years. Recreate this trip says under 12. They should be the same.</li>
+      <li><b>Changing the group later.</b> Customise has no Travellers step. Should the customer be able to change adults, children or rooms on a saved trip?</li>
+      <li><b>The older form behind My Plans.</b> It still says we are only for couples and turns away groups and children. Should it follow these rules?</li>
+      <li><b>Hotel upgrades.</b> The "Hotel upgrades available" banner on the trip does not take the group's rooms into account yet. It should follow the same rule: all the rooms.</li>
       <li><b>Honeymoon rooms and perks.</b> Should room types and inclusions meant for couples be hidden for groups and families?</li>
-      <li><b>Large groups.</b> Is there a size (say more than 8 travellers or 4 rooms) where we should send the customer to a consultant instead of building in the app?</li>
+      <li><b>Maldives: different rooms on the same nights.</b> Two couples may want one Beach Villa and one Water Villa at the same time. Today the whole group is in the same room type. Should we allow a mix, or leave it to the consultant?</li>
+      <li><b>Maldives: children in some rooms.</b> We leave out adults-only resorts for families. Is that right? And some resorts may not allow young children in water villas. Should we hide those rooms too?</li>
+      <li><b>Rooms next to each other.</b> Groups ask for connecting or nearby rooms. Do we say anything, or leave it to the consultant?</li>
     </ol>
   </section>
 </div>
@@ -370,7 +438,8 @@
   document.querySelectorAll("[data-shots]").forEach((row) => {
     row.innerHTML = row.dataset.shots.split("|").map((x) => {
       const [file, name, step] = x.split(":");
-      return `<figure class="shot"><img src="rooms-shots/${file}.jpg?v=1" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="/rooms-prototype?step=${step}">Open in prototype</a></figcaption></figure>`;
+      const href = step[0] === "/" ? step : `/rooms-prototype?step=${step}`;
+      return `<figure class="shot"><img src="rooms-shots/${file}.jpg?v=4" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="${href}">Open in prototype</a></figcaption></figure>`;
     }).join("");
   });
   document.getElementById("proto-url").textContent = location.origin + "/rooms-prototype";

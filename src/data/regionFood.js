@@ -1,3 +1,5 @@
+import { JPSG_FOOD } from "./japanSingapore";
+
 // ─── Where to eat, per region ───
 //
 // The one question nobody in the app answers, and the one Indian couples ask
@@ -215,6 +217,9 @@ export const REGION_FOOD = {
     { name: "Earl", area: "New Regent Street", km: 0.4, tags: ["Fine dining"], note: "Small, seasonal, and the best dinner in town." },
     { name: "Grater Goods", area: "St Asaph Street", km: 0.9, tags: ["Veg only"], note: "Vegan deli and sandwiches. Closes early, so go at lunch." },
   ],
+
+  // Japan and Singapore
+  ...JPSG_FOOD,
 };
 
 // ─── A picture per place ───

@@ -1,3 +1,5 @@
+import { JPSG_INSIGHTS } from "./japanSingapore";
+
 // Written-in itinerary insights, keyed by destination. In production these
 // qualitative bits (verdict line, photogenic read, trip highlights/heads-up)
 // would come from a Gemini call; here they're hand-authored so the scoreboard
@@ -84,6 +86,9 @@ export const destInsights = {
       "Activities are weather-dependent.",
     ],
   },
+
+  // Japan and Singapore
+  ...JPSG_INSIGHTS,
 };
 
 const DEFAULT_INSIGHT = {

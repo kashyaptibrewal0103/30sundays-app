@@ -1,4 +1,5 @@
 import { allItineraries, destData } from "../data";
+import { actPhoto } from "./japanSingapore";
 import { activityLine } from "./activityLines";
 import { activityKind } from "./activityKind";
 import { regionFood } from "./regionFood";
@@ -187,7 +188,9 @@ export function regionDetail(dest, city) {
       pick = named || (isHeadline ? "In most itineraries" : null);
       if (pick) picks += 1;
     }
-    const imgs = dealImages(pool, i);
+    // Japan and Singapore have a photo of the thing itself.
+    const own = actPhoto(a.name);
+    const imgs = own ? [own] : dealImages(pool, i);
     return {
       id: a.id,
       name: a.name,

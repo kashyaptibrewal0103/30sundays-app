@@ -22,9 +22,9 @@ export default function MaldivesNew({ setUserState }) {
   // Set when the dates or travellers of an existing trip were changed.
   const editOf = handedState.edit || null;
   const [form] = useState(() => (handed
-    ? { name: handed.name, adults: handed.adults, children: handed.children, childAges: handed.childAges || [], start: handed.start, nights: handed.nights }
-    : { name: "Priya Kapoor", adults: 2, children: 0, childAges: [], start: new Date(`${demoDate()}T00:00:00`).toISOString(), nights: 4 }));
-  const { name, adults, children, childAges, start, nights } = form;
+    ? { name: handed.name, adults: handed.adults, children: handed.children, childAges: handed.childAges || [], rooms: handed.rooms || 1, start: handed.start, nights: handed.nights }
+    : { name: "Priya Kapoor", adults: 2, children: 0, childAges: [], rooms: 1, start: new Date(`${demoDate()}T00:00:00`).toISOString(), nights: 4 }));
+  const { name, adults, children, childAges, rooms, start, nights } = form;
   const [building, setBuilding] = useState(handed ? 1 : 0);
   useEffect(() => {
     if (!demo) return undefined;
@@ -47,20 +47,22 @@ export default function MaldivesNew({ setUserState }) {
       if (old) {
         const base = old.versions.find((v) => v.id === editOf.versionId) || old.versions[old.versions.length - 1];
         const cur = old.draft?.baseId === base.id ? old.draft.mv : base.mv;
-        const { options, added } = rebuildOptions(cur.options, cur.nights, nights);
+        const trip = { ...cur, start, nights, adults, children, childAges, rooms };
+        const { options, added, removed } = rebuildOptions(cur.options, cur, trip);
         const num = Math.max(...old.versions.map((v) => v.num)) + 1;
-        const v = makeVersion(old.id, num, { ...cur, start, nights, adults, children, childAges, options });
+        const v = makeVersion(old.id, num, { ...trip, options });
         patchDeal(old.id, (d) => ({
           versions: [...d.versions, v], draft: null,
           traveller: name.trim() ? { ...(d.traveller || {}), name: name.trim() } : d.traveller,
         }));
         try {
-          sessionStorage.setItem("mv_toast", `V${num} is ready with live prices${added ? `, and ${added} more resort${added === 1 ? "" : "s"} to compare` : ""}`);
+          sessionStorage.setItem("mv_toast", `V${num} is ready with live prices${added ? `, and ${added} more resort${added === 1 ? "" : "s"} to compare` : ""}${removed.length ? `. ${removed.join(" and ")} is adults only, so it came off` : ""}`);
+          sessionStorage.setItem("mv_land", JSON.stringify({ dealId: old.id, marks: { dates: "Updated" } }));
         } catch { /* private window */ }
         navigate(`/maldives/trip/${old.id}?v=${v.id}`, { replace: true });
         return;
       }
-      const deal = newMaldivesDeal({ name: name.trim(), adults, children, childAges, start, nights });
+      const deal = newMaldivesDeal({ name: name.trim(), adults, children, childAges, rooms, start, nights });
       upsertDeals([deal]);
       setUserState?.("lead");
       try {

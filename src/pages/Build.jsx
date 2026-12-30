@@ -8,18 +8,20 @@ import {
 } from "lucide-react";
 import { C, allItineraries } from "../data";
 import { activityRating } from "../data/activityRating";
+import { isSolo, roomsFor } from "../data/rooms";
 import { SEASON_LABEL, SEASON_COLOR } from "../components/seasonStyle";
 import {
   destMeta, destAreas, MONTHS, monthRating,
   areaImg, destHero, topActivities, recommendedRoute, routeNights,
   activityPool, estimatePerPerson, formatINR, synthesizeItinerary,
-  destCaption, visaShort, cityCoords, flatActivities,
+  destCaption, destSocial, visaShort, cityCoords, flatActivities,
   twoTripOptions, optionPrice,
 } from "../data/buildData";
 import {
   TIER_META, TIER_ORDER, getResortsByTier, getResortById, getStartingPrice,
   getTierFromPrice, MEAL_INFO, MEAL_PREF_KEYS, resorts as maldivesResorts,
 } from "../data/resortData";
+import { isLeadDest } from "../data/japanSingapore";
 import { useDeals } from "../data/deals";
 import LoginV2 from "./LoginV2";
 import NextStepNote from "../components/NextStepNote";
@@ -74,6 +76,7 @@ function picksFromBuilt(built) {
   return map;
 }
 
+const withRooms = (p) => p && { ...p, rooms: p.rooms || roomsFor({ ...p, adults: (p.couples || 0) * 2 + (p.adults || 0) }) };
 const paxToParty = (n) => {
   const t = Math.max(1, n || 2);
   return { couples: Math.floor(t / 2), adults: t % 2, kids: 0 };
@@ -212,8 +215,9 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   const [step, setStep] = useState(editMode ? editStep : ownSeed ? 3 : mvEdit || demoDates ? 2 : (seedDest ? 1 : 0));
   const [dest, setDest] = useState(editBuilt?.dest || ownSeed?.dest || (mvEdit ? "Maldives" : null) || seedDest || null);
   const [party, setParty] = useState(() => normParty(mvEdit
-    ? { adults: mvEditMv.adults, kids: mvEditMv.children || 0, ages: mvEditMv.childAges || [] }
-    : (editBuilt || ownSeed)?.partySize || { adults: 2, kids: 0 }));
+    ? withRooms({ adults: mvEditMv.adults, kids: mvEditMv.children || 0, ages: mvEditMv.childAges || [], rooms: mvEditMv.rooms })
+    // An older trip never wrote its rooms down, so it opens on the number it shows.
+    : withRooms((editBuilt || ownSeed)?.partySize) || { adults: 2, kids: 0 }));
   // Lead name captured on the Travellers step (like the lead form).
   const [name, setName] = useState(editBuilt?.leadName || ownSeed?.leadName || (mvEdit ? mvEditDeal.traveller?.name || "" : demoDates ? "Priya Kapoor" : ""));
   const [vibes, setVibes] = useState(editBuilt?._vibes || []);
@@ -270,10 +274,11 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   // Entering with a pre-seeded destination (destination page "Plan my trip" or
   // a ready-made itinerary) for a non-wizard country → send to the lead form.
   // The Maldives asks the same who and when here, then builds its own trip.
-  const leadRedirect = !!seedDest && !AUTO_ITINERARY_DESTS.includes(seedDest) && seedDest !== "Maldives";
+  const leadDest = !editMode && isLeadDest(destParam) ? destParam : seedDest;
+  const leadRedirect = !!leadDest && !AUTO_ITINERARY_DESTS.includes(leadDest) && leadDest !== "Maldives";
   useEffect(() => {
-    if (leadRedirect) navigate(`/plan?dest=${encodeURIComponent(seedDest)}`, { replace: true });
-  }, [leadRedirect, seedDest]);
+    if (leadRedirect) navigate(`/plan?dest=${encodeURIComponent(leadDest)}`, { replace: true });
+  }, [leadRedirect, leadDest]);
 
   // The route step starts empty. It used to arrive with our recommended route
   // already filled in, and the screen recordings were plain about what that
@@ -337,7 +342,7 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
   const buildMaldivesTrip = () => navigate("/maldives/new", {
     replace: mvEdit,
     state: {
-      trip: { name: name.trim(), adults: party.adults, children: party.kids, childAges: party.ages, start: startDate, nights },
+      trip: { name: name.trim(), adults: party.adults, children: party.kids, childAges: party.ages, rooms: party.rooms, start: startDate, nights },
       edit: mvEdit ? { dealId: mvEditDeal.id, versionId: mvEditVersion.id } : null,
     },
   });
@@ -538,8 +543,9 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
     && routeNights(route) === targetNights;
 
   // ─── primary CTA per step ───
-  // Couples only: groups must be an even number of adults (pairs of couples).
-  const partyOk = partyComplete(party);
+  // Any group, with or without children. Only someone travelling alone is
+  // stopped here, with the reason on the step.
+  const partyOk = partyComplete(party) && !isSolo(party);
   const nameOk = name.trim().length > 0; // Travellers step now also needs a name
   const ctaFor = () => {
     // Sequential edit: Continue through each editable step in order; the final
@@ -731,7 +737,7 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
       {/* Body */}
       <div style={{ flex: 1, overflowY: "auto", WebkitOverflowScrolling: "touch" }}>
         {step === 0 && <StepDestination onOpen={setDetailDest} selected={dest} onSelect={pickDestination} />}
-        {step === 1 && <StepParty name={name} setName={setName} party={party} setParty={setParty} onContinue={goNext} />}
+        {step === 1 && <StepParty name={name} setName={setName} party={party} setParty={setParty} />}
         {step === 2 && (isMaldives
           ? <StepDates dest={dest} startDate={startDate} setStartDate={setStartDate} nights={nights} setNights={setNights}
               minNights={MV_NIGHTS.min} maxNights={MV_NIGHTS.max} defaultNights={MV_NIGHTS.ideal} hideTitle={mvEdit} />
@@ -761,6 +767,8 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
             style={{
               ...primaryBtn,
               opacity: cta.enabled ? 1 : 0.4,
+              // A solo traveller cannot go on at all, so it is grey, not faint.
+              ...(step === 1 && isSolo(party) ? { opacity: 1, background: C.div, color: C.inact, boxShadow: "none" } : null),
               cursor: cta.enabled || cta.onBlocked ? "pointer" : "default",
             }}
           >
@@ -781,15 +789,31 @@ export default function Build({ userState = "new", otpVerified = false, setOtpVe
 // ════════════════════ Step 0: Destination ════════════════════
 // A compact grid of portrait cards (4+ visible, scroll for more). Each signals a
 // video and shows a one-line visa. Tapping opens a full-screen view.
-const DEST_FLAGS = { Bali: "🇮🇩", Vietnam: "🇻🇳", Thailand: "🇹🇭", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿", Georgia: "🇬🇪", Azerbaijan: "🇦🇿", Kazakhstan: "🇰🇿", Europe: "🇪🇺", Mauritius: "🇲🇺" };
+const DEST_FLAGS = { Bali: "🇮🇩", Vietnam: "🇻🇳", Thailand: "🇹🇭", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿", Georgia: "🇬🇪", Azerbaijan: "🇦🇿", Kazakhstan: "🇰🇿", Europe: "🇪🇺", Mauritius: "🇲🇺", Japan: "🇯🇵", Singapore: "🇸🇬" };
 
 // The countries on the destination screen, in this order. Bali, Vietnam and
-// Thailand build in the app, the Maldives has its own form, and Mauritius and
-// New Zealand go to the lead form.
-const PICK_DESTS = ["Bali", "Vietnam", "Thailand", "Maldives", "Mauritius", "New Zealand"];
+// Thailand build in the app, the Maldives has its own form, and Mauritius, New
+// Zealand, Japan and Singapore go to the lead form.
+const PICK_DESTS = ["Bali", "Vietnam", "Thailand", "Maldives", "Mauritius", "New Zealand", "Japan", "Singapore"];
+
+// The small tags under a name: what the visa takes, and whether it is popular
+// right now. Green is nothing to arrange before you fly, blue is an
+// application to make first.
+const VISA_BLUE = /require|e-?visa|visitor/i;
+function DestTags({ dest }) {
+  const visa = visaShort(dest);
+  const tone = VISA_BLUE.test(visa) ? { color: "#1570EF", background: "#EAF2FE" } : { color: "#067647", background: "#E7F4EC" };
+  const pill = { fontSize: 11, lineHeight: "16px", fontWeight: 700, padding: "3px 9px", borderRadius: 999, whiteSpace: "nowrap" };
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 6, flexWrap: "wrap" }}>
+      <span style={{ ...pill, ...tone }}>{visa}</span>
+      {destSocial[dest]?.trending && <span style={{ ...pill, color: "#8A5E00", background: "#FBEFD3" }}>🔥 Trending</span>}
+    </div>
+  );
+}
 
 function StepDestination({ selected, onSelect }) {
-  // Photo rows: the destination's photo and its name. One tap moves on.
+  // Photo rows: the destination's photo, its name and its tags. One tap moves on.
   return (
     <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
       <div style={{ padding: "16px 16px 10px" }}>
@@ -816,6 +840,7 @@ function StepDestination({ selected, onSelect }) {
                   <div style={{ fontSize: 16, fontWeight: 800, color: C.head, letterSpacing: "-0.2px" }}>
                     {DEST_FLAGS[d] ? `${DEST_FLAGS[d]} ` : ""}{d}
                   </div>
+                  <DestTags dest={d} />
                 </div>
                 {on
                   ? <span style={{ width: 24, height: 24, borderRadius: "50%", background: C.p600, display: "grid", placeItems: "center", flexShrink: 0 }}><Check size={14} color="#fff" strokeWidth={3} /></span>
@@ -883,8 +908,6 @@ const TrustBadge = ({ pct, dark }) => (
 );
 
 // ════════════════════ Step 1: Party ════════════════════
-// Card-based. Couple and two-couples need no extra input (tap advances). A
-// bigger group reveals traveller + kids steppers inline.
 // ─── Who is travelling ───
 //
 // The same short form for Bali, Vietnam, Thailand and the Maldives: your
@@ -900,10 +923,15 @@ export const normParty = (p = {}) => {
   const kids = p.kids || 0;
   const ages = Array.isArray(p.ages) ? p.ages.slice(0, kids) : [];
   while (ages.length < kids) ages.push(null);
-  return { couples: 0, adults: Math.max(1, (p.couples || 0) * 2 + (p.adults || 0)), kids, ages, solo: false };
+  // Rooms are theirs to set: one to start with, and it only moves when they
+  // move it, or when there are fewer adults than rooms.
+  const adults = Math.max(1, (p.couples || 0) * 2 + (p.adults || 0));
+  return { couples: 0, adults, kids, ages, solo: false, rooms: Math.min(p.rooms || 1, adults) };
 };
 export const partyComplete = (p) => p.adults >= 1 && (p.ages || []).length === p.kids && (p.ages || []).every((a) => a !== null && a !== undefined);
 
+// Rooms sit here, under the people, because that is where every hotel and
+// travel app asks for them, and because the hotels we pick depend on it.
 function StepParty({ name, setName, party, setParty }) {
   // The name is the only thing on this step nobody can answer for you, so the
   // cursor starts in it. Leaving it empty says so.
@@ -912,7 +940,7 @@ function StepParty({ name, setName, party, setParty }) {
   const nameMissing = nameTouched && !name.trim();
   useEffect(() => { nameRef.current?.focus(); }, []);
   const p = normParty(party);
-  const setAdults = (v) => setParty({ ...p, adults: Math.min(MAX_ADULTS, Math.max(1, v)) });
+  const setAdults = (v) => setParty(normParty({ ...p, adults: Math.min(MAX_ADULTS, Math.max(1, v)) }));
   const setKids = (v) => {
     const kids = Math.min(MAX_KIDS, Math.max(0, v));
     const ages = p.ages.slice(0, kids);
@@ -920,6 +948,7 @@ function StepParty({ name, setName, party, setParty }) {
     setParty({ ...p, kids, ages });
   };
   const setAge = (i, a) => setParty({ ...p, ages: p.ages.map((x, k) => (k === i ? a : x)) });
+  const solo = isSolo(p);
   const row = { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "14px 0" };
   return (
     <div style={{ padding: "18px 16px 24px" }}>
@@ -991,6 +1020,22 @@ function StepParty({ name, setName, party, setParty }) {
               </div>
             ))}
             <p style={{ margin: "6px 0 0", fontSize: 12, color: C.sub, lineHeight: "17px" }}>Their ages help us pick the right rooms and prices.</p>
+          </div>
+        )}
+        {!solo && (
+          <>
+            <div style={{ ...row, borderTop: p.kids > 0 ? "none" : `1px solid ${C.div}` }}>
+              <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: C.head }}>Rooms</p>
+              <Counter testid="build-rooms" value={p.rooms} min={1} max={p.adults} onChange={(v) => setParty({ ...p, rooms: v })} label="rooms" />
+            </div>
+          </>
+        )}
+        {solo && (
+          <div data-testid="build-solo-note" role="alert" style={{ marginTop: 4, padding: 16, borderRadius: 14, background: C.white, border: `1px solid ${C.p300}`, animation: "fadeUp 0.3s ease-out" }}>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#89123E", margin: "0 0 4px" }}>We're so sorry! 😔</p>
+            <p style={{ fontSize: 13, color: C.sub, margin: 0, lineHeight: "18px" }}>
+              We are not serving solo travellers as of now. Please add at least 2 adults to continue.
+            </p>
           </div>
         )}
       </div>

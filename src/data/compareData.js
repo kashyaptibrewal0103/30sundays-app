@@ -34,11 +34,11 @@ const pickAt = (arr, n) => arr[((n % arr.length) + arr.length) % arr.length];
 const DEP_BY_DEST = {
   Bali: "Mumbai (BOM)", Thailand: "Delhi (DEL)", Vietnam: "Mumbai (BOM)",
   Maldives: "Bengaluru (BLR)", "Sri Lanka": "Delhi (DEL)", "New Zealand": "Delhi (DEL)",
-  Mauritius: "Mumbai (BOM)",
+  Mauritius: "Mumbai (BOM)", Japan: "Delhi (DEL)", Singapore: "Mumbai (BOM)",
 };
 const ARR_AIRPORT = {
   Bali: "DPS", Thailand: "HKT", Vietnam: "PQC", Maldives: "MLE",
-  "Sri Lanka": "CMB", "New Zealand": "CHC", Mauritius: "MRU",
+  "Sri Lanka": "CMB", "New Zealand": "CHC", Mauritius: "MRU", Japan: "HND", Singapore: "SIN",
 };
 const AIRLINES = {
   Bali: ["IndiGo", "Singapore Airlines", "Malaysia Airlines"],
@@ -48,14 +48,16 @@ const AIRLINES = {
   "Sri Lanka": ["SriLankan Airlines", "IndiGo", "Air India"],
   "New Zealand": ["Singapore Airlines", "Malaysia Airlines", "Qatar Airways"],
   Mauritius: ["Air Mauritius", "IndiGo", "Emirates"],
+  Japan: ["Air India", "ANA", "Japan Airlines"],
+  Singapore: ["Singapore Airlines", "IndiGo", "Air India"],
 };
 const VIA = {
   Bali: "MAA", Thailand: "", Vietnam: "SGN", Maldives: "",
-  "Sri Lanka": "", "New Zealand": "SIN", Mauritius: "",
+  "Sri Lanka": "", "New Zealand": "SIN", Mauritius: "", Japan: "", Singapore: "",
 };
 const FLIGHT_BASE = { // round-trip, party of 2, before per-version jitter
   Bali: 90000, Thailand: 62000, Vietnam: 74000, Maldives: 80000,
-  "Sri Lanka": 110000, "New Zealand": 230000, Mauritius: 96000,
+  "Sri Lanka": 110000, "New Zealand": 230000, Mauritius: 96000, Japan: 130000, Singapore: 56000,
 };
 const HOTEL_PREFIX = ["The", "Royal", "Amara", "Lotus", "Suria", "Anara"];
 const HOTEL_SUFFIX = ["Resort & Spa", "Villas", "Grand", "Retreat", "Bay Hotel", "Sanctuary"];

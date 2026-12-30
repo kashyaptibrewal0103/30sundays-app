@@ -47,6 +47,8 @@ export const GATEWAY_AIRPORTS = {
   "Sri Lanka": { name: "Bandaranaike International Airport, Colombo", lat: 7.1808, lng: 79.8841 },
   Maldives: { name: "Velana International Airport, Malé", lat: 4.1917, lng: 73.5290 },
   "New Zealand": { name: "Auckland Airport", lat: -37.0082, lng: 174.7850 },
+  Japan: { name: "Tokyo Haneda Airport", lat: 35.5494, lng: 139.7798 },
+  Singapore: { name: "Singapore Changi Airport", lat: 1.3644, lng: 103.9915 },
   Mauritius: { name: "Sir Seewoosagur Ramgoolam Airport", lat: -20.4300, lng: 57.6836 },
 };
 

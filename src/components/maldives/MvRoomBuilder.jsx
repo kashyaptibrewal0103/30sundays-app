@@ -4,7 +4,8 @@ import { C } from "../../data";
 import { RoomSheet } from "../hotel_refined/sections";
 import { Tag } from "../hotel_refined/kit";
 import { R, SHADOW, T, A } from "../hotel_refined/tokens";
-import { splitRooms, splitNights, splitStatus, priceOption, fmtINR } from "../../data/maldivesPlan";
+import { splitNights, splitStatus, priceOption, fmtINR, stayLabel, roomsOffered, roomStay, roomShort, roomNames, mvGroup } from "../../data/maldivesPlan";
+import { guestsLabel } from "../../data/rooms";
 
 // ─── Make your own combination ───
 //
@@ -31,7 +32,8 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
   const used = splitNights(split);
   const left = nights - used;
   const complete = used === nights;
-  const status = splitStatus(resort, split);
+  const status = splitStatus(resort, split, ctx);
+  const group = mvGroup(ctx);
   const p = complete ? priceOption({ resortId: resort.id, split, meal, factor }, { ...ctx, nights }) : null;
 
   // Any change to the rooms means the price has to be fetched again.
@@ -63,7 +65,6 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
     change(next);
   };
 
-  const chosen = splitRooms(resort, split);
   const btn = (on) => ({
     flexShrink: 0, padding: "0 18px", height: 46, borderRadius: 12, border: "none", background: on ? "#FD014F" : C.inact,
     color: "#fff", fontSize: 14, fontWeight: 700, cursor: on ? "pointer" : "default", fontFamily: "inherit",
@@ -82,9 +83,11 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
       </div>
 
       <div className="hide-scrollbar" style={{ flex: 1, overflowY: "auto", padding: "14px 16px 20px", display: "flex", flexDirection: "column", gap: 12 }}>
-        {resort.rooms.map((rm) => {
+        {roomsOffered(resort, ctx).map((rm) => {
           const n = split[rm.id] || 0;
           const err = error?.id === rm.id ? error.text : null;
+          const stay = group ? roomStay(rm, ctx) : null; // how many of it the group takes
+          const full = roomShort(rm, ctx); // too few left for the group
           return (
             <div key={rm.id} data-testid={`mv-build-room-${rm.id}`} style={{
               padding: 11, borderRadius: R.card, background: C.white,
@@ -93,17 +96,21 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
               <div role="button" tabIndex={0} data-testid={`mv-build-details-${rm.id}`} onClick={() => setSheet(rm.id)} style={{ display: "flex", gap: 12, cursor: "pointer" }}>
                 <img src={rm.images[0]} alt="" style={{ width: 96, height: 82, borderRadius: R.well, objectFit: "cover", flexShrink: 0, background: A.photoBg }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ ...T.h3, margin: 0, fontSize: 14 }}>{rm.name}</p>
+                  <p style={{ ...T.h3, margin: 0, fontSize: 14 }}>{stay ? `${stay.count} ${roomNames(rm.name, stay.count)}` : rm.name}</p>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "6px 0 0" }}>
                     <Tag>{rm.size} m²</Tag>
                     <Tag>{rm.view}</Tag>
                   </div>
+                  {stay && <p style={{ margin: "7px 0 0", fontSize: 12, color: C.head, lineHeight: "17px" }}>{stay.rooms.map((s) => `Room ${s.no}: ${guestsLabel(s)}`).join("  ·  ")}</p>}
                 </div>
               </div>
 
               {/* Nights, straight from a dropdown. Opening it on a room with no
                   nights yet fills in every night still free; None takes the
                   room out. */}
+              {full ? (
+                <p data-testid={`mv-build-full-${rm.id}`} style={{ margin: "10px 0 0", paddingTop: 10, borderTop: `1px solid ${C.bg}`, fontSize: 12.5, color: C.wText }}>{full}</p>
+              ) : (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 10, paddingTop: 10, borderTop: `1px solid ${C.bg}` }}>
                 <span style={{ fontSize: 13, fontWeight: 600, color: C.head }}>Select number of nights</span>
                 <span style={{ position: "relative", display: "inline-flex" }}>
@@ -121,6 +128,7 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
                   <ChevronDown size={15} color={n ? A.pink : C.sub} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }} />
                 </span>
               </div>
+              )}
               {err && (
                 <p data-testid="mv-build-error" style={{ margin: "8px 0 0", display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "#D92D20" }}>
                   <AlertCircle size={14} style={{ flexShrink: 0 }} /> {err}
@@ -139,7 +147,7 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <p style={{ margin: 0, fontSize: 11.5, color: C.sub, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-              {chosen.length ? chosen.map(({ room: rm, nights: k }) => `${k}N ${rm.name}`).join(" + ") : "No rooms added yet"}
+              {used ? stayLabel(resort, split, ctx) : "No rooms added yet"}
             </p>
             {fetchState === "done" && p ? (
               <p data-testid="mv-build-price" style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 800, color: status.priced ? C.head : C.wText }}>

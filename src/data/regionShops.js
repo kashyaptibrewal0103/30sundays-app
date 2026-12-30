@@ -1,3 +1,5 @@
+import { JPSG_SHOPS } from "./japanSingapore";
+
 // ─── Where to shop, per region ───
 //
 // The question that comes after "where do we eat": is there a market, and is
@@ -223,6 +225,9 @@ export const REGION_SHOPS = {
     { name: "The Tannery", area: "Woolston", km: 5, tag: "Boutiques", note: "A restored tannery with boutiques and a cinema." },
     { name: "Christchurch Farmers' Market", area: "Riccarton", km: 4, tag: "Market", note: "Saturday mornings in the grounds of Riccarton House." },
   ],
+
+  // Japan and Singapore
+  ...JPSG_SHOPS,
 };
 
 // No photographs. We hold none of any of these places, and a stock shot of a

@@ -23,6 +23,7 @@ import DayScoringRow from "../components/DayScoringRow";
 import DayScoringModal from "../components/DayScoringModal";
 import { getDayScore } from "../data/dayScoring";
 import { videosForDest } from "../data/watchData";
+import { isLeadDest, actPhoto } from "../data/japanSingapore";
 import { getDayScoring, getDayTours, getAllDaysScoring } from "../data/dayScoring";
 import { getTourRating, RATING_META } from "../data/tourRatings";
 import { getDayRating, tourKeysForDay } from "../data/dayRatings";
@@ -51,8 +52,10 @@ import { DayMediaDetail } from "./DayDetailImmersive";
 import { toMediaDays } from "../data/dayMediaShape";
 import { buildActivityDetail } from "../data/activityData";
 import { getMauritiusHotel } from "../data/mauritiusData";
-import { stayHotels, stayCard } from "../data/hotelData";
-import { tripRooms } from "../data/rooms";
+import { stayHotels, stayPlan, stayCard } from "../data/hotelData";
+import { tripRooms, roomsLabel, listOf } from "../data/rooms";
+import { markSelfBooked } from "../components/SelfBookSheet";
+import { RoomsLine, RoomsNote, roomsNote } from "../components/GroupRooms";
 import { copyOf } from "../data/copyTrip";
 import { BOOKED_TRIPS } from "../data/bookedTrips";
 import InclusionsDrawer from "../components/InclusionsDrawer";
@@ -93,7 +96,7 @@ function getDayActivities(it) {
     for (let d = 0; d < stay.n; d++) {
       const activities = actNames.map((name, ai) => ({
         name,
-        img: actImgs[(si * 3 + ai + d) % (actImgs.length || 1)] || it.img,
+        img: actPhoto(name) || actImgs[(si * 3 + ai + d) % (actImgs.length || 1)] || it.img,
       }));
       expanded.push({ city: stay.city, n: 1, sub: stay.sub, activities, dayNum, ...(it.dayMeta?.[dayNum] || {}) });
       dayNum++;
@@ -111,7 +114,7 @@ function getHotels(it) {
     const base = {
       city: day.city,
       dayRange: `Day ${it.days.slice(0, i).reduce((a, d) => a + d.n, 0) + 1}–${it.days.slice(0, i + 1).reduce((a, d) => a + d.n, 0)}`,
-      name: `${day.city} Grand Resort`,
+      name: card.name || `${day.city} Grand Resort`,
       type: "Deluxe Room · Breakfast included",
       stars: card.stars,
       rating: card.rating,
@@ -559,7 +562,6 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
   // Which consultant version the card shows. ?consultant=v1|v2 overrides the
   // deal's own assignment so both versions are reviewable in one build;
   // ?consultant=none demos the unassigned state (section renders nothing).
-  const consultant = getConsultant(params.get("consultant"));
   const setConsultantVersion = (v) => {
     const next = new URLSearchParams(params);
     next.set("consultant", v);
@@ -570,6 +572,12 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
   // Seed itineraries resolve from static data; trips built from scratch resolve
   // from the deal that stores their synthesized itinerary.
   const rawIt = allItineraries.find(i => i.id === Number(id)) || dealsCtx.findCustomItinerary(Number(id), versionId, dealId);
+  // The sample consultants all plan Bali. On a country our team plans, theirs
+  // plans that one.
+  const sampleConsultant = getConsultant(params.get("consultant"));
+  const consultant = sampleConsultant && isLeadDest(rawIt?.dest)
+    ? { ...sampleConsultant, destination: rawIt.dest, bio: String(sampleConsultant.bio || "").replaceAll("Bali", rawIt.dest) }
+    : sampleConsultant;
   // Trips built before the Build flow laid out arrival, free and departure days
   // are still saved without one, so give them the same shape on the way in
   // rather than leaving those plans looking like tours run on the fly-home day.
@@ -712,7 +720,14 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
     if (v.id === versionId) return;
     navigate(`/itinerary/${v.itineraryId}?dealId=${dealId}&versionId=${v.id}`, { replace: true });
   };
-  const frozen = closedDeal || picking;
+  // ─── Made by our travel team ───
+  //
+  // Mauritius, New Zealand, Japan and Singapore have no trip builder: the team
+  // makes the plan and it lands in My Plans. The customer reads it, downloads
+  // it, and calls when they want something different. Nothing on it changes
+  // by hand: not the dates, cities, days, hotels or flights.
+  const sellerMade = inDeal && isLeadDest(rawIt?.dest);
+  const frozen = closedDeal || picking || sellerMade;
   // ─── Partly booked ───
   //
   // Some of this trip is booked (flights or hotels), or has been sent to be
@@ -786,6 +801,18 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
     const next = new URLSearchParams(params);
     next.delete("toast");
     next.delete("h");
+    setParams(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // selfbook=N opens the trip with that stay already self-booked (walkthrough links).
+  useEffect(() => {
+    const n = params.get("selfbook");
+    if (n === null) return;
+    markSelfBooked(setSelectedHotels, Number(id), n);
+    // Once only, or coming back to this link would drop the hotel again.
+    const next = new URLSearchParams(params);
+    next.delete("selfbook");
     setParams(next, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -1071,7 +1098,7 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
   useEffect(() => {
     // Nothing can be customised while the two options are still open, so the
     // tour waits for the save.
-    if (picking || partialOn) return;
+    if (picking || partialOn || sellerMade) return;
     const forced = params.get("tour") === "1";
     let seen = true;
     try { seen = !!localStorage.getItem("cust_tour_seen"); } catch { /* ignore */ }
@@ -1354,8 +1381,13 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
 
   // Merge saved hotel selections. In a deal, per-version picks win; otherwise
   // fall back to the app-level (Explore) selection.
+  //
+  // A group also gets its rooms at each hotel worked out here, city by city:
+  // which rooms, how many, and whether that is what they asked for.
   const hotels = baseHotels.map((h, i) => {
-    const savedHotel = inDeal ? selectedHotelOptions?.[i] : selectedHotels?.[it.id]?.stays?.[i];
+    const kept = inDeal ? selectedHotelOptions?.[i] : selectedHotels?.[it.id]?.stays?.[i];
+    const savedHotel = kept?.hotelId ? kept : null;
+    const plan = stayRooms.group ? stayPlan(it, i, stayRooms.party, { hotelId: savedHotel?.hotelId, stayId: savedHotel?.roomId }) : null;
     const resolved = savedHotel
       ? {
           ...h,
@@ -1367,28 +1399,36 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
           hotelId: savedHotel.hotelId,
           roomId: savedHotel.roomId,
         }
-      : { ...h, hotelId: `${h.city}-hotel-0` }; // default to first hotel
+      : plan?.moved
+        ? { ...h, name: plan.hotel.name, img: plan.hotel.images[0]?.url || h.img, stars: plan.hotel.stars, rating: plan.hotel.bookingScore, hotelId: plan.hotel.id }
+        : { ...h, hotelId: `${h.city}-hotel-0` }; // default to first hotel
     // Pull refundability from the real generated hotel behind this stay.
     const match = stayHotels(it, i).find(x => x.id === resolved.hotelId);
-    return { ...resolved, rooms: stayRooms.rooms, freeCancellation: match ? match.freeCancellation : undefined };
+    return {
+      ...resolved,
+      rooms: plan ? undefined : 1,
+      type: plan ? [plan.stay.label, plan.stay.mealPlan].filter(Boolean).join(" · ") : resolved.type,
+      plan,
+      freeCancellation: match ? match.freeCancellation : undefined,
+    };
   });
+
+  // Stays the customer chose to book themselves, set from the hotel page or the
+  // hotel list, stored in App selectedHotels so both screens agree. Excluded from cost.
+  const selfBookedStays = new Set((selectedHotels?.[it.id]?.stays || []).map((s, i) => (s?.selfBooked ? i : -1)).filter(i => i >= 0));
+
+  // "2 rooms" in which cities: said once above the cards.
+  const roomsByCount = hotels.reduce((m, h, i) => {
+    if (h.plan && !selfBookedStays.has(i)) (m[h.plan.stay.count] = m[h.plan.stay.count] || []).push(h.city);
+    return m;
+  }, {});
+  const roomCounts = Object.keys(roomsByCount).map(Number).sort((a, b) => a - b);
 
   // How much of the wishlist for this destination the trip holds, said in one
   // line under the title; View opens the breakdown.
   const coverage = useCoverage({ dest: it.dest, days: it.days, dayActs: daysWithActivities, picked: selectedDayOptions, hotels });
   const [coverageOpen, setCoverageOpen] = useState(false);
   const [changeDayPick, setChangeDayPick] = useState(null); // a saved activity to start ticked
-
-  // Stays the customer chose to book themselves — set from the hotel chooser,
-  // stored in App selectedHotels so both screens agree. Excluded from cost.
-  const selfBookedStays = new Set((selectedHotels?.[it.id]?.stays || []).map((s, i) => (s?.selfBooked ? i : -1)).filter(i => i >= 0));
-  const restoreStay = (i) => setSelectedHotels?.(prev => {
-    const next = { ...prev };
-    const stays = [...(next[it.id]?.stays || [])];
-    if (stays[i]?.selfBooked) stays[i] = undefined;
-    next[it.id] = { ...next[it.id], stays };
-    return next;
-  });
 
   // ─── Changes since the last finalized version ───
   // Compare current customizations against the committed (last-quoted) snapshot.
@@ -1409,7 +1449,7 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
     .map(([si, h]) => ({
       kind: "hotel", key: si,
       title: `Hotel · ${baseHotels[si]?.city || ""}`,
-      detail: h.roomName ? `${h.hotelName} · ${stayRooms.rooms > 1 ? `${stayRooms.rooms} x ` : ""}${h.roomName}` : h.hotelName,
+      detail: h.roomName ? `${h.hotelName} · ${h.roomName}` : h.hotelName,
     }));
   // The shape of the trip and its flights are changes too, once there is a
   // saved version to compare with.
@@ -1542,7 +1582,9 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
     return { kind, nextRoute, startIso, before, after, sections };
   };
   const hasChanges = changes.length > 0;
-  const validQuote = quoted && !hasChanges && !isExpired(version);
+  // A plan our team made always shows its price, PDF and the consultant: there
+  // is nothing for the customer to save on it.
+  const validQuote = quoted && (sellerMade || (!hasChanges && !isExpired(version)));
 
   // Cost breakdown — splits the all-in grand total (the number shown in the
   // bottom bar) into the same headers as the price-quote PDF, reconciling
@@ -1551,11 +1593,16 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
   const landPP = !inDeal
     ? (Number(String(it.price).replace(/,/g, "")) || 0)
     : (validQuote ? (version.livePrice || 0) : (version.indicativePrice || 0));
-  // Self-booked stays are removed from the land cost proportionally (hotels are
-  // ~62% of land, split by nights), so the customer only pays for what we provide.
+  // A self-booked stay takes its hotel's own price off the trip, the same price
+  // the hotel list shows, so picking a hotel again adds back what the list said.
+  // Without a price to go on, hotels are ~62% of land, split by nights.
   const totalNights = it.days.reduce((a, d) => a + d.n, 0) || 1;
-  const estHotelPP = (idx) => Math.round(((landPP * 0.62) / totalNights) * (it.days[idx]?.n || 0));
-  const hotelDeductionPP = [...selfBookedStays].reduce((s, idx) => s + estHotelPP(idx), 0);
+  const hotelPP = (idx) => {
+    const held = stayPlan(it, idx, stayRooms.party, { hotelId: hotels[idx]?.hotelId, stayId: hotels[idx]?.roomId });
+    const n = it.days[idx]?.n || 0;
+    return held ? Math.round((held.stay.pricePerNight * n) / Math.max(1, travellers)) : Math.round(((landPP * 0.62) / totalNights) * n);
+  };
+  const hotelDeductionPP = [...selfBookedStays].reduce((s, idx) => s + hotelPP(idx), 0);
   const netLandPP = Math.max(0, landPP - hotelDeductionPP);
   const grandTotal = (netLandPP + flightPerPersonAll) * travellers;
   const flightsLine = flightPerPersonAll * travellers;
@@ -1727,8 +1774,8 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
   //   A stay sold out       the version stays a draft and the trip opens with
   //                         the hotel marked, because the decision is theirs
   //                         and the screen they make it on is this one.
-  const makeCopy = ({ startIso, adults, kids, nights, swaps }) => {
-    const copy = copyOf(it, { startIso, adults, kids, nights, swaps });
+  const makeCopy = ({ startIso, adults, kids, rooms, nights, swaps }) => {
+    const copy = copyOf(it, { startIso, adults, kids, rooms, nights, swaps });
     const travelers = adults + kids;
     const perPerson = Number(String(copy.price).replace(/,/g, "")) || 0;
     // A stay that is gone comes back as the nearest equivalent in the same
@@ -2149,7 +2196,8 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
   const pastTripStart = version?.customizations?.travelDates?.fromDate;
   const datesPassed = pastTripStart ? new Date(pastTripStart).getTime() < Date.now() : true;
 
-  const startRegen = () => setRegen(datesPassed ? "dates" : "pricing");
+  // A country our team plans starts again with a request, not a new price.
+  const startRegen = () => (isLeadDest(it.dest) ? navigate(`/plan?dest=${encodeURIComponent(it.dest)}`) : setRegen(datesPassed ? "dates" : "pricing"));
 
   useEffect(() => {
     if (regen !== "pricing") return;
@@ -2383,6 +2431,11 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
             </div>
           )}
           <p style={{ fontSize: 12.5, color: C.sub, margin: "3px 0 0", lineHeight: "17px" }}>{it.days.map(d => `${d.city} ${d.n}N`).join("  ·  ")}</p>
+          {sellerMade && !closedDeal && (
+            <p data-testid="seller-made-note" style={{ fontSize: 12.5, color: C.sub, margin: "8px 0 0", lineHeight: "17px" }}>
+              Made for you by your travel consultant. Want a change? Call them.
+            </p>
+          )}
         </div>
       </div>
       )}
@@ -2565,13 +2618,20 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
           <p style={{ flex: 1, fontSize: 17, fontWeight: 700, color: C.head, margin: 0 }}>Hotels</p>
           {partial.allHotels && <BookedChip label="All hotels booked" tip={partial.tip("hotel", "booked", true)} />}
         </div>
-        {/* How many rooms, said once for the whole trip. Every hotel holds the
-            same number, so the line belongs to the section and each card
-            repeats only the count. A couple's one room needs no line. */}
-        {stayRooms.rooms > 1 && (
-          <p data-testid="hotels-rooms-line" style={{ margin: "-6px 16px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: C.sub, lineHeight: "17px" }}>
-            <BedDouble size={14} color={C.sub} style={{ flexShrink: 0 }} />
-            <span><b style={{ color: C.head, fontWeight: 700 }}>{stayRooms.rooms} rooms</b> at every hotel, for {stayRooms.guests}</span>
+        {/* How many rooms, said once for the whole trip. The same number at
+            every hotel is one line; a city that needs more is named. A couple
+            in one room needs no line. */}
+        {stayRooms.group && roomCounts.length > 0 && (
+          <p data-testid="hotels-rooms-line" style={{ margin: "-6px 16px 12px", display: "flex", alignItems: "flex-start", gap: 6, fontSize: 12.5, color: C.sub, lineHeight: "17px" }}>
+            <BedDouble size={14} color={C.sub} style={{ flexShrink: 0, marginTop: 1 }} />
+            <span>
+              {roomCounts.length === 1
+                ? <><b style={{ color: C.head, fontWeight: 700 }}>{roomsLabel(roomCounts[0])}</b> at every hotel</>
+                : roomCounts.map((n, k) => (
+                  <span key={n}>{k ? "; " : ""}<b style={{ color: C.head, fontWeight: 700 }}>{roomsLabel(n)}</b> in {listOf(roomsByCount[n])}</span>
+                ))}
+              , for {stayRooms.guests}
+            </span>
           </p>
         )}
 
@@ -2599,10 +2659,10 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
                   <div style={{ borderRadius: 14, border: `1px dashed ${C.div}`, background: C.bg, padding: "12px", height: "100%", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: 6 }}>
                     <span style={{ fontSize: 11, fontWeight: 600, color: C.sub }}>{h.dayRange} · {h.city}</span>
                     <p style={{ fontSize: 14, fontWeight: 700, color: C.head, margin: "4px 0 0" }}>You're booking this stay</p>
-                    <p style={{ fontSize: 12, color: C.sub, margin: 0, lineHeight: "17px", flex: 1 }}>We won't arrange a hotel in {h.city}. It's removed from your total.</p>
+                    <p style={{ fontSize: 12, color: C.sub, margin: 0, lineHeight: "17px", flex: 1 }}>We won't arrange a hotel in {h.city}. It's removed from your total. Changed your mind? Pick any hotel and we'll book it.</p>
                     {editable && (
-                      <button onClick={() => restoreStay(i)} style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 20, border: `1px solid ${C.div}`, background: C.white, color: C.p600, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
-                        <Plus size={13} /> Let us book it
+                      <button data-testid={`self-booked-pick-${i}`} onClick={() => openHotelFlow(i, "")} style={{ alignSelf: "flex-start", display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 12px", borderRadius: 20, border: `1px solid ${C.div}`, background: C.white, color: C.p600, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: "inherit" }}>
+                        <Plus size={13} /> Choose a hotel
                       </button>
                     )}
                   </div>
@@ -2633,11 +2693,17 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
                 name={h.name}
                 roomType={h.type}
                 rooms={h.rooms}
+                roomsNode={h.plan && (
+                  <>
+                    <RoomsLine stay={h.plan.stay} meal />
+                    <RoomsNote stayKey={`${it.id}-${i}`}>{roomsNote({ stays: h.plan.stays, party: stayRooms.party, city: h.city, cityFits: h.plan.cityFits })}</RoomsNote>
+                  </>
+                )}
                 city={h.city}
                 freeCancellation={h.freeCancellation}
                 saved={wishlist.isSaved("hotel", it.dest, h.name)}
                 onSave={() => wishlist.toggle("hotel", it.dest, h.name, { name: h.name, img: h.img, sub: `${h.city}${h.stars ? ` · ${h.stars}-star` : ""}`, city: h.city, stars: h.stars, score: h.rating })}
-                to={`/hotel-detail/${it.id}/${i}/${encodeURIComponent(h.hotelId || "")}?current=${encodeURIComponent(h.hotelId || "")}${h.roomId ? `&room=${encodeURIComponent(h.roomId)}` : ""}${dealQS}${viewOnly || partial.hotelLock(i) ? "&view=1" : ""}${partial.hotelLock(i) === "booked" ? "&booked=1" : ""}`}
+                to={`/hotel-detail/${it.id}/${i}/${encodeURIComponent(h.hotelId || "")}?current=${encodeURIComponent(h.hotelId || "")}${h.roomId ? `&room=${encodeURIComponent(h.roomId)}` : ""}${dealQS}${viewOnly || sellerMade || partial.hotelLock(i) ? "&view=1" : ""}${partial.hotelLock(i) === "booked" ? "&booked=1" : ""}`}
                 footer={
                   <>
                     {swapOpen && (
@@ -2748,7 +2814,7 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
       <>
       <div id="flights-section" ref={setSectionEl("flights")}>
       {useNewFlights ? (
-        <FlightsSection legs={tfLegs} chosen={tfChosen} changed={tfTrip.changed} failed={tfTrip.failed} failedNow={tfTrip.failedNow} dropped={tfTrip.dropped} cause={tfTrip.cause} refreshing={flightsRefreshing} saved={validQuote} city={tf.city} travellers={travellers} startISO={tripStart} consultant={consultant} {...flightHandlers}
+        <FlightsSection legs={tfLegs} chosen={tfChosen} changed={tfTrip.changed} failed={tfTrip.failed} failedNow={tfTrip.failedNow} dropped={tfTrip.dropped} cause={tfTrip.cause} refreshing={flightsRefreshing} readOnly={sellerMade} saved={validQuote} city={tf.city} travellers={travellers} startISO={tripStart} consultant={consultant} {...flightHandlers}
           lockFor={partial.on ? partial.flightLock : null}
           chipFor={(i) => (partial.allFlights ? null : <BookedChip status={partial.flightLock(i)} tip={partial.tip("flight", partial.flightLock(i))} />)}
           voucherFor={(i) => (partial.flightLock(i) === "booked" ? <VoucherLink /> : null)}
@@ -2972,7 +3038,7 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
         <div style={{ border: `1px solid ${C.div}`, borderRadius: 14, overflow: "hidden" }}>
           {[
             { label: "Flights", value: costSplit.flights, hide: costSplit.flights <= 0, note: viewOnly ? null : "This flight price may be outdated. Contact your travel consultant for the latest fares." },
-            { label: "Hotels", value: costSplit.hotels, note: stayRooms.rooms > 1 ? `${stayRooms.rooms} rooms at every hotel` : null },
+            { label: "Hotels", value: costSplit.hotels, note: !stayRooms.group || !roomCounts.length ? null : roomCounts.length === 1 ? `${roomsLabel(roomCounts[0])} at every hotel` : roomCounts.map((n) => `${roomsLabel(n)} in ${listOf(roomsByCount[n])}`).join(", ") },
             { label: "Activities", value: costSplit.activities },
             { label: "Taxes (incl. TCS)", value: costSplit.gst + costSplit.tcs },
             { label: "Discount", value: -costSplit.discount, hide: costSplit.discount <= 0, accent: true },
@@ -3119,7 +3185,7 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
             slow beat so the corner stays live. */}
         {viewOnly && (
           <div style={{ padding: "0 16px calc(16px + env(safe-area-inset-bottom))", pointerEvents: "none" }}>
-            <button data-testid="use-this-trip" onClick={() => setCopyOpen(true)} style={{
+            <button data-testid="use-this-trip" onClick={() => (isLeadDest(it.dest) ? navigate(`/plan?dest=${encodeURIComponent(it.dest)}`) : setCopyOpen(true))} style={{
               width: "100%", pointerEvents: "auto",
               display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 9,
               padding: "16px 0", borderRadius: 999, border: "none",
@@ -3130,7 +3196,7 @@ export default function ItineraryDetail({ selectedFlights, selectedHotels, setSe
               <span style={{ display: "inline-flex", animation: "recreateSpark 2.4s ease-in-out infinite" }}>
                 <Sparkles size={17} />
               </span>
-              Recreate this trip
+              {isLeadDest(it.dest) ? "Request this trip" : "Recreate this trip"}
             </button>
           </div>
         )}
@@ -4926,7 +4992,7 @@ function DayDetailScreen({ days, dayIndex, setDayIndex, dest, itineraryId, canCh
 // Bottom sheet with the full transfer detail, opened from a transfer card.
 function TransferDetailSheet({ transfer: t, onClose }) {
   const meta = [t.sharing, t.vehicle && (t.vehicle.charAt(0).toUpperCase() + t.vehicle.slice(1)), t.duration].filter(Boolean).join(" · ");
-  const included = [
+  const included = t.included || [
     "Meet & greet at the pickup point",
     "English-speaking chauffeur",
     "Air-conditioned vehicle, bottled water",
@@ -4957,7 +5023,7 @@ function TransferDetailSheet({ transfer: t, onClose }) {
             <span>{t.to}</span>
           </div>
           <div style={{ marginTop: 14 }}>
-            <Row label="Vehicle" value={meta || "Private car"} />
+            <Row label={t.vehicle === "train" ? "Train" : "Vehicle"} value={meta || "Private car"} />
             {t.duration && <Row label="Approx. time" value={t.duration} />}
             <Row label="Cost" value="Included in your package" />
           </div>

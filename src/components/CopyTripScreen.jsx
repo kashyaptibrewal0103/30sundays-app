@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { X as XIcon, Minus, Plus, Plane, Calendar, ChevronDown } from "lucide-react";
 import { C } from "../data";
+import { isSolo } from "../data/rooms";
 
 import { availabilityOnCopy } from "../data/copyTrip";
 import DateRange from "./wizard/DateRange";
@@ -33,15 +34,10 @@ const fmtLong = (iso) =>
 
 // ─── Who we can plan for ───
 //
-// The wizard's rule, kept: couples, so an even number of adults and no children
-// yet. One line rather than the wizard's apology, because this is a count being
-// corrected mid-sheet, not a plan being turned away.
-function partyNote(adults, kids) {
-  if (kids > 0) return "We plan for couples only, so no children yet. Our sales team can help with a family trip.";
-  if (adults === 1) return "We plan for couples only, so no solo trips yet. Our sales team can help.";
-  if (adults % 2 !== 0) return "We plan for couples, so adults need to be an even number. Our sales team can help with other group sizes.";
-  return null;
-}
+// The wizard's rule, kept: any group, with or without children, and nobody
+// alone. One line rather than the wizard's apology, because this is a count
+// being corrected mid-sheet, not a plan being turned away.
+const partyNote = (adults, kids) => (isSolo({ adults, kids }) ? "We are not serving solo travellers as of now. Please add at least 2 adults to continue." : null);
 
 function Stepper({ label, sub, value, set, min, max }) {
   const btn = (on) => ({
@@ -80,6 +76,8 @@ export default function CopyTripScreen({ it, owner, frame, onDone, onClose }) {
   const nights = it.nights || 7;
   const [adults, setAdults] = useState(2);
   const [kids, setKids] = useState(0);
+  const [askedRooms, setAskedRooms] = useState(1);
+  const rooms = Math.min(askedRooms, adults); // every room needs an adult
 
   const startIso = date ? new Date(`${date}T00:00:00`).toISOString() : null;
   const endIso = startIso ? new Date(new Date(startIso).getTime() + nights * 86400000).toISOString() : null;
@@ -91,7 +89,7 @@ export default function CopyTripScreen({ it, owner, frame, onDone, onClose }) {
   // itinerary is made. A sold-out stay is something we replace and say so, not
   // a door that closes here.
   const finish = () => onDone({
-    startIso, adults, kids, nights,
+    startIso, adults, kids, rooms, nights,
     swaps: availabilityOnCopy(it, startIso, nights).swaps,
   });
 
@@ -183,6 +181,8 @@ export default function CopyTripScreen({ it, owner, frame, onDone, onClose }) {
           <Stepper label="Adults" sub="12 and over" value={adults} set={setAdults} min={1} max={12} />
           <div style={{ height: 1, background: C.div }} />
           <Stepper label="Children" sub="Under 12" value={kids} set={setKids} min={0} max={4} />
+          <div style={{ height: 1, background: C.div }} />
+          <Stepper label="Rooms" value={rooms} set={setAskedRooms} min={1} max={adults} />
         </div>
 
         {note && (

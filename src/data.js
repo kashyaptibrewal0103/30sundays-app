@@ -121,6 +121,7 @@ const pick = (arr, i) => arr[i % arr.length];
 // hotels sheet, with per-hotel inclusions). Folded into destData/allItineraries
 // below so every shared screen (destination page, trip page) picks it up.
 import { MAURITIUS_DEST, MAURITIUS_ITINERARIES } from "./data/mauritiusData";
+import { JPSG_DEST, JPSG_ITINERARIES } from "./data/japanSingapore";
 
 // ─── Destination Data ───
 export const destData = {
@@ -187,7 +188,7 @@ export const destData = {
   "New Zealand": {
     name: "New Zealand", flag: "🇳🇿", startPrice: "1,65,098",
     circle: nzImgs[0], card: nzImgs[8], hero: nzImgs[10],
-    visa: "NZeTA required (apply online)",
+    visa: "Visitor visa required (apply online)",
     flights: "No direct flights, connect via Singapore, KL or Sydney",
     bestMonths: "Go December to February for warm summer days. Skip June to August, cold and wet in the south.",
     idealNights: "10–14 nights to cover both North & South Islands",
@@ -195,6 +196,7 @@ export const destData = {
     actImgs: nzImgs.slice(0, 6),
   },
   Mauritius: MAURITIUS_DEST,
+  ...JPSG_DEST,
 };
 
 export const destinations = Object.keys(destData).map(name => ({
@@ -449,6 +451,8 @@ export const allItineraries = [
 
   // Mauritius (ids 500-503) - content + real hotels with inclusions in mauritiusData.js
   ...MAURITIUS_ITINERARIES,
+  // Japan (600s) and Singapore (700s), in japanSingapore.js
+  ...JPSG_ITINERARIES,
 ];
 
 // Group itineraries by vibe for home carousels

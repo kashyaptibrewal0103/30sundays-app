@@ -1,3 +1,5 @@
+import { JPSG_SIGHTS } from "./japanSingapore";
+
 // ─── Where the named sights actually are ───
 //
 // The region map pins the things to do, so it needs a real position for each
@@ -145,6 +147,9 @@ export const SIGHT_COORDS = {
   "Hukuru Miskiy mosque": { lat: 4.1772, lng: 73.5106 },
   "Fish market tour": { lat: 4.1783, lng: 73.5097 },
   "Villingili beach": { lat: 4.1775, lng: 73.4789 },
+
+  // Japan and Singapore
+  ...JPSG_SIGHTS,
 };
 
 export const sightCoords = (name) => SIGHT_COORDS[name] || null;

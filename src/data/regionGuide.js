@@ -1,3 +1,5 @@
+import { JPSG_GUIDE } from "./japanSingapore";
+
 // ─── What we know about a region beyond its photos ───
 //
 // Three things a couple asks that no other part of the app answers: how do we
@@ -1002,6 +1004,9 @@ export const REGION_GUIDE = {
       rooms: ["Garden-side room", "City-centre loft", "Heritage boutique room"],
     },
   },
+
+  // Japan and Singapore
+  ...JPSG_GUIDE,
 };
 
 export function regionGuide(dest, city) {

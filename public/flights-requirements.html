@@ -84,7 +84,7 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
 <body>
 <div class="wrap">
   <h1>Flights on the itinerary</h1>
-  <p class="lede">A trip built in the app for Vietnam, Thailand or Bali now carries its flights: to the country, between its cities, and home. Customers pick each flight with its fare and bags, and can change or remove any of them. Flights follow the trip when the route or dates change, and like the rest of the itinerary nothing is final until it is saved. Open the links on a phone or in a narrow window.</p>
+  <p class="lede">A trip built in the app for Vietnam, Thailand or Bali now carries its flights: to the country, between its cities, and home. Customers pick each flight with its fare and bags, and can change or remove any of them. A flight change is not final until the itinerary is saved. New dates or a new route move the flights too, and make a new version. Open the links on a phone or in a narrow window.</p>
   <div class="base"><span>Prototype at</span><code>30sundays-app-two.vercel.app/flights-demo</code><a href="https://30sundays-app-two.vercel.app/flights-demo?open=legs" target="_blank" rel="noopener">Open the flights flow</a><a href="https://30sundays-app-two.vercel.app/build?dest=Vietnam" target="_blank" rel="noopener">Build a Vietnam trip</a></div>
   <p class="note" style="margin-top:10px">Build a trip in the wizard, log in with any number and any 6 digits (not 000000), and scroll to Flights on the itinerary. Fares in the prototype are samples; Jaipur is set up as the city with no flights.</p>
 
@@ -156,7 +156,7 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
       <figure><img src="flights-shots/26-domestic-after-fare.jpg" alt="Domestic step, outbound and return already chosen" loading="lazy"><figcaption><b>Then the rest.</b> Hanoi to Da Nang, then Done.</figcaption></figure>
       <figure><img src="flights-shots/05-domestic.jpg?v=2" alt="Domestic flight options Hanoi to Da Nang" loading="lazy"><figcaption><b>One at a time.</b> Outbound ticked with its airline.</figcaption></figure>
       <figure><img src="flights-shots/06-return.jpg?v=2" alt="Return options with tentative total" loading="lazy"><figcaption><b>Return.</b> Tentative total, then Done.</figcaption></figure>
-      <figure><img src="flights-shots/27-not-added.jpg" alt="Flight not added row on the itinerary" loading="lazy"><figcaption><b>On the trip.</b> The removed flight, with Add.</figcaption></figure>
+      <figure><img src="flights-shots/27-not-added.jpg?v=3" alt="Flight not added row on the itinerary" loading="lazy"><figcaption><b>On the trip.</b> The removed flight, with Add.</figcaption></figure>
     </div>
   </section>
 
@@ -167,12 +167,12 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
       <div class="case"><div><h3>Layout</h3><p>Flying from Mumbai with Change city on the right. Then International flights: outbound and return as two cards side by side, swiped, with dots. Then Domestic flights, each under its day and route (Day 4, Hanoi to Da Nang).</p></div></div>
       <div class="case"><div><h3>The card</h3><p>Airline and the fare for all travellers, then OUTBOUND, RETURN or ONE WAY with the date, the route row as in the app today, Change and Remove as two clear buttons, and Tap to view flight details. Nothing else is added to the card.</p></div></div>
       <div class="case"><div><h3>Flight details</h3><p>A bottom sheet: airline, flight number, total fare, each leg with times, airports and layovers, and the luggage allowance per traveller (cabin and check-in kg).</p></div></div>
-      <div class="case"><div><h3>The note under each heading</h3><p>Before saving: Save the itinerary to see the latest fares and pricing. After saving: Fares as fetched when you last saved the itinerary.</p></div></div>
+      <div class="case"><div><h3>The note under each heading</h3><p>Before saving: Save the itinerary to see the latest fares and availability. After saving: Fares as fetched when you last saved the itinerary.</p></div></div>
       <div class="case"><div><h3>Price</h3><p>Flights go into the indicative total in the bottom bar. While unsaved it reads Not saved yet · flight prices are tentative. A toast confirms: Flights added. Save the itinerary to fetch the latest fares.</p></div></div>
     </div>
     <div class="strip">
-      <figure><img src="flights-shots/07-added.jpg" alt="International flights carousel on the itinerary" loading="lazy"><figcaption><b>Added.</b> Swipe outbound to return.</figcaption></figure>
-      <figure><img src="flights-shots/22-domestic.jpg" alt="Domestic flights by day" loading="lazy"><figcaption><b>Domestic.</b> One card per day it flies.</figcaption></figure>
+      <figure><img src="flights-shots/07-added.jpg?v=3" alt="International flights carousel on the itinerary" loading="lazy"><figcaption><b>Added.</b> Swipe outbound to return.</figcaption></figure>
+      <figure><img src="flights-shots/22-domestic.jpg?v=3" alt="Domestic flights by day" loading="lazy"><figcaption><b>Domestic.</b> One card per day it flies.</figcaption></figure>
       <figure><img src="flights-shots/09-details.jpg" alt="Flight details sheet with luggage" loading="lazy"><figcaption><b>Details.</b> Legs, layover and bags.</figcaption></figure>
     </div>
   </section>
@@ -187,26 +187,31 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
       <div class="case"><div><h3>Change city</h3><p>Same city sheet with: We'll fetch flights from the new city. Your domestic flights stay as they are. Only the flights to and from India are picked again. Picking the same city closes the sheet.</p></div></div>
     </div>
     <div class="strip">
-      <figure><img src="flights-shots/10-removed.jpg" alt="Return flight removed with Add and Undo" loading="lazy"><figcaption><b>Removed.</b> A row to add it back, Undo in the toast.</figcaption></figure>
+      <figure><img src="flights-shots/10-removed.jpg?v=3" alt="Return flight removed with Add and Undo" loading="lazy"><figcaption><b>Removed.</b> A row to add it back, Undo in the toast.</figcaption></figure>
       <figure><img src="flights-shots/11-change-city.jpg" alt="Change city sheet" loading="lazy"><figcaption><b>Change city.</b> Domestic flights stay.</figcaption></figure>
     </div>
   </section>
 
   <section>
     <span class="kicker">5. Route and date changes</span>
-    <h2>Flights follow the trip</h2>
+    <h2>New dates or a new route make a new version</h2>
     <div class="cases">
-      <div class="case"><div><h3>New dates</h3><p>Every flight moves to its new date, on the same airline where one flies that day. While it looks, the section shows Finding flights for your new dates. Then a notice: Your travel dates changed. We moved your 3 flights to the new dates and kept the same airlines where we could. They're marked Updated. Save the itinerary to fetch the latest fares.</p></div></div>
-      <div class="case"><div><h3>New route</h3><p>Flights that still fit stay. New legs get the best fit, legs that changed are picked again, and each is marked Updated. Notice: Your route changed. We found new flights for Hanoi to Da Nang, Da Nang to Ho Chi Minh City, Ho Chi Minh City to Mumbai.</p></div></div>
-      <div class="case"><div><h3>A flight no longer on the route</h3><p>It is taken out, and the notice says: Hanoi to Da Nang is no longer on your route, so we took it out.</p></div></div>
+      <div class="case"><div><h3>It asks first <span class="tag">Updated 29 Dec</span></h3><p>Saving new dates or picking a new route opens a sheet: This makes a new version. V1, as it is now, sits next to V2, with the dates, the nights in each city and the price. What is new in V2 is in pink, and a city that goes is struck through. V2 has no price yet: Latest price on save.</p></div></div>
+      <div class="case"><div><h3>What changes in V2</h3><p>One row each for Hotels, Day plans and Flights, with a short count (3 moved, or 2 moved · 1 new · 1 removed). Tap a row for the detail. A trip with no flights on it has no Flights row.</p></div></div>
+      <div class="case"><div><h3>New dates</h3><p>Every flight moves to its new date, on the same airline where one flies that day. The Flights row lists each one: Mumbai to Hanoi: Moved to Feb 9: Vietnam Airlines, 17:15.</p></div></div>
+      <div class="case"><div><h3>New route</h3><p>Flights that still fit stay. A new hop gets the best fit: Da Nang to Ho Chi Minh City: Added VietJet Air, Jan 24, 13:30. A flight to or from a different city is picked again.</p></div></div>
+      <div class="case"><div><h3>A flight no longer on the route</h3><p>It is taken out, and its line is struck through: Hanoi to Da Nang: Removed, no longer on your route.</p></div></div>
       <div class="case"><div><h3>A removed flight stays removed</h3><p>A flight the customer took out does not come back when the dates move.</p></div></div>
-      <div class="case"><div><h3>Notice</h3><p>Has a close button. Closing it keeps the flights and clears the Updated tags.</p></div></div>
-      <div class="case"><div><h3>No version yet</h3><p>New dates or a new route land on the itinerary as unsaved changes, like a new hotel. Flights, hotels and day plans are saved together, as one new version, on Save.</p></div></div>
+      <div class="case"><div><h3>Keep V1 or Create V2</h3><p>Keep V1 closes the sheet and changes nothing. Create V2 builds the trip again behind the usual loader, fetches the latest prices and fares, and saves it as V2 straight away. There is nothing left to save.</p></div></div>
+      <div class="case"><div><h3>After Create V2</h3><p>The trip opens on V2 with the toast Itinerary saved as V2. Latest flight fares are up ₹1,200 (or down). The note under each heading reads Fares as fetched when you last saved the itinerary, and the bottom bar shows the final price.</p></div></div>
+      <div class="case"><div><h3>Going back</h3><p>V1 stays in My Plans, and the sheet says so. There is no Undo for new dates or a new route: the customer opens V1 again.</p></div></div>
     </div>
     <div class="strip">
-      <figure><img src="flights-shots/15-refreshing.jpg" alt="Finding flights for your new dates" loading="lazy"><figcaption><b>Re-fetching.</b> After new dates or a new route.</figcaption></figure>
-      <figure><img src="flights-shots/17-dates-updated.jpg" alt="Your travel dates changed notice with Updated tag" loading="lazy"><figcaption><b>New dates.</b> Same airlines, marked Updated.</figcaption></figure>
-      <figure><img src="flights-shots/20-route.jpg" alt="Your route changed notice" loading="lazy"><figcaption><b>New route.</b> New flights named in the notice.</figcaption></figure>
+      <figure><img src="flights-shots/28-new-dates.jpg" alt="This makes a new version, new travel dates, V1 next to V2" loading="lazy"><figcaption><b>New dates.</b> V1 next to V2, before anything changes.</figcaption></figure>
+      <figure><img src="flights-shots/29-new-dates-flights.jpg" alt="Flights row open, three flights moved to new dates" loading="lazy"><figcaption><b>Flights moved.</b> Each flight with its new date and time.</figcaption></figure>
+      <figure><img src="flights-shots/30-new-route.jpg" alt="This makes a new version, new route" loading="lazy"><figcaption><b>New route.</b> New cities in pink, dropped ones struck through.</figcaption></figure>
+      <figure><img src="flights-shots/31-new-route-flights.jpg" alt="Flights row open, two moved, one new, one removed" loading="lazy"><figcaption><b>Flights on the new route.</b> Moved, new and removed.</figcaption></figure>
+      <figure><img src="flights-shots/32-new-version.jpg" alt="Itinerary saved as V2, flights on the new dates" loading="lazy"><figcaption><b>V2, already saved.</b> Fares fetched, fare change said out loud.</figcaption></figure>
     </div>
   </section>
 
@@ -214,14 +219,14 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
     <span class="kicker">6. Saving</span>
     <h2>Nothing is final until it is saved</h2>
     <div class="cases">
-      <div class="case"><div><h3>Changes since your last version</h3><p>Every flight change is its own line next to hotels, day plans, route and dates: Outbound flight · Mumbai to Hanoi, Added Thai Airways, Dec 15, 02:30. Others: Now X. Was Y; Removed (was X); No flights found from Jaipur; Flying from: Jaipur now, was Mumbai.</p></div></div>
-      <div class="case"><div><h3>Undo per line</h3><p>Each line has Undo. A line that only follows a new route, new dates or a new city has no Undo of its own and says so (Follows your new route); it goes back when that change is undone. Discard all changes puts every flight back as saved.</p></div></div>
+      <div class="case"><div><h3>Changes since your last version</h3><p>Every flight change is its own line, next to hotels and day plans: Outbound flight · Mumbai to Hanoi, Added Thai Airways, Dec 15, 02:30. Others: Now X. Was Y; Removed (was X); No flights found from Jaipur; Flying from: Jaipur now, was Mumbai.</p></div></div>
+      <div class="case"><div><h3>Undo per line</h3><p>Each line has Undo. When the customer changes the city they fly from, Flying from has the Undo; the outbound and return lines say Follows the new city and go back with it. New dates and a new route are not in this list, as they are saved as a new version (section 5). Discard all changes puts every flight back as saved.</p></div></div>
       <div class="case"><div><h3>Save rechecks every fare</h3><p>Save Itinerary fetches the latest fare for each flight along with hotels and day plans, and saves a new version. Toast: Itinerary saved as V2. Latest flight fares are up ₹1,200 (or down). No mention when nothing moved.</p></div></div>
       <div class="case"><div><h3>After saving</h3><p>The notes switch to Fares as fetched when you last saved the itinerary, and the bottom bar shows the final price.</p></div></div>
     </div>
     <div class="strip">
-      <figure><img src="flights-shots/08-changes.jpg" alt="Changes list with one line per flight" loading="lazy"><figcaption><b>Changes.</b> One line per flight, each with Undo.</figcaption></figure>
-      <figure><img src="flights-shots/21-route-changes.jpg" alt="Route change lines that follow the new route" loading="lazy"><figcaption><b>Follows the route.</b> No Undo of its own.</figcaption></figure>
+      <figure><img src="flights-shots/08-changes.jpg?v=3" alt="Changes list with one line per flight" loading="lazy"><figcaption><b>Changes.</b> One line per flight, each with Undo.</figcaption></figure>
+      <figure><img src="flights-shots/33-city-changes.jpg" alt="Outbound and return lines that follow the new city" loading="lazy"><figcaption><b>New city.</b> One Undo, on Flying from.</figcaption></figure>
       <figure><img src="flights-shots/19-saved.jpg" alt="Itinerary saved as V2 with fare change" loading="lazy"><figcaption><b>Saved.</b> New version, fare change said out loud.</figcaption></figure>
     </div>
   </section>
@@ -234,12 +239,12 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
       <div class="case"><div><h3>While adding</h3><p>We couldn't fetch flights. No fares came back for Jaipur to Hanoi on Sat, Dec 19. Your travel consultant can add this flight for you, and you can still change it after. Buttons: Ask Meera on WhatsApp, Try again. Skip stays in the header.</p></div></div>
       <div class="case"><div><h3>Ask on WhatsApp</h3><p>Opens a chat with the trip's consultant with the flight already named: Hi Meera, the app couldn't find flights for Jaipur to Hanoi on Sat, Dec 19. Could you add one to my itinerary? No consultant assigned yet: the button reads Ask your consultant.</p></div></div>
       <div class="case"><div><h3>Skipped, still on the trip</h3><p>A flight skipped because no fares came back stays in the section as a red dashed row, No flights found for Jaipur to Hanoi, with Ask Meera on WhatsApp and Search again. It is not treated as removed.</p></div></div>
-      <div class="case"><div><h3>After a route or date change</h3><p>Same row, and the notice adds in red: We couldn't find flights for Jaipur to Hanoi on the new dates. Your travel consultant can add it for you.</p></div></div>
+      <div class="case"><div><h3>After a route or date change</h3><p>The Flights row in the new version sheet says No flights found for the new dates. After Create V2, the trip shows the same red dashed row, with Ask Meera on WhatsApp and Search again.</p></div></div>
       <div class="case"><div><h3>A flight the consultant adds</h3><p>Shows like any other flight card, with its fare and bags, and the customer can change or remove it.</p></div></div>
     </div>
     <div class="strip">
       <figure><img src="flights-shots/12-fetch-failed.jpg" alt="We couldn't fetch flights with Ask Meera on WhatsApp" loading="lazy"><figcaption><b>No fares.</b> Ask the consultant, or try again.</figcaption></figure>
-      <figure><img src="flights-shots/16-not-found.jpg" alt="No flights found rows on the itinerary" loading="lazy"><figcaption><b>On the itinerary.</b> Red rows, the consultant one tap away.</figcaption></figure>
+      <figure><img src="flights-shots/16-not-found.jpg?v=3" alt="No flights found rows on the itinerary" loading="lazy"><figcaption><b>On the itinerary.</b> Red rows, the consultant one tap away.</figcaption></figure>
     </div>
   </section>
 
@@ -277,7 +282,7 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
       <li><b>flights_chooser_done</b>: flights_added, tentative_total · <b>flights_chooser_closed</b>: step</li>
       <li><b>flight_change_tapped</b> · <b>flight_removed</b> · <b>flight_remove_undone</b>: leg_type</li>
       <li><b>flights_consultant_asked</b>: leg_type, source (chooser, itinerary)</li>
-      <li><b>flights_notice_shown</b>: cause (dates, route), updated_count, failed_count · <b>flights_notice_dismissed</b></li>
+      <li><b>new_version_sheet_shown</b>: cause (dates, route), flights_moved, flights_added, flights_removed · <b>new_version_created</b> · <b>new_version_kept_old</b></li>
       <li><b>itinerary_saved</b>: add has_flights, flights_count, fare_delta</li>
     </ul>
   </section>
@@ -297,8 +302,9 @@ th { font-size: 12.5px; font-weight: 800; color: var(--sub); }
         <tr><td>City sheet, changing</td><td>We'll fetch flights from the new city. Your domestic flights stay as they are.</td></tr>
         <tr><td>Loader</td><td>Fetching live fares for Tue, Dec 15 · Finding flights for your new dates · Finding flights for your new route</td></tr>
         <tr><td>Chooser footer</td><td>Tentative total so far · Flight prices are tentative. Save the itinerary to fetch the latest fares.</td></tr>
-        <tr><td>Section notes</td><td>Save the itinerary to see the latest fares and pricing · Fares as fetched when you last saved the itinerary</td></tr>
-        <tr><td>Card tag</td><td>UPDATED</td></tr>
+        <tr><td>Section notes</td><td>Save the itinerary to see the latest fares and availability · Fares as fetched when you last saved the itinerary</td></tr>
+        <tr><td>New version sheet</td><td>NEW TRAVEL DATES / NEW ROUTE · This makes a new version · V1 · NOW · V2 · NEW · Price now · Latest price on save · V1 stays in My Plans, just as it is. Compare it with V2 there any time. · What changes in V2 · Keep V1 · Create V2 · We fetch the latest prices as we save V2.</td></tr>
+        <tr><td>Its Flights row</td><td>Same airlines where we can · Your flights stay as they are · 3 moved · 1 new · 1 removed · No change · Moved to Feb 9: Vietnam Airlines, 17:15 · Added VietJet Air, Jan 24, 13:30 · Removed, no longer on your route</td></tr>
         <tr><td>Toasts</td><td>Flights added. Save the itinerary to fetch the latest fares · Flight changed. … · Return flight removed (Undo)</td></tr>
         <tr><td>Bottom bar</td><td>Not saved yet · flight prices are tentative</td></tr>
         <tr><td>Save toast</td><td>Itinerary saved as V2. Latest flight fares are up ₹1,200</td></tr>

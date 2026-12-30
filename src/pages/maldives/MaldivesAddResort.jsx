@@ -1,14 +1,15 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronRight, Ship, Plane, Utensils, MapPin, Images, SlidersHorizontal, Sparkles, X as XIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, Ship, Plane, Utensils, MapPin, Images, SlidersHorizontal, Sparkles, BedDouble, X as XIcon } from "lucide-react";
 import { C } from "../../data";
 import { useDeals } from "../../data/deals";
-import { MV_RESORTS, mvPhotos, latestVersion, describeChanges, cheapestSplit, dateRange, fmtINR, MEALS, MEAL_COVERS } from "../../data/maldivesPlan";
+import { MV_RESORTS, mvPhotos, latestVersion, describeChanges, cheapestSplit, dateRange, fmtINR, MEALS, MEAL_COVERS, mvCtx, mvGroup, mvAllows, mvWho, mvWanted, stayLabel, roomsCount } from "../../data/maldivesPlan";
+import { roomsLabel } from "../../data/rooms";
 import CardReel from "../../components/CardReel";
 import { Stars, ScoreChip, FilterChip } from "../HotelListing";
 import { GoogleChip, PhotoGallery } from "../../components/maldives/mvKit";
 
-// ─── View resorts (opened from View all under Similar resorts) ───
+// ─── Add resort (from Customise, or View all under Similar resorts) ───
 //
 // The change-hotel screen, for the Maldives: every resort not already on the
 // plan, as the same card (photos with the dots under them, tap for the
@@ -68,13 +69,19 @@ export default function MaldivesAddResort() {
 
   const rows = useMemo(() => {
     if (!mv) return [];
-    const ctx = { nights: mv.nights, adults: mv.adults, children: mv.children, start: mv.start };
+    const ctx = mvCtx(mv);
     const onPlan = new Set(mv.options.map((o) => o.resortId));
-    return MV_RESORTS.filter((r) => !onPlan.has(r.id)).map((r) => ({ r, p: cheapestSplit(r, ctx).p }));
+    return MV_RESORTS.filter((r) => !onPlan.has(r.id) && mvAllows(r, ctx)).map((r) => { const c = cheapestSplit(r, ctx); return { r, p: c.p, split: c.split, fits: !c.extra }; });
   }, [mv]);
 
   if (!deal || !mv) return null;
   const people = mv.adults + (mv.children || 0);
+  // For a group: the resorts that can do it in the rooms they asked for, then a
+  // heading and the ones that need more. With none that can, one plain list.
+  const ctx = mvCtx(mv);
+  const group = mvGroup(ctx);
+  const split = group && !!mv.rooms && rows.some((x) => x.fits) && rows.some((x) => !x.fits);
+  const noneFit = group && !rows.some((x) => x.fits);
 
   const toggle = (set, k) => { const n = new Set(set); if (n.has(k)) n.delete(k); else n.add(k); return n; };
   const shown = rows
@@ -84,7 +91,9 @@ export default function MaldivesAddResort() {
     .filter(({ r }) => !filters.meals.size || filters.meals.has(r.meal))
     .sort((a, b) => (filters.sort === "price_asc" ? a.p.total - b.p.total
       : filters.sort === "price_desc" ? b.p.total - a.p.total
-        : filters.sort === "rating" ? b.r.booking - a.r.booking : 0));
+        : filters.sort === "rating" ? b.r.booking - a.r.booking : 0))
+    .sort((a, b) => (split ? Number(b.fits) - Number(a.fits) : 0));
+  const firstMore = split ? shown.find((x) => !x.fits) : null;
   const activeCount = filters.stars.size + (filters.minRating ? 1 : 0) + filters.meals.size + (filters.sort !== "recommended" ? 1 : 0);
   const open = (id) => navigate(`/maldives/trip/${deal.id}/resort/${id}?v=${version.id}`, { state: { fromAdd: true } });
 
@@ -94,19 +103,27 @@ export default function MaldivesAddResort() {
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <button aria-label="Back" onClick={() => navigate(-1)} style={{ width: 34, height: 34, borderRadius: "50%", border: "none", background: C.bg, display: "grid", placeItems: "center", cursor: "pointer" }}><ArrowLeft size={17} color={C.head} /></button>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.head }}>View resorts <span style={{ fontSize: 12, fontWeight: 500, color: C.inact }}>{shown.length} options</span></p>
-            <p style={{ margin: "1px 0 0", fontSize: 12, color: C.sub }}>{dateRange(mv.start, mv.nights)} · {mv.nights} nights · {people} travellers</p>
+            <p style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.head }}>Add resort <span style={{ fontSize: 12, fontWeight: 500, color: C.inact }}>{shown.length} options</span></p>
+            <p style={{ margin: "1px 0 0", fontSize: 12, color: C.sub }}>{dateRange(mv.start, mv.nights)} · {mv.nights} nights · {group ? `${noneFit ? "" : `${roomsLabel(mvWanted(ctx))} · `}${mvWho(ctx)}` : `${people} travellers`}</p>
           </div>
         </div>
       </div>
 
       <div className="hide-scrollbar" style={{ flex: 1, overflowY: "auto", padding: "14px 16px 90px" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {shown.map(({ r, p }) => {
+          {shown.map((row) => {
+            const { r, p } = row;
             const TIcon = r.transfer.type === "seaplane" ? Plane : Ship;
             const photos = mvPhotos(r);
             return (
-              <div key={r.id} data-testid={`mv-add-${r.id}`} onClick={() => open(r.id)} role="button"
+              <Fragment key={r.id}>
+              {row === firstMore && (
+                <div data-testid="mv-more-rooms-head" style={{ marginTop: 6 }}>
+                  <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: C.head }}>Resorts that need more rooms</h2>
+                  <p style={{ margin: "2px 0 0", fontSize: 12.5, color: C.sub }}>These can&apos;t fit {mvWho(ctx)} in {roomsLabel(mvWanted(ctx))}.</p>
+                </div>
+              )}
+              <div data-testid={`mv-add-${r.id}`} onClick={() => open(r.id)} role="button"
                 style={{ borderRadius: 14, overflow: "hidden", background: C.white, cursor: "pointer", border: `1px solid ${C.div}`, boxShadow: "0 1px 4px rgba(24,30,76,0.05)" }}>
                 <CardReel imgs={photos} alt={r.name} height={168} onTap={(i) => setGallery({ r, start: i })}>
                   <button onClick={(e) => { e.stopPropagation(); setGallery({ r, start: 0 }); }}
@@ -140,15 +157,22 @@ export default function MaldivesAddResort() {
                     <Chip icon={TIcon}>{r.transfer.type === "seaplane" ? "Seaplane" : "Speedboat"}</Chip>
                     {(r.amenities || r.facts).map((f) => <Chip key={f} icon={Sparkles}>{f}</Chip>)}
                   </div>
+                  {group && (
+                    <div data-testid={`mv-add-rooms-${r.id}`} style={{ display: "flex", gap: 7, alignItems: "flex-start" }}>
+                      <BedDouble size={14} color={C.head} style={{ flexShrink: 0, marginTop: 2 }} />
+                      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: C.head, lineHeight: "18px" }}>{stayLabel(r, row.split, ctx)}</p>
+                    </div>
+                  )}
                   <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: `1px solid ${C.div}`, paddingTop: 9, marginTop: 1 }}>
                     <span>
                       <span style={{ display: "block", fontSize: 10.5, color: C.sub }}>Starting from</span>
                       <span style={{ fontSize: 15, fontWeight: 700, color: C.head }}>{fmtINR(p.total)}</span>
-                      <span style={{ fontSize: 11.5, color: C.sub }}> · {mv.nights} nights</span>
+                      <span style={{ fontSize: 11.5, color: C.sub }}> · {group ? `for ${roomsCount(r, row.split, ctx)}, ` : ""}{mv.nights} nights</span>
                     </span>
                   </div>
                 </div>
               </div>
+              </Fragment>
             );
           })}
           {shown.length === 0 && <p style={{ fontSize: 13, color: C.sub, textAlign: "center", padding: 20 }}>No resorts match. Try fewer filters.</p>}

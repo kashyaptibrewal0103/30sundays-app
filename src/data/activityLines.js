@@ -1,3 +1,5 @@
+import { JPSG_LINES } from "./japanSingapore";
+
 // ─── One line per thing to do ───
 //
 // The catalogue holds a name and a photograph for an activity and nothing
@@ -286,6 +288,9 @@ export const ACTIVITY_LINES = {
   "Riverside cafe morning": "Breakfast on the Avon, which is how the city starts.",
   "New Regent Street": "One short pastel terrace, with the tram running through it.",
   "Hagley Park walk": "165 hectares in the middle of the city.",
+
+  // Japan and Singapore
+  ...JPSG_LINES,
 };
 
 export const activityLine = (name) => ACTIVITY_LINES[name] || null;

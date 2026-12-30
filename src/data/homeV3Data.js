@@ -9,7 +9,7 @@ import { compareVideos } from "./homeV2Data";
 const CDN = "https://cdn.30sundays.club/app_content";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-// The six marketed countries. Season months drive the live grouping below.
+// The countries on the home screen. Season months drive the live grouping below.
 // `badge` is the high-season phrase; the helper appends "· best now" / "begins".
 export const SIX = [
   {
@@ -41,6 +41,16 @@ export const SIX = [
     name: "New Zealand", flag: "🇳🇿", blurb: "Peaks, fiords, road trips",
     img: destData["New Zealand"].card, startPrice: destData["New Zealand"].startPrice, beach: false,
     peak: ["Dec", "Jan", "Feb"], shoulder: ["Mar", "Apr", "Oct", "Nov"], badge: "Warm summer",
+  },
+  {
+    name: "Japan", flag: "🇯🇵", blurb: "Shrines, neon, Mount Fuji",
+    img: destData.Japan.card, startPrice: destData.Japan.startPrice, beach: false,
+    peak: ["Mar", "Apr", "Sep", "Oct", "Nov"], shoulder: ["Dec", "Jan", "Feb", "May"], badge: "Blossom and autumn leaves",
+  },
+  {
+    name: "Singapore", flag: "🇸🇬", blurb: "Skyline, gardens, food",
+    img: destData.Singapore.card, startPrice: destData.Singapore.startPrice, beach: true,
+    peak: ["Feb", "Mar", "Jun", "Jul", "Aug"], shoulder: ["Jan", "Apr", "May", "Sep", "Oct"], badge: "Drier months",
   },
 ];
 

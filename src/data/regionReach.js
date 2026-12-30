@@ -1,6 +1,7 @@
 import { cityCoords } from "./buildData";
 import { regionsFor } from "./discoverData";
 import { regionGuide } from "./regionGuide";
+import { trainBetween } from "./japanSingapore";
 import { arrivalAirport, hhmm, flyMins, carMins } from "./routeBuilder";
 
 // ─── How you actually get to a region ───
@@ -124,6 +125,8 @@ const RAIL = {
   Vietnam: { cities: ["Hanoi", "Da Nang", "Ho Chi Minh City"], kmh: 39, sleeper: true },
   Thailand: { cities: ["Bangkok", "Chiang Mai"], kmh: 48, sleeper: true },
   "Sri Lanka": { cities: ["Colombo", "Kandy", "Ella", "Galle"], kmh: 12, sleeper: false },
+  // Real times, from trainBetween. The speed is only for a pair not listed.
+  Japan: { cities: ["Tokyo", "Hakone", "Fujikawaguchiko", "Kyoto", "Osaka", "Hiroshima"], kmh: 110, sleeper: false },
 };
 // How far a cab to the nearest station is still worth it. Hoi An is 24 km from
 // Da Nang's, which is normal; nobody drives two hours to catch a train.
@@ -319,7 +322,7 @@ export function waysTo(dest, from, to) {
   const rf = railhead(dest, from);
   const rt = railhead(dest, to);
   if (rf && rt && !samePlace(rf.at, rt.at)) {
-    const ride = Math.round(((km(rf.at, rt.at) ?? d) / RAIL[dest].kmh) * 60);
+    const ride = trainBetween(rf.at, rt.at)?.[0] ?? Math.round(((km(rf.at, rt.at) ?? d) / RAIL[dest].kmh) * 60);
     const pre = rf.extra ? carMins(rf.extra) : 0;
     const post = rt.extra ? carMins(rt.extra) : 0;
     const extra = pre || post;
@@ -380,6 +383,8 @@ const DIRECT = {
   Maldives: { MLE: ["DEL", "BOM", "BLR", "MAA", "CCU"] },
   "Sri Lanka": { CMB: ["DEL", "BOM", "BLR", "MAA"] },
   "New Zealand": {},
+  Japan: { HND: ["DEL", "BOM"] },
+  Singapore: { SIN: ["DEL", "BOM", "BLR", "MAA", "CCU"] },
 };
 
 // Where you change when nothing is non-stop, and the gate you change on to.

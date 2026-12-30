@@ -38,7 +38,7 @@ function DocRow({ name, available, url }) {
       <div style={{ flex: 1, minWidth: 0 }}>
         <p style={{ fontSize: 14, fontWeight: 600, color: "#181E4C", margin: 0 }}>{name}</p>
         <p style={{ fontSize: 12, color: available ? C.p600 : C.sub, margin: "2px 0 0", fontWeight: available ? 500 : 400 }}>
-          {available ? "Tap to view e-Visa" : "Available soon, we'll notify you."}
+          {available ? "Tap to view visa" : "Available soon, we'll notify you."}
         </p>
       </div>
       {available && <ExternalLink size={16} color={C.sub} style={{ flexShrink: 0 }} />}
@@ -118,6 +118,9 @@ export default function VisaSection({ visa, destination, travelers = [] }) {
     { label: "Express (5 hours)", cost: "INR 11,642 / person" },
   ];
 
+  // Some countries are not an e-Visa: Japan is applied for at a VFS centre.
+  const visaName = visa.name || "Tourist e-Visa";
+
   let chip, rowLabel, rowSubtitle, body;
 
   if (mode === "free") {
@@ -142,12 +145,12 @@ export default function VisaSection({ visa, destination, travelers = [] }) {
     );
   } else if (mode === "added") {
     chip = <Chip tone="green" icon={<Check size={12} color="#2E7D52" strokeWidth={3} />} text="Added" />;
-    rowLabel = `${destination} Tourist e-Visa`;
+    rowLabel = `${destination} ${visaName}`;
     rowSubtitle = "Ready for your trip";
     const people = travelers.length ? travelers : [{ name: "Your visa document" }];
     body = (
       <>
-        <p style={cardText}>Your <b>{destination} Tourist e-Visa</b> is booked. {visa.stayInfo || "Single-entry, 30-day stay"}. No airport queues, no foreign-currency fees.</p>
+        <p style={cardText}>{visa.addedText || <>Your <b>{destination} Tourist e-Visa</b> is booked. {visa.stayInfo || "Single-entry, 30-day stay"}. No airport queues, no foreign-currency fees.</>}</p>
         {people.map((t, i) => (
           <DocRow key={i} name={t.name} available={Boolean(visa.documentUrl)} url={visa.documentUrl} />
         ))}
@@ -155,17 +158,24 @@ export default function VisaSection({ visa, destination, travelers = [] }) {
     );
   } else {
     chip = <Chip tone="gray" text="Not added" />;
-    rowLabel = `${destination} Tourist e-Visa`;
+    rowLabel = `${destination} ${visaName}`;
     rowSubtitle = "Add before you fly";
     body = (
       <>
-        <p style={cardText}>We can arrange your tourist e-Visa before you fly, so it's sorted while you pack. Pick the processing speed that suits you.</p>
+        <p style={cardText}>{visa.intro || "We can arrange your tourist e-Visa before you fly, so it's sorted while you pack. Pick the processing speed that suits you."}</p>
         {options.map((o, i) => (
           <div key={i} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, padding: "11px 0", borderTop: "1px solid #E9EAEB" }}>
             <span style={{ fontSize: 13.5, color: "#181E4C" }}>{o.label}</span>
             <span style={{ fontSize: 13.5, fontWeight: 700, color: "#181E4C", whiteSpace: "nowrap" }}>{o.cost}</span>
           </div>
         ))}
+        {visa.requiredDocuments && (
+          <InfoRow label="Documents you will need">
+            <ul style={{ margin: "4px 0 0", paddingLeft: 17 }}>
+              {visa.requiredDocuments.map((d) => <li key={d} style={{ marginBottom: 3 }}>{d}</li>)}
+            </ul>
+          </InfoRow>
+        )}
         <button style={primaryBtn} onClick={() => alert("Get visa - your trip manager will add it to your trip.")}>Get visa</button>
       </>
     );

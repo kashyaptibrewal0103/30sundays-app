@@ -1,4 +1,5 @@
 import { destData } from "../data";
+import { JPSG_VIBES } from "./japanSingapore";
 
 // ─── Alternate Day Plans per destination ───
 // Each city has 3 vibe variants. The system picks based on day type and generates options.
@@ -265,6 +266,8 @@ export const cityVibes = {
     { vibe: "Chill & Scenic", activities: ["Wanaka Tree photo", "Lavender farm visit", "Lake swim"], pace: "relaxed", activityHours: 3, travelHours: 0.5, crowdLevel: "low" },
     { vibe: "The Classic", activities: ["Puzzling World", "Iron Mountain walk", "Cinema Paradiso night"], pace: "balanced", activityHours: 4, travelHours: 0.5, crowdLevel: "low" },
   ],
+  // Japan and Singapore
+  ...JPSG_VIBES,
 };
 
 // ─── Day type detection ───

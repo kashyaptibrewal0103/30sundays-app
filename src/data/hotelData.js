@@ -1,4 +1,6 @@
 import { getMauritiusHotel } from "./mauritiusData";
+import { hotelStays, chosenStay } from "./rooms";
+import { JPSG_CITY_HOTELS, JPSG_HOODS, jpsgHotel } from "./japanSingapore";
 
 // ─── Hotel Data Layer ───
 // Deterministic hotel generation for the 30 Sundays app
@@ -128,6 +130,7 @@ const neighbourhoods = {
     Milford: ["Milford Sound", "Te Anau"],
     Wanaka: ["Wanaka Lakefront", "Albert Town"],
   },
+  ...JPSG_HOODS,
 };
 
 // ─── Meal plan options ───
@@ -137,17 +140,42 @@ const mealPlans = [
 
 // ─── Room type templates ───
 const roomTemplates = [
-  { name: "Sheraton Club Double Room", bedType: "1 Double bed", size: 30, amenities: ["Jacuzzi"] },
-  { name: "Executive Suite", bedType: "1 Large double bed", size: 60, amenities: ["Balcony", "Lounge Access"] },
-  { name: "Deluxe Double Room", bedType: "1 Large double bed", size: 45, amenities: ["City View"] },
-  { name: "Superior Twin Room", bedType: "2 Single beds", size: 35, amenities: [] },
-  { name: "Premium Suite", bedType: "1 King bed", size: 75, amenities: ["Jacuzzi", "Sea View", "Balcony"] },
-  { name: "Classic Room", bedType: "1 Double bed", size: 25, amenities: [] },
-  { name: "Grand Deluxe Room", bedType: "1 King bed", size: 50, amenities: ["Balcony", "Minibar"] },
-  { name: "Private Pool Villa", bedType: "1 King bed", size: 120, amenities: ["Private Pool", "Garden", "Butler Service"] },
-  { name: "Honeymoon Suite", bedType: "1 King bed", size: 80, amenities: ["Jacuzzi", "Sea View", "Champagne"] },
-  { name: "Garden View Room", bedType: "1 Double bed", size: 32, amenities: ["Garden View"] },
+  { name: "Sheraton Club Double Room", maxAdults: 3, maxGuests: 3, bedType: "1 Double bed", size: 30, amenities: ["Jacuzzi"] },
+  { name: "Executive Suite", maxAdults: 3, maxGuests: 4, bedType: "1 Large double bed", size: 60, amenities: ["Balcony", "Lounge Access"] },
+  { name: "Deluxe Double Room", maxAdults: 3, maxGuests: 4, bedType: "1 Large double bed", size: 45, amenities: ["City View"] },
+  { name: "Superior Twin Room", maxAdults: 2, maxGuests: 3, bedType: "2 Single beds", size: 35, amenities: [] },
+  { name: "Premium Suite", maxAdults: 3, maxGuests: 4, bedType: "1 King bed", size: 75, amenities: ["Jacuzzi", "Sea View", "Balcony"] },
+  { name: "Classic Room", maxAdults: 2, maxGuests: 3, bedType: "1 Double bed", size: 25, amenities: [] },
+  { name: "Grand Deluxe Room", maxAdults: 3, maxGuests: 4, bedType: "1 King bed", size: 50, amenities: ["Balcony", "Minibar"] },
+  { name: "Private Pool Villa", maxAdults: 3, maxGuests: 4, bedType: "1 King bed", size: 120, amenities: ["Private Pool", "Garden", "Butler Service"] },
+  { name: "Honeymoon Suite", maxAdults: 2, maxGuests: 2, bedType: "1 King bed", size: 80, amenities: ["Jacuzzi", "Sea View", "Champagne"] },
+  { name: "Garden View Room", maxAdults: 2, maxGuests: 3, bedType: "1 Double bed", size: 32, amenities: ["Garden View"] },
 ];
+
+// ─── Rooms for a whole group ───
+//
+// Some hotels have one or two rooms big enough for four adults or more, and in
+// some towns none do. Both are sample data here, set so each case can be seen:
+// the towns below have no such hotel at all. The real answer comes from the
+// supplier for the dates. Kept apart from `rooms`, so a couple is never shown
+// a two bedroom villa.
+const NO_GROUP_ROOMS = new Set(["Seminyak", "Krabi", "Ha Long", "Chiang Mai"]);
+const GROUP_ROOMS = [
+  { name: "Family Room", bedType: "2 Queen beds", size: 58, amenities: ["Balcony", "Garden View"], maxAdults: 4, maxGuests: 5, times: 1.75 },
+  { name: "Two Bedroom Villa", bedType: "1 King bed, 2 Single beds", size: 140, amenities: ["Private Pool", "Garden"], maxAdults: 4, maxGuests: 6, times: 2.3 },
+];
+
+function groupRoomsFor(city, i, rooms) {
+  if (NO_GROUP_ROOMS.has(city) || i % 2 === 1) return [];
+  const t = GROUP_ROOMS[(i / 2) % GROUP_ROOMS.length];
+  const pricePerNight = Math.round((rooms[0].pricePerNight * t.times) / 100) * 100;
+  return [{
+    id: `${city}-${i}-room-g`, name: t.name, bedType: t.bedType, size: t.size, amenities: t.amenities,
+    maxAdults: t.maxAdults, maxGuests: t.maxGuests, left: 2,
+    images: [pick(HOTEL_PHOTOS.Room, i * 2 + 5), pick(HOTEL_PHOTOS.Room, i * 2 + 6), pick(HOTEL_PHOTOS.Bathroom, i + 2), pick(HOTEL_PHOTOS.Pool, i)],
+    pricePerNight, taxPerNight: Math.round(pricePerNight * 0.03), mealPlan: rooms[0].mealPlan,
+  }];
+}
 
 // ─── Amenity pool ───
 const allAmenities = [
@@ -209,10 +237,10 @@ export function generateHotelsForCity(city, destination, checkIn, checkOut, nigh
   const seed = hashStr(`${city}-${destination}-${checkIn}`);
   const rand = seededRandom(seed);
 
-  const names = hotelNames[destination] || hotelNames.Bali;
+  const names = JPSG_CITY_HOTELS[city] || hotelNames[destination] || hotelNames.Bali;
   const cityNeighbourhoods = neighbourhoods[destination]?.[city] || ["City Centre", "Old Town", "Beach Area"];
 
-  const count = 6 + Math.floor(rand() * 5); // 6-10 hotels
+  const count = Math.min(names.length, 6 + Math.floor(rand() * 5)); // 6-10 hotels, never the same one twice
   const hotels = [];
 
   for (let i = 0; i < count; i++) {
@@ -251,7 +279,10 @@ export function generateHotelsForCity(city, destination, checkIn, checkOut, nigh
     // Amenities (5-8 amenities per hotel)
     const amenityCount = 5 + Math.floor(hotelSeed() * 4);
     const hotelAmenities = [];
-    const shuffled = [...allAmenities].sort(() => hotelSeed() - 0.5);
+    // Each one drawn once, then sorted. A random comparison is asked a different
+    // number of times by different browsers, which moved every draw after it, so
+    // the same hotel came back with other rooms on the next load.
+    const shuffled = allAmenities.map((a) => [hotelSeed(), a]).sort((x, y) => x[0] - y[0]).map((x) => x[1]);
     for (let j = 0; j < amenityCount && j < shuffled.length; j++) {
       hotelAmenities.push(shuffled[j]);
     }
@@ -311,6 +342,8 @@ export function generateHotelsForCity(city, destination, checkIn, checkOut, nigh
         name: template.name,
         bedType: template.bedType,
         size: template.size,
+        maxAdults: template.maxAdults,
+        maxGuests: template.maxGuests,
         amenities: template.amenities,
         images: roomImages,
         pricePerNight: roomPrice,
@@ -321,6 +354,10 @@ export function generateHotelsForCity(city, destination, checkIn, checkOut, nigh
 
     // Sort rooms by price
     rooms.sort((a, b) => a.pricePerNight - b.pricePerNight);
+    // How many of each are left on the dates. At every third hotel the
+    // cheapest room is down to its last one, so a group there ends up in two
+    // room types.
+    rooms.forEach((r, k) => { r.left = k === 0 && i % 3 === 2 ? 1 : 12; });
 
     // Hotel-level view tags for quick filters
     const viewTags = [];
@@ -352,6 +389,7 @@ export function generateHotelsForCity(city, destination, checkIn, checkOut, nigh
       checkOutTime,
       amenities: hotelAmenities,
       rooms,
+      familyRooms: groupRoomsFor(city, i, rooms),
       distanceFromCenter,
       viewTags,
       // Convenience: cheapest room price for listing display
@@ -392,6 +430,8 @@ export function stayCard(itinerary, stayIndex) {
     rating: [8.4, 8.9, 8.1, 8.7][stayIndex % 4], // Booking.com 10-point scale
     img: HOTEL_STUB_IMGS[stayIndex % HOTEL_STUB_IMGS.length],
   };
+  const named = jpsgHotel(day.city);
+  if (named) return { ...card, ...named };
   if (itinerary.dest === "Mauritius") {
     const m = getMauritiusHotel(itinerary.id, stayIndex, day.city);
     if (m) return { ...card, name: m.name, stars: m.stars, img: m.img };
@@ -409,6 +449,15 @@ function asCard(h, card) {
     const pricePerNight = Math.round((r.pricePerNight * k) / 100) * 100;
     return { ...r, pricePerNight, taxPerNight: Math.round(pricePerNight * 0.03) };
   });
+  // The hotel we put on the trip takes three adults, or two and two children,
+  // in its first room, so it suits a usual number of rooms. In
+  // Sanur that room is down to its last one, to show a stay in two room types.
+  rooms[0] = { ...rooms[0], maxAdults: Math.max(3, rooms[0].maxAdults), maxGuests: Math.max(4, rooms[0].maxGuests) };
+  if (h.id.startsWith("Sanur-")) rooms[0].left = 1;
+  const familyRooms = h.familyRooms.map((r) => {
+    const pricePerNight = Math.round((r.pricePerNight * k) / 100) * 100;
+    return { ...r, pricePerNight, taxPerNight: Math.round(pricePerNight * 0.03) };
+  });
   const viewTags = h.viewTags.filter((t) => t !== "5 star" && t !== "9+ rated");
   if (card.stars === 5) viewTags.push("5 star");
   if (card.rating >= 9) viewTags.push("9+ rated");
@@ -419,6 +468,7 @@ function asCard(h, card) {
     bookingScore: card.rating,
     images: card.img ? [{ url: card.img, category: h.images[0]?.category }, ...h.images.slice(1)] : h.images,
     rooms,
+    familyRooms,
     viewTags,
     pricePerNight: rooms[0].pricePerNight,
     roomType: rooms[0].name,
@@ -437,6 +487,30 @@ export function stayHotels(itinerary, stayIndex) {
   return all
     .map((h) => (h.id === id && card ? asCard(h, card) : h))
     .sort((a, b) => a.pricePerNight - b.pricePerNight);
+}
+
+// ─── The hotel and rooms one stay of the trip is on ───
+//
+// The saved choice when there is one. Otherwise the hotel we would put there:
+// the usual one, unless the group asked for a number of rooms it cannot do and
+// another hotel in the city can, in which case the cheapest that can.
+// `cityFits` is whether any hotel in the city does it in the rooms asked for.
+export function stayPlan(itinerary, stayIndex, party, { hotelId, stayId } = {}) {
+  const hotels = stayHotels(itinerary, stayIndex)
+    .map((hotel) => ({ hotel, stays: hotelStays(hotel, party) }))
+    .filter((x) => x.stays);
+  if (!hotels.length) return null;
+  const fitting = hotels.filter((x) => x.stays.fits)
+    .sort((a, b) => a.stays.best.pricePerNight - b.stays.best.pricePerNight);
+  const usual = hotels.find((x) => /-hotel-0$/.test(x.hotel.id)) || hotels[0];
+  const ours = usual.stays.fits || !fitting.length ? usual : fitting[0];
+  const at = hotels.find((x) => x.hotel.id === hotelId) || ours;
+  return {
+    hotel: at.hotel, stays: at.stays, stay: chosenStay(at.stays, stayId),
+    cityFits: fitting.length > 0,
+    moved: ours !== usual, // the hotel we put there is not the usual one
+    base: ours.stays.best, // what the trip price already includes
+  };
 }
 
 // ─── Get stay info from itinerary ───

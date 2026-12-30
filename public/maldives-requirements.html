@@ -59,7 +59,7 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="kicker">REQUIREMENT · MALDIVES ITINERARY AND CUSTOMISATION · UPDATED 9 DEC 2026</p>
+  <p class="kicker">REQUIREMENT · MALDIVES ITINERARY AND CUSTOMISATION · UPDATED 29 DEC 2026</p>
   <h1>Maldives: one itinerary, resorts to compare, built and changed in the app</h1>
   <p class="lead">Bali, Vietnam and Thailand are built in the app and changed in the app. The Maldives is a lead form and a phone call: our sales team sends quotes, one per resort, and My Plans shows each quote as its own card with the same version and a different quote number. Customers cannot tell what they are looking at, and they cannot change anything. This makes a Maldives plan one itinerary, like every other trip: dates, nights and travellers, with resort options to compare in place of days, each with its own room split. Every change works the way it does on a Bali trip, and saving makes a new version with live prices.</p>
 
@@ -68,11 +68,12 @@
     <a class="btn outline" href="/build">Try it in the app: pick the Maldives</a>
   </div>
   <p class="url">Prototype link: <span id="proto-url">/maldives-prototype</span>. Every step down the left opens the real screen in the phone, in the state it describes, and you can keep tapping from there. Every screenshot below links to its step.</p>
+  <p class="url"><b>Groups, families and rooms</b> (29 Dec): the customer now sets the number of rooms on Who is travelling, and every resort shows the rooms the group gets. The rules, screens and copy are in <a href="/rooms-requirements.html#maldives">the rooms requirement, section 7</a>. The screenshots here show a couple's trip, which has not changed.</p>
 
   <nav class="toc">
     <a href="#problem">The problem</a><a href="#scope">Scope</a><a href="#rules">The rules</a><a href="#cases">Every case</a>
     <a href="#start">1. Starting a trip</a><a href="#plans">2. My Plans</a><a href="#trip">3. The trip</a><a href="#edit">4. Customise</a>
-    <a href="#save">5. Unsaved changes and saving</a><a href="#add">6. Add a resort</a><a href="#resort">7. A resort on the trip</a><a href="#adding">8. Adding a resort</a><a href="#combo">9. Make your own combination</a>
+    <a href="#save">5. Unsaved changes and saving</a><a href="#add">6. Add resort</a><a href="#resort">7. A resort on the trip</a><a href="#adding">8. Adding a resort</a><a href="#combo">9. Make your own combination</a>
     <a href="#splits">Room splits</a><a href="#pricing">Pricing</a><a href="#data">What development needs</a><a href="#copy">Copy</a><a href="#corners">Corner cases</a><a href="#tracking">Tracking</a><a href="#questions">Open questions</a>
   </nav>
 
@@ -105,8 +106,9 @@
           <li>Who is travelling (adults, children and their ages) and travel dates, shared with Bali, Vietnam and Thailand, and the building loader.</li>
           <li>The Maldives card in My Plans, with earlier versions.</li>
           <li>The Maldives trip screen: resort options, flights, consultant, reviews, cost breakdown, the unsaved changes panel, saving.</li>
-          <li>Customise: travel dates (a rebuild and a new version), change rooms, add resort.</li>
-          <li>Add a resort (list, sort, filters) and the resort page (room splits, replace, add, request a price).</li>
+          <li>Customise: travel dates (a rebuild and a new version), add resort, change rooms.</li>
+          <li>After every change, the page goes to what changed and marks it.</li>
+          <li>Add resort (list, sort, filters) and the resort page (room splits, replace, add, request a price).</li>
           <li>Make your own combination: any rooms, any nights, priced before it is chosen.</li>
         </ul>
       </div>
@@ -157,7 +159,8 @@
       <tr><td>Trip</td><td>Add, change or remove flights</td><td>Unsaved change; flights added to every option's total.</td><td><a href="/maldives-prototype?step=flights-add">Open</a></td></tr>
       <tr><td>Trip</td><td>Customise, Travel dates</td><td>The travel dates screen; Build my trip runs the loader and saves a new version; resorts kept and topped up to three.</td><td><a href="/maldives-prototype?step=edit-dates">Open</a></td></tr>
       <tr><td>Trip</td><td>Customise, Change rooms</td><td>Scrolls to the first resort and points at its Change rooms.</td><td><a href="/maldives-prototype?step=change-rooms">Open</a></td></tr>
-      <tr><td>Trip</td><td>Customise, Add resort</td><td>The Add a resort list; with four resorts already, a note to remove one first.</td><td><a href="/maldives-prototype?step=customise">Open</a></td></tr>
+      <tr><td>Trip</td><td>Customise, Add resort</td><td>The Add resort list; with four resorts already, the row is greyed out and says to remove one first.</td><td><a href="/maldives-prototype?step=customise">Open</a></td></tr>
+      <tr><td>Trip</td><td>Come back after adding a resort or changing rooms</td><td>The page scrolls to that resort, a ring runs round it, and a tag says Added or Rooms changed.</td><td><a href="/maldives-prototype?step=adding">Open</a></td></tr>
       <tr><td>Trip</td><td>Undo one change, or discard all</td><td>Puts that change back; or clears every change.</td><td><a href="/maldives-prototype?step=changes">Open</a></td></tr>
       <tr><td>Trip</td><td>Save Itinerary</td><td>Fetches live prices in the bar, saves the next version.</td><td><a href="/maldives-prototype?step=changes">Open</a></td></tr>
       <tr><td>Trip</td><td>Open an earlier version</td><td>Says it is earlier; saving from it makes the next number.</td><td><a href="/maldives-prototype?step=v1">Open</a></td></tr>
@@ -167,8 +170,8 @@
       <tr><td>Resort</td><td>Make your own combination</td><td>Every room with a nights dropdown; Fetch price, then Select; it leads the list and adds or replaces.</td><td><a href="/maldives-prototype?step=combo">Open</a></td></tr>
       <tr><td>Resort</td><td>A room asked for more nights than are free</td><td>Only 1 night left for this room; the room keeps what it had.</td><td><a href="/maldives-prototype?step=combo">Open</a></td></tr>
       <tr><td>Resort</td><td>Pick a split that is not priced</td><td>On request; Request price, with a confirmation.</td><td><a href="/maldives-prototype?step=request">Open</a></td></tr>
-      <tr><td>Add</td><td>Add a resort</td><td>List with sort and filters; resort page with nothing chosen; pick a split; Add to plan.</td><td><a href="/maldives-prototype?step=add">Open</a></td></tr>
-      <tr><td>Add</td><td>Nothing chosen yet</td><td>Top picks (the top four), Starting from in the bar, and Make your own combination under them.</td><td><a href="/maldives-prototype?step=own">Open</a></td></tr>
+      <tr><td>Add</td><td>Add resort</td><td>List with sort and filters; resort page with a room split already chosen; Add resort.</td><td><a href="/maldives-prototype?step=add">Open</a></td></tr>
+      <tr><td>Add</td><td>Pick another room split first</td><td>Other ways to stay (the top four) and Make your own combination, under the split already chosen.</td><td><a href="/maldives-prototype?step=own">Open</a></td></tr>
     </table></div>
   </section>
 
@@ -186,6 +189,7 @@
     <ul>
       <li>Your name (required), then <b>Adults</b> (18 years and above, 1 to 12) and <b>Children</b> (0 to 17 years, 0 to 6), each with minus and plus.</li>
       <li>Each child added opens a row, Child 1, Child 2, with an age to pick: Under 1, 1 yr, up to 17 yrs. Under them: "Their ages help us pick the right rooms and prices."</li>
+      <li>A <b>Rooms</b> row under Children, starting at 1. At least 2 adults: 1 adult is stopped, with or without children.</li>
       <li>Continue stays grey until the name and every child's age are in.</li>
       <li>The old party cards (2 Adults, 4 or More Adults, Adults with Children, Solo) and the couples-only messages are gone.</li>
     </ul>
@@ -262,7 +266,7 @@
     <h2>4. Customise</h2>
     <ul>
       <li><b>Customise</b> sits beside the dates. Once it scrolls away, the same button floats above the bar: out of the way while scrolling down, back when the page stops or scrolls up, and it rises with the changes panel.</li>
-      <li>It opens "What would you like to change?" with three rows: <b>Travel dates</b>, <b>Change rooms</b>, <b>Add resort</b>.</li>
+      <li>It opens "What would you like to change?" with three rows, in this order: <b>Travel dates</b>, <b>Add resort</b>, <b>Change rooms</b>. <span class="chip g">Updated 29 Dec</span></li>
     </ul>
     <h3>Travel dates</h3>
     <ul>
@@ -276,15 +280,16 @@
       <tr><td>Three resorts</td><td>4 to 6 nights</td><td>All three kept, none added.</td></tr>
       <tr><td>One resort</td><td>5 to 4 nights</td><td>Kept, two added. Three options.</td></tr>
     </table></div>
+    <h3>Add resort <span class="chip g">Updated 29 Dec</span></h3>
+    <ul>
+      <li>Opens the Add resort list (section 6), the same screen View all under Similar resorts opens.</li>
+      <li>With four resorts already on the plan, the row is greyed out and says "You have 4 resorts, the most one plan compares. Remove one to add another."</li>
+    </ul>
     <h3>Change rooms</h3>
     <ul>
       <li>Scrolls to the first resort option and makes its Change rooms button pulse three times, the way Change hotel does on a Bali or Vietnam trip.</li>
     </ul>
-    <h3>Add resort</h3>
-    <ul>
-      <li>Opens the Add a resort list (section 6). With four resorts already on the plan, a note says to remove one first.</li>
-    </ul>
-    <div class="row" data-shots="customise-sheet:What would you like to change?:customise|customise-float:Customise, floating:customise|edit-dates:Travel dates:edit-dates|trip-rebuild:Building again:edit-dates|trip-rebuilt:New version, topped up:edit-dates|change-rooms:Change rooms, pointed at:change-rooms"></div>
+    <div class="row" data-shots="customise-sheet:What would you like to change?:customise|customise-max:Four resorts already:customise|customise-float:Customise, floating:customise|edit-dates:Travel dates:edit-dates|trip-rebuild:Building again:edit-dates|trip-rebuilt:New version, dates marked:edit-dates|change-rooms:Change rooms, pointed at:change-rooms"></div>
   </section>
 
   <section id="save">
@@ -295,19 +300,38 @@
       <li>The bar: Indicative total (or Indicative, starting from), the price with an info icon that jumps to the cost breakdown, "Not saved yet" (with "flight prices are tentative" when flights are on), and <b>Save Itinerary</b>.</li>
       <li>Save Itinerary: the bar shows the spinner, "Fetching your price, please wait…" and rotating lines, then saves the next version and shows Final price or Starting from, "Quote generated on", PDF and Call consultant.</li>
     </ul>
+    <h3>Taking the customer to the change <span class="chip g">New 29 Dec</span></h3>
+    <p>After any change the page scrolls, up or down, to what changed. Once it has arrived, a pink ring runs round it twice and a short green tag says what happened. It then fades; nothing is left on the page.</p>
+    <div class="tablewrap"><table>
+      <tr><th>Change</th><th>Where the page goes</th><th>What marks it</th></tr>
+      <tr><td>Resort added</td><td>The new resort, first in the list</td><td>The card settles into place with a ring. Tag: Added</td></tr>
+      <tr><td>Rooms changed</td><td>That resort, with Your rooms in full view</td><td>A ring round Your rooms. Tag: Rooms changed</td></tr>
+      <tr><td>Resort removed</td><td>That card</td><td>The card closes up and the next resort slides into its place</td></tr>
+      <tr><td>Flights added, changed or removed</td><td>Flights</td><td>A ring round the section</td></tr>
+      <tr><td>Travel dates changed</td><td>The top of the trip</td><td>The dates are tinted pink</td></tr>
+    </table></div>
+    <ul>
+      <li><b>The same happens after Save Itinerary, Undo and Discard all changes.</b> Undo and discard say Added back or Rooms changed back.</li>
+      <li>Several changes saved together: the page goes to the highest one and marks them all.</li>
+      <li>Only removals saved: the page goes to Your resort options and tints the count.</li>
+      <li>If the customer scrolls while the page is moving, the page stops and lets them.</li>
+      <li>With reduced motion turned on in the phone's settings, the page jumps instead of gliding, and the ring and tag show without moving.</li>
+    </ul>
+    <div class="row" data-shots="land-added:Resort added:adding|land-rooms:Rooms changed:rooms|land-removed:A card closing up:remove|land-flights:Flights changed:flights-add|land-back:Undo, added back:remove"></div>
+    <h3>The changes panel and saving</h3>
     <div class="row" data-shots="changes-bar:Changes since your last version:changes|changes-open:Each change with Undo:changes|saving:Fetching the latest prices:changes|saved:Saved as the next version:changes"></div>
   </section>
 
   <section id="add">
-    <h2>6. Add a resort</h2>
+    <h2>6. Add resort</h2>
     <ul>
-      <li>Opened from View all under Similar resorts, or from Customise, Add resort. Built like the change-hotel screen. Header: "View resorts · 6 options", with dates, nights and travellers. No line of text under it.</li>
+      <li>Opened from Customise, Add resort, or from View all under Similar resorts. Built like the change-hotel screen. Header: "<b>Add resort</b> · 6 options", with dates, nights and travellers. No line of text under it. <span class="chip g">Updated 29 Dec</span></li>
       <li>Every resort not already on the plan. Each card: photos with dots (tap for the gallery), the name with a round chevron, stars, Booking.com and Google scores, the atoll, the meal plan with what it covers, Seaplane or Speedboat and the amenities as chips (the same as the cards on the trip), and Starting from with the nights. No honest bit here. <span class="chip g">Updated 9 Dec</span></li>
       <li>A floating bar at the bottom: quick filters (5 star, 9+ rated, All inclusive, Seaplane, Speedboat) and one button for the Filters and Sort sheet.</li>
       <li>Sort: Recommended, Price low to high, Price high to low, Rating high to low. Filters: resort category, rating, meal plan.</li>
       <li>Tap a resort for its page, in the add flow (section 8).</li>
     </ul>
-    <div class="row" data-shots="add-list:Add a resort:add|add-sort:Sort:add|add-filters:Filters:add"></div>
+    <div class="row" data-shots="add-list:Add resort:add|add-sort:Sort:add|add-filters:Filters:add"></div>
   </section>
 
   <section id="resort">
@@ -328,13 +352,13 @@
   <section id="adding">
     <h2>8. Adding a resort</h2>
     <ul>
-      <li>Opened from Add a resort. Nothing is chosen yet.</li>
-      <li>The bar: <b>Starting from</b> the lowest priced split, and <b>Select room split</b>, which takes you to the splits.</li>
-      <li><b>Select room split</b> shows <b>Top picks</b>: the top four ways to stay, each at its exact price, then Make your own combination.</li>
-      <li>Pick one: the bar shows that split and its exact price, and <b>Add to plan</b> (or <b>Request price &amp; add</b> when it is not priced).</li>
-      <li>Back on the trip, the new resort is the first option, as an unsaved change. Save Itinerary fetches the latest prices and saves the version.</li>
+      <li>Opened from the Add resort list or a Similar resorts card. The room split with the lowest price is already chosen, so the resort can be added straight away.</li>
+      <li>The bar: that split and its exact price, and <b>Add resort</b> (or <b>Request price &amp; add</b> when it is not priced). It used to say Add to plan. <span class="chip g">Updated 29 Dec</span></li>
+      <li><b>Your room split</b> shows the chosen split first, then <b>Other ways to stay</b>: the top four, each at its exact price, then Make your own combination.</li>
+      <li>Pick another: the bar changes to that split and its price.</li>
+      <li>Back on the trip, the new resort is the first option, as an unsaved change. The page goes to it and marks it Added (section 5). Save Itinerary fetches the latest prices and saves the version.</li>
     </ul>
-    <div class="row" data-shots="adding-start:Starting from:adding|adding-splits:Top picks:adding|adding-picked:Picked, Add to plan:adding|adding-on-trip:Added, at the top:adding"></div>
+    <div class="row" data-shots="adding-start:Ready to add:adding|adding-splits:Your room split:adding|adding-picked:Another split picked:adding|adding-on-trip:Added, back on the trip:adding"></div>
   </section>
 
   <section id="combo">
@@ -346,7 +370,7 @@
       <li>Asking for more nights than are free says "Only 1 night left for this room." on the card and keeps what it had. With every night taken: "Every night already has a room. Take a night off another room first."</li>
       <li>A room below its minimum nights says the resort prices it on request.</li>
       <li>The bar: the rooms so far ("2N Beach Villa + 1N Water Retreat") and "2 of 4 nights chosen". <b>Fetch price</b> stays grey until every night has a room. Then "Fetching price…", then the price (or On request) and <b>Select</b>. Changing anything after that means fetching again.</li>
-      <li>Select: the combination leads the room split list as <b>Your combination</b>, chosen. Not on the trip: the bar shows Add to plan. On the trip: the Now and New confirmation opens to replace the split.</li>
+      <li>Select: the combination leads the room split list as <b>Your combination</b>, chosen. Not on the trip: the bar shows Add resort. On the trip: the Now and New confirmation opens to replace the split.</li>
       <li>A split the trip already has costs here what it costs on the trip.</li>
     </ul>
     <div class="row" data-shots="combo-empty:Every room:combo|combo-error:Nights, and one too many:combo|combo-fetching:Fetching the price:combo|combo-fetched:Priced, Select:combo|combo-room-sheet:Room details:combo|combo-top:Your combination, at the top:combo"></div>
@@ -404,7 +428,7 @@
         <ul>
           <li>A Maldives plan holds versions. A version holds start date, nights, adults, children, options (resort, split, meal plan, requested) and flights.</li>
           <li>Unsaved changes are held per plan until saved or discarded.</li>
-          <li>A version also holds each child's age.</li>
+          <li>A version also holds each child's age and the number of rooms asked for.</li>
           <li>A rebuild (Customise, Travel dates) keeps the options, re-splits rooms, tops up to three and saves.</li>
         </ul>
       </div>
@@ -425,10 +449,13 @@
       <tr><td>Travel dates</td><td class="quote">Select travel dates · We recommend 3 to 6 nights in the Maldives · We recommend at least 3 nights · Make it 3 · We recommend at most 6 nights · Make it 6 · That is a perfect length for your Maldives trip · Build my trip ✦</td></tr>
       <tr><td>Loader</td><td class="quote">Building your Maldives trip · Resorts, Rooms, Meals, Price · Resorts we're looking at</td></tr>
       <tr><td>New trip note</td><td class="quote">Your Maldives itinerary is ready. It's saved in My Plans.</td></tr>
-      <tr><td>Customise</td><td class="quote">Customise · What would you like to change? · Travel dates · Change rooms · Add resort</td></tr>
+      <tr><td>Customise</td><td class="quote">Customise · What would you like to change? · Travel dates · Add resort · Change rooms · You have 4 resorts, the most one plan compares. Remove one to add another.</td></tr>
+      <tr><td>Add resort</td><td class="quote">Add resort · 6 options · Add resort (the button) · Request price &amp; add</td></tr>
+      <tr><td>Tags after a change</td><td class="quote">Added · Added back · Rooms changed · Rooms changed back</td></tr>
+      <tr><td>Flights, under the heading</td><td class="quote">Save the itinerary to see the latest fares and availability.</td></tr>
       <tr><td>Resort card</td><td class="quote">Your resort options (3) · Half board: Breakfast and dinner every day. Lunch and drinks are extra. · Full board: All three meals, with soft drinks at meals. Alcohol is extra. · All inclusive: All meals, snacks and house drinks all day, alcohol included. · Seaplane · Speedboat · YOUR ROOMS · Beach Villa (Sunset view) · Water Villa (No sunset view, Private pool) · 2N · Change rooms</td></tr>
       <tr><td>Similar resorts</td><td class="quote">Similar resorts · View all · Starting from</td></tr>
-      <tr><td>Room split</td><td class="quote">Your room split · On your trip · Other ways to stay · Select room split · Top picks · Make your own combination · Pick the rooms and the nights in each</td></tr>
+      <tr><td>Room split</td><td class="quote">Your room split · On your trip · Other ways to stay · Make your own combination · Pick the rooms and the nights in each</td></tr>
       <tr><td>Your combination</td><td class="quote">Make your own combination · Select number of nights · Select · None · Only 1 night left for this room. · Every night already has a room. Take a night off another room first. · 2 of 4 nights chosen · Fetch price · Fetching price… · Select · Your combination</td></tr>
       <tr><td>After a rebuild</td><td class="quote">V3 is ready with live prices, and 1 more resort to compare</td></tr>
       <tr><td>Remove</td><td class="quote">Remove Centara Mirage Lagoon Maldives? It comes off this plan when you save. Earlier versions keep it, and you can add it back any time. · Remove resort · Go back</td></tr>
@@ -473,8 +500,8 @@
       <tr><td><code>mv_customise_picked</code></td><td>A row in Customise</td><td>deal_id, choice (dates, rooms, add)</td></tr>
       <tr><td><code>mv_trip_edited</code></td><td>Build my trip from Customise (rebuild)</td><td>deal_id, changed (dates, nights), options_added</td></tr>
       <tr><td><code>mv_resort_removed</code></td><td>Remove resort confirmed</td><td>deal_id, resort_id, options_left</td></tr>
-      <tr><td><code>mv_add_resort_opened</code></td><td>Add another resort</td><td>deal_id, options</td></tr>
-      <tr><td><code>mv_add_resort_sorted</code> / <code>_filtered</code></td><td>Sort or filter on Add a resort</td><td>sort, filters</td></tr>
+      <tr><td><code>mv_add_resort_opened</code></td><td>The Add resort list opens</td><td>deal_id, options, from (customise, view_all, last_resort)</td></tr>
+      <tr><td><code>mv_add_resort_sorted</code> / <code>_filtered</code></td><td>Sort or filter on Add resort</td><td>sort, filters</td></tr>
       <tr><td><code>mv_resort_opened</code></td><td>A resort page opens</td><td>resort_id, from (option, view_details, add)</td></tr>
       <tr><td><code>mv_combo_opened</code></td><td>Make your own combination</td><td>resort_id, on_trip</td></tr>
       <tr><td><code>mv_combo_nights_set</code></td><td>A nights dropdown changes</td><td>resort_id, room_id, nights, rejected (too many)</td></tr>
@@ -482,7 +509,7 @@
       <tr><td><code>mv_split_selected</code></td><td>A split is picked</td><td>resort_id, split, priced</td></tr>
       <tr><td><code>mv_split_changed</code></td><td>Change room split confirmed</td><td>resort_id, from, to, price_delta</td></tr>
       <tr><td><code>mv_price_requested</code></td><td>Request price</td><td>resort_id, split</td></tr>
-      <tr><td><code>mv_resort_added</code></td><td>Add to plan</td><td>resort_id, split, priced</td></tr>
+      <tr><td><code>mv_resort_added</code></td><td>Add resort on the resort page</td><td>resort_id, split, priced</td></tr>
       <tr><td><code>mv_flights_set</code></td><td>Flights added, changed or removed</td><td>city, airline</td></tr>
       <tr><td><code>mv_change_undone</code> / <code>mv_changes_discarded</code></td><td>Undo or Discard all</td><td>change</td></tr>
       <tr><td><code>mv_itinerary_saved</code></td><td>Save Itinerary completes</td><td>deal_id, version, options, from_price</td></tr>
@@ -496,7 +523,7 @@
       <li>When the customer has removed resorts on purpose, should a rebuild still top the plan back up to three?</li>
       <li>Is four the right limit on resort options?</li>
       <li>Customise has no Travellers row: changing adults, children or ages on an existing trip is not possible from the trip. Should it be?</li>
-      <li>When a trip has children, should adults-only resorts be left out of the options and of Add a resort?</li>
+      <li>When a trip has children, adults-only resorts are now left out of the options and of Add resort. Please confirm.</li>
       <li>Should a nights note below 3 or above 6 block Build my trip, rather than only recommend?</li>
       <li>The My Plans card says "quotes"; the trip says "resort options". Should both use one word?</li>
       <li>Is 2 hours the right promise for a requested price?</li>
@@ -511,7 +538,7 @@
   document.querySelectorAll("[data-shots]").forEach((row) => {
     row.innerHTML = row.dataset.shots.split("|").map((x) => {
       const [file, name, step] = x.split(":");
-      return `<figure class="shot"><img src="maldives-shots/${file}.jpg?v=2" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="/maldives-prototype?step=${step}">Open in prototype</a></figcaption></figure>`;
+      return `<figure class="shot"><img src="maldives-shots/${file}.jpg?v=3" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="/maldives-prototype?step=${step}">Open in prototype</a></figcaption></figure>`;
     }).join("");
   });
   document.getElementById("proto-url").textContent = location.origin + "/maldives-prototype";

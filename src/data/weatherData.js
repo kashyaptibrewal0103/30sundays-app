@@ -1,3 +1,5 @@
+import { JPSG_WEATHER } from "./japanSingapore";
+
 // Indicative monthly weather by destination, Jan..Dec.
 // high = typical daytime high (°C), low = typical overnight low (°C),
 // rain = average rainfall (mm). Climate averages, good enough to guide when to
@@ -11,6 +13,7 @@ export const weatherData = {
   Mauritius:     { high: [30, 30, 30, 29, 27, 25, 24, 24, 25, 27, 28, 29], low: [22, 22, 22, 21, 19, 18, 17, 17, 17, 18, 20, 21], rain: [215, 220, 180, 110, 95, 75, 65, 55, 45, 40, 70, 145] },
   "New Zealand": { high: [23, 23, 21, 18, 15, 12, 11, 13, 15, 17, 19, 21], low: [15, 15, 14, 11, 9, 7, 6, 7, 9, 10, 12, 14], rain: [75, 65, 85, 95, 115, 135, 145, 120, 95, 105, 90, 85] },
   "Sri Lanka":   { high: [31, 31, 32, 32, 31, 30, 30, 30, 30, 30, 30, 30], low: [22, 23, 24, 25, 26, 26, 25, 25, 25, 24, 23, 22], rain: [60, 70, 110, 230, 340, 210, 130, 110, 160, 350, 320, 175] },
+  ...JPSG_WEATHER,
 };
 
 // Kept for the callers that still read a daytime high off `temp`.

@@ -1,4 +1,5 @@
 import { getResortById } from "./resortData";
+import { roomsOfOneType, roomsFor, isGroup, infantsIn, guestsLabel, roomsLabel, listOf } from "./rooms";
 
 // ─── Maldives, planned like every other trip ───
 //
@@ -65,6 +66,12 @@ const BASE_EXCLUSIONS = ["Flights, unless you add them", "Spa treatments and exc
 // before GST. Transfers are per person, return. A room with minNights cannot
 // be booked for fewer nights than that, so a split that gives it less goes to
 // the consultant to price.
+//
+// `sleeps` is the most adults in a room; one that takes three also takes a
+// fourth guest who is a child, unless `maxGuests` says otherwise. `left` is how
+// many are free on the dates (plenty, when it is not there). A `family` room is
+// only offered to a group the other rooms cannot hold in the rooms they asked
+// for, and its rate covers four adults (`ratedFor`). `minAge` is an adults-only resort. All sample data.
 export const MV_RESORTS = [
   {
     id: "oblu-ailafushi", name: "OBLU Xperience Ailafushi", stars: 4, atoll: "North Malé Atoll",
@@ -111,7 +118,8 @@ export const MV_RESORTS = [
     ],
     rooms: [
       { id: "beachfront", name: "Beachfront Room with Open-air Bath", sunset: true, short: "On the sand, with a bath in a walled garden.", size: 58, sleeps: 3, view: "Beach view", perNight: 41000, images: [IMG(200), IMG(53)], amenities: ["King bed", "Open-air bathtub", "Garden", "Minibar", "Coffee machine"] },
-      { id: "overwater", name: "Overwater Sunrise Villa with Jacuzzi", sunset: false, short: "Over the lagoon, with a jacuzzi on the deck.", size: 74, sleeps: 3, view: "Sunrise view", perNight: 62000, minNights: 2, images: [IMG(35), IMG(31)], amenities: ["King bed", "Deck jacuzzi", "Sea ladder", "Sun loungers", "Bathtub"] },
+      { id: "overwater", name: "Overwater Sunrise Villa with Jacuzzi", left: 3, sunset: false, short: "Over the lagoon, with a jacuzzi on the deck.", size: 74, sleeps: 3, view: "Sunrise view", perNight: 62000, minNights: 2, images: [IMG(35), IMG(31)], amenities: ["King bed", "Deck jacuzzi", "Sea ladder", "Sun loungers", "Bathtub"] },
+      { id: "family", name: "Family Beachfront Suite", family: true, sunset: true, short: "Two bedrooms on the sand, with one living room.", size: 112, sleeps: 4, maxGuests: 6, ratedFor: 4, left: 3, view: "Beach view", perNight: 79000, images: [IMG(53), IMG(25)], amenities: ["Two bedrooms", "Living area", "Open-air bathtub", "Minibar"] },
     ],
   },
   {
@@ -139,7 +147,7 @@ export const MV_RESORTS = [
     ],
   },
   {
-    id: "anantara-veli", name: "Anantara Veli", stars: 5, atoll: "South Malé Atoll",
+    id: "anantara-veli", name: "Anantara Veli", stars: 5, minAge: 16, atoll: "South Malé Atoll",
     transfer: { ...TRANSFER.speedboat(30), perPerson: 10000 }, meal: "hb",
     meals: [{ id: "hb", delta: 0 }, { id: "fb", delta: 3500 }, { id: "ai", delta: 9000 }],
     google: 4.6, gCount: 1530, booking: 9.1, bCount: 870,
@@ -158,7 +166,7 @@ export const MV_RESORTS = [
     ],
     rooms: [
       { id: "deluxe", name: "Deluxe Overwater Bungalow", sunset: false, short: "Over the lagoon, with a deck and a sea ladder.", size: 58, sleeps: 2, view: "Lagoon view", perNight: 41000, images: [IMG(34), IMG(32)], amenities: ["King bed", "Sea ladder", "Bathtub", "Sun deck"] },
-      { id: "pool", name: "Overwater Pool Bungalow", sunset: true, short: "The same, with a plunge pool on the deck.", size: 69, sleeps: 2, view: "Ocean view", perNight: 50500, minNights: 2, images: [IMG(134), IMG(36)], amenities: ["King bed", "Plunge pool", "Sea ladder", "Bathtub"] },
+      { id: "pool", name: "Overwater Pool Bungalow", left: 3, sunset: true, short: "The same, with a plunge pool on the deck.", size: 69, sleeps: 2, view: "Ocean view", perNight: 50500, minNights: 2, images: [IMG(134), IMG(36)], amenities: ["King bed", "Plunge pool", "Sea ladder", "Bathtub"] },
     ],
   },
   {
@@ -182,6 +190,7 @@ export const MV_RESORTS = [
     rooms: [
       { id: "beach", name: "Beach Suite", sunset: true, short: "A large suite opening straight onto the sand.", size: 84, sleeps: 3, view: "Beach view", perNight: 43000, images: [IMG(50), IMG(13)], amenities: ["King bed", "Living area", "Outdoor shower", "Bathtub"] },
       { id: "water", name: "Overwater Suite", sunset: true, short: "Over the lagoon, with a big sun deck.", size: 90, sleeps: 3, view: "Ocean view", perNight: 57000, minNights: 2, images: [IMG(224), IMG(47)], amenities: ["King bed", "Sea ladder", "Sun deck", "Bathtub"] },
+      { id: "family", name: "Two Bedroom Beach Suite", family: true, sunset: true, short: "Two bedrooms and a living room, on the beach.", size: 140, sleeps: 4, maxGuests: 6, ratedFor: 4, left: 2, view: "Beach view", perNight: 82000, images: [IMG(28), IMG(50)], amenities: ["Two bedrooms", "Living area", "Outdoor shower", "Bathtub"] },
     ],
   },
   {
@@ -205,6 +214,7 @@ export const MV_RESORTS = [
     rooms: [
       { id: "earth", name: "Earth Villa with Pool", sunset: false, short: "On the beach, with a pool in the garden.", size: 120, sleeps: 3, view: "Beach view", perNight: 57000, images: [IMG(53), IMG(200)], amenities: ["King bed", "Private pool", "Garden", "Outdoor shower"] },
       { id: "wind", name: "Wind Villa with Pool", sunset: true, short: "Over the water, with a pool on the deck.", size: 135, sleeps: 3, view: "Ocean view", perNight: 76000, minNights: 2, images: [IMG(134), IMG(35)], amenities: ["King bed", "Private pool", "Sea ladder", "Bathtub"] },
+      { id: "family", name: "Earth Family Villa with Pool", family: true, sunset: false, short: "Two bedrooms on the beach, sharing a pool.", size: 205, sleeps: 4, maxGuests: 6, ratedFor: 4, left: 2, view: "Beach view", perNight: 109000, images: [IMG(200), IMG(53)], amenities: ["Two bedrooms", "Private pool", "Garden", "Outdoor shower"] },
     ],
   },
   {
@@ -228,7 +238,7 @@ export const MV_RESORTS = [
     rooms: [
       { id: "beachpool", name: "Beach Villa with Pool", sunset: true, short: "A private villa in the jungle, opening onto the beach.", size: 240, sleeps: 3, view: "Beach view", perNight: 88000, images: [IMG(15), IMG(200)], amenities: ["King bed", "Private pool", "Bicycle", "Outdoor bath"] },
       { id: "water", name: "Water Retreat", sunset: true, short: "Over the lagoon, with a water slide off the deck.", size: 210, sleeps: 3, view: "Lagoon view", perNight: 104000, minNights: 2, images: [IMG(343), IMG(12)], amenities: ["King bed", "Water slide", "Private pool", "Sun deck"] },
-      { id: "jungle", name: "Jungle Reserve", sunset: false, short: "Deep in the trees, two floors and a pool.", size: 360, sleeps: 4, view: "Jungle view", perNight: 116000, minNights: 2, images: [IMG(16), IMG(23)], amenities: ["King bed", "Private pool", "Two floors", "Butler"] },
+      { id: "jungle", name: "Jungle Reserve", left: 2, sunset: false, short: "Deep in the trees, two floors and a pool.", size: 360, sleeps: 4, view: "Jungle view", perNight: 116000, minNights: 2, images: [IMG(16), IMG(23)], amenities: ["King bed", "Private pool", "Two floors", "Butler"] },
     ],
   },
   {
@@ -252,6 +262,7 @@ export const MV_RESORTS = [
     rooms: [
       { id: "garden", name: "Garden Villa with Pool", sunset: false, short: "Among the trees, a minute from the beach.", size: 155, sleeps: 3, view: "Garden view", perNight: 118000, images: [IMG(21), IMG(13)], amenities: ["King bed", "Private pool", "Butler", "Outdoor shower"] },
       { id: "overwater", name: "Overwater Villa with Pool", sunset: true, short: "Over the lagoon, with a pool and a sea ladder.", size: 155, sleeps: 3, view: "Ocean view", perNight: 152000, minNights: 2, images: [IMG(47), IMG(134)], amenities: ["King bed", "Private pool", "Butler", "Sea ladder"] },
+      { id: "family", name: "Two Bedroom Garden Villa with Pool", family: true, sunset: false, short: "Two bedrooms among the trees, with a pool.", size: 290, sleeps: 4, maxGuests: 6, ratedFor: 4, left: 2, view: "Garden view", perNight: 224000, images: [IMG(13), IMG(21)], amenities: ["Two bedrooms", "Private pool", "Butler", "Outdoor shower"] },
     ],
   },
 ];
@@ -276,14 +287,90 @@ export const splitNights = (split) => Object.values(split || {}).reduce((s, n) =
 export const splitRooms = (r, split) => (r?.rooms || []).filter((rm) => (split?.[rm.id] || 0) > 0).map((rm) => ({ room: rm, nights: split[rm.id] }));
 export const splitLabel = (r, split) => splitRooms(r, split).map(({ room, nights }) => `${nights}N ${room.name}`).join(" + ");
 
+// ─── The group ───
+//
+// A trip holds adults, children with ages, and the rooms they asked for. The
+// rooms screens elsewhere read that as a party.
+export const mvParty = (m) => ({ adults: m?.adults || 2, kids: m?.children || 0, ages: m?.childAges || [], rooms: m?.rooms || null });
+// What every price and every split needs to know about the trip.
+export const mvCtx = (mv) => ({ nights: mv?.nights || 4, adults: mv?.adults || 2, children: mv?.children || 0, childAges: mv?.childAges || [], rooms: mv?.rooms || null, start: mv?.start });
+export const mvGroup = (ctx) => isGroup(mvParty(ctx));
+export const mvWho = (ctx) => guestsLabel(mvParty(ctx));
+export const mvWanted = (ctx) => roomsFor(mvParty(ctx));
+
+// An adults-only resort is not offered to a trip with a child too young for it.
+// An age nobody gave counts as too young.
+export const mvAllows = (r, ctx) => !r.minAge || !(ctx.children > 0)
+  || Array.from({ length: ctx.children }, (_, i) => ctx.childAges?.[i]).every((a) => a != null && a >= r.minAge);
+
+// "Beach Villas", "Overwater Villas with Pool".
+export const roomNames = (name, n) => {
+  if (n < 2) return name;
+  const [head, ...rest] = name.split(" with ");
+  return [/s$/i.test(head) ? head : `${head}s`, ...rest].join(" with ");
+};
+
+// How many of this room the group takes, and who is in each.
+export const roomStay = (room, ctx) => roomsOfOneType({
+  ...room, maxAdults: room.sleeps, maxGuests: room.maxGuests ?? (room.sleeps > 2 ? room.sleeps + 1 : room.sleeps), pricePerNight: room.perNight,
+}, mvParty(ctx));
+
+// The rooms this group can be offered at a resort.
+export function roomsOffered(r, ctx) {
+  const usual = r.rooms.filter((rm) => !rm.family);
+  if (!mvGroup(ctx) || usual.some((rm) => { const s = roomStay(rm, ctx); return s?.fits && !s.short; })) return usual;
+  return r.rooms;
+}
+
+// Each part of a stay: the room, its nights, and how many of it for the group.
+export const legsOf = (r, split, ctx) => splitRooms(r, split).map((x) => ({ ...x, stay: roomStay(x.room, ctx) }));
+// The most rooms any part of the stay needs beyond what they asked for.
+const extraRooms = (r, split, ctx) => Math.max(0, ...legsOf(r, split, ctx).map(({ stay }) => (stay ? stay.count - stay.wanted : 9)));
+export const splitFits = (r, split, ctx) => extraRooms(r, split, ctx) === 0;
+export const resortFits = (r, ctx) => allSplits(r, ctx.nights, ctx).some((sp) => splitFits(r, sp, ctx));
+export const anyResortFits = (ctx) => MV_RESORTS.some((r) => mvAllows(r, ctx) && resortFits(r, ctx));
+
+// "2 rooms", or "1 room, then 2 rooms" when the parts of the stay differ.
+export const roomsCount = (r, split, ctx) => {
+  const counts = legsOf(r, split, ctx).map((l) => l.stay?.count || 1);
+  return new Set(counts).size === 1 ? roomsLabel(counts[0]) : counts.map(roomsLabel).join(", then ");
+};
+// The rooms of a stay in words. A couple keeps the short form they always had.
+export const stayLabel = (r, split, ctx) => (mvGroup(ctx)
+  ? legsOf(r, split, ctx).map(({ room, nights, stay }) => `${stay?.count || 1} ${roomNames(room.name, stay?.count || 1)} (${nights}N)`).join(" + ")
+  : splitLabel(r, split));
+
+// Said when the rooms are not what they asked for. Null when they are, and on
+// a trip where nobody was asked for a number.
+export function mvRoomsNote(r, split, ctx) {
+  if (!ctx.rooms || !split) return null;
+  const legs = legsOf(r, split, ctx);
+  const over = legs.filter((l) => l.stay && !l.stay.fits);
+  if (!over.length) return null;
+  const cant = `can't fit ${mvWho(ctx)} in ${roomsLabel(mvWanted(ctx))}, so you get`;
+  const count = roomsCount(r, split, ctx);
+  if (!anyResortFits(ctx)) return `No resort fits ${mvWho(ctx)} in ${roomsLabel(mvWanted(ctx))}, so you get ${count}.`;
+  if (!resortFits(r, ctx)) return `This resort ${cant} ${count}.`;
+  const names = `The ${listOf(over.map((l) => l.room.name))}`;
+  return over.length < legs.length ? `${names} ${cant} ${roomsLabel(over[0].stay.count)} for those nights.` : `${names} ${cant} ${count}.`;
+}
+
 // Can the resort price this split straight away?
-export function splitStatus(r, split) {
+export function splitStatus(r, split, ctx = null) {
   const used = splitRooms(r, split);
   if (used.length === 0) return { priced: false, reason: "Pick at least one room" };
+  const full = ctx && used.map(({ room }) => roomShort(room, ctx)).find(Boolean);
+  if (full) return { priced: false, unavailable: true, reason: full };
   if (used.length > 2) return { priced: false, reason: "Three rooms in one stay is priced by the resort on request" };
   const short = used.find(({ room, nights }) => room.minNights && nights < room.minNights);
   if (short) return { priced: false, reason: `${short.room.name} needs at least ${short.room.minNights} nights, so the resort prices this on request` };
   return { priced: true };
+}
+// Why a room cannot be given to this group at all, or null when it can.
+export function roomShort(room, ctx) {
+  const stay = roomStay(room, ctx);
+  if (!stay) return "This room can't fit your group.";
+  return stay.short ? `Only ${room.left} left on your dates. Your group needs ${stay.count}.` : null;
 }
 
 // Every way of sharing the nights between two rooms (and each room alone):
@@ -302,17 +389,18 @@ export function pairSplits(r, nights, aId, bId) {
 // Every way to stay at a resort for these nights: each room on its own, every
 // two rooms with the nights shared between them, and, where a resort has three
 // room types, all three in one stay.
-export function allSplits(r, nights) {
+export function allSplits(r, nights, ctx) {
+  const rooms = roomsOffered(r, ctx).filter((rm) => !roomShort(rm, ctx));
   const out = []; const seen = new Set();
   const push = (sp) => { const k = splitKey(sp); if (!seen.has(k)) { seen.add(k); out.push(sp); } };
-  r.rooms.forEach((rm) => push({ [rm.id]: nights }));
-  r.rooms.forEach((a, i) => r.rooms.slice(i + 1).forEach((b) => {
+  rooms.forEach((rm) => push({ [rm.id]: nights }));
+  rooms.forEach((a, i) => rooms.slice(i + 1).forEach((b) => {
     for (let n = nights - 1; n >= 1; n -= 1) push({ [a.id]: n, [b.id]: nights - n });
   }));
   // Every room type in one stay, each for at least a night. Resorts price
   // these on request.
-  if (r.rooms.length >= 3) {
-    const [a, b, c] = r.rooms;
+  if (rooms.length >= 3) {
+    const [a, b, c] = rooms;
     for (let x = nights - 2; x >= 1; x -= 1) {
       for (let y = nights - x - 1; y >= 1; y -= 1) push({ [a.id]: x, [b.id]: y, [c.id]: nights - x - y });
     }
@@ -329,14 +417,32 @@ export function defaultSplit(r, nights) {
   return { [a.id]: nights - second, [b.id]: second };
 }
 
+// How close a split is to the way most couples stay: the opening split first,
+// then two rooms with the nights shared most evenly, then a room on its own.
+export const splitScore = (r, nights, split) => {
+  const n = Object.values(split);
+  return (splitKey(split) === splitKey(defaultSplit(r, nights)) ? -100 : 0) + (n.length === 2 ? Math.abs(n[0] - n[1]) : n.length === 1 ? 20 : 50);
+};
+// The ways to stay the resort prices straight away, the ones in the rooms they
+// asked for first, then the fewest extra rooms, then the usual order.
+export function rankedSplits(r, ctx) {
+  return allSplits(r, ctx.nights, ctx).filter((sp) => splitStatus(r, sp, ctx).priced)
+    .map((split) => ({ split, extra: extraRooms(r, split, ctx), score: splitScore(r, ctx.nights, split) }))
+    .sort((a, b) => a.extra - b.extra || a.score - b.score);
+}
+// The split a resort starts on for this group. For a couple, the opening split.
+export const groupSplit = (r, ctx) => rankedSplits(r, ctx)[0]?.split || defaultSplit(r, ctx.nights);
+
 // The cheapest way to stay that the resort prices straight away: the
 // "Starting from" on a resort card, and the split chosen for you when you
-// open a resort to add it.
+// open a resort to add it. A way in the rooms they asked for comes before a
+// cheaper one that needs more.
 export function cheapestSplit(r, ctx, meal = r?.meal) {
   let best = null;
-  for (const split of allSplits(r, ctx.nights)) {
+  for (const { split, extra } of rankedSplits(r, ctx)) {
+    if (best && extra > best.extra) break;
     const p = priceOption({ resortId: r.id, split, meal }, ctx);
-    if (p?.priced && (!best || p.total < best.p.total)) best = { split, p };
+    if (!best || p.total < best.p.total) best = { split, p, extra };
   }
   return best || { split: defaultSplit(r, ctx.nights), p: priceOption({ resortId: r.id, split: defaultSplit(r, ctx.nights), meal }, ctx) };
 }
@@ -388,16 +494,26 @@ export const GST_RATE = 0.05;
 export function priceOption(opt, ctx) {
   const r = mvResort(opt.resortId);
   if (!r) return null;
-  const { nights, adults = 2, children = 0, start } = ctx;
-  const people = adults + children;
-  const occ = 1 + 0.35 * Math.max(0, adults - 2) + 0.15 * children;
+  const { nights, children = 0, start } = ctx;
+  // Children under 2 share a bed and are free of rooms, meals and transfers.
+  const kids = children - infantsIn(mvParty(ctx));
+  const people = (ctx.adults || 2) + kids;
   const season = seasonFactor(start);
   const factor = opt.factor || 1;
-  const status = splitStatus(r, opt.split);
-  const roomLines = splitRooms(r, opt.split).map(({ room, nights: n }) => ({
-    label: `${n}N ${room.name}`, amount: Math.round(room.perNight * n * occ * season * factor),
-  }));
-  const rooms = roomLines.reduce((s, l) => s + l.amount, 0);
+  const status = splitStatus(r, opt.split, ctx);
+  // Each part of the stay, room by room: the rate is for two adults, more for
+  // a third adult or a child in that room.
+  let childRooms = 0;
+  const roomLines = legsOf(r, opt.split, ctx).map(({ room, nights: n, stay }) => {
+    const base = room.perNight * n * season * factor;
+    const list = (stay?.rooms || []).map((x) => {
+      childRooms += base * 0.15 * x.kids;
+      return { ...x, amount: Math.round(base * (1 + 0.35 * Math.max(0, x.adults - (room.ratedFor || 2)) + 0.15 * x.kids)) };
+    });
+    return { room, nights: n, count: list.length, rooms: list, label: `${n}N ${room.name}`, amount: list.reduce((t, x) => t + x.amount, 0) };
+  });
+  childRooms = Math.round(childRooms);
+  const rooms = roomLines.reduce((t, l) => t + l.amount, 0);
   const plan = r.meals.find((m) => m.id === (opt.meal || r.meal)) || r.meals[0];
   const meal = Math.round(plan.delta * people * nights * season * factor);
   const transfers = Math.round(r.transfer.perPerson * people * factor);
@@ -406,15 +522,12 @@ export function priceOption(opt, ctx) {
   const total = rooms + meal + transfers + green + gst;
   // What the children add, out of rooms, meals and transfers, so the cost
   // breakdown can show it as its own row.
-  const child = children > 0
-    ? Math.round(rooms * (0.15 * children) / occ) + Math.round(plan.delta * children * nights * season * factor) + Math.round(r.transfer.perPerson * children * factor)
-    : 0;
+  const childMeal = Math.round(plan.delta * kids * nights * season * factor);
+  const childTransfers = Math.round(r.transfer.perPerson * kids * factor);
   return {
     resort: r, priced: status.priced && !opt.requested, reason: status.reason, requested: !!opt.requested,
-    roomLines, rooms, meal, mealName: MEALS[plan.id], transfers, green, gst, total, child,
-    childRooms: children > 0 ? Math.round(rooms * (0.15 * children) / occ) : 0,
-    childMeal: children > 0 ? Math.round(plan.delta * children * nights * season * factor) : 0,
-    childTransfers: children > 0 ? Math.round(r.transfer.perPerson * children * factor) : 0,
+    roomLines, rooms, meal, mealName: MEALS[plan.id], transfers, green, gst, total,
+    child: childRooms + childMeal + childTransfers, childRooms, childMeal, childTransfers,
   };
 }
 
@@ -468,7 +581,7 @@ export const flightsTotal = (sel, people, factor = 1) => {
 // card says "Starting from"; with one option, it is simply the price.
 export function planNumbers(mv) {
   const people = (mv.adults || 2) + (mv.children || 0);
-  const ctx = { nights: mv.nights, adults: mv.adults, children: mv.children, start: mv.start };
+  const ctx = mvCtx(mv);
   const flights = flightsTotal(mv.flights, people, mv.flightsFactor || 1);
   const options = (mv.options || []).map((o, i) => {
     const p = priceOption(o, ctx);
@@ -529,28 +642,45 @@ const optionOf = (resortId, nights, extra = {}) => {
 const STARTER_ORDER = ["oblu-ailafushi", "centara-mirage", "anantara-veli", "cocogiri", "centara-grand", "ozen-life-maadhoo", "st-regis", "soneva-fushi"];
 export const OPTIONS_TARGET = 3;
 
-export function starterOptions(nights) {
-  return STARTER_ORDER.slice(0, OPTIONS_TARGET).map((id) => optionOf(id, nights));
+// For a group, the resorts that can do it in the rooms they asked for come
+// before the ones that need more. Adults-only resorts are left out when there
+// are children.
+const starterIds = (ctx) => {
+  const ids = STARTER_ORDER.filter((id) => mvAllows(mvResort(id), ctx));
+  const extra = new Map(ids.map((id) => [id, rankedSplits(mvResort(id), ctx)[0]?.extra ?? 99]));
+  return ids.sort((a, b) => extra.get(a) - extra.get(b));
+};
+const groupOption = (id, ctx) => optionOf(id, ctx.nights, { split: groupSplit(mvResort(id), ctx) });
+
+export function starterOptions(ctx) {
+  return starterIds(ctx).slice(0, OPTIONS_TARGET).map((id) => groupOption(id, ctx));
 }
 
 // Rebuilt for new dates, nights or travellers: the resorts already chosen
 // stay, with their rooms re-split for the nights, and if there are fewer than
-// three, resorts are added to make three. Returns the options and how many
-// were added.
-export function rebuildOptions(options, oldNights, nights) {
-  const kept = options.map((o) => {
+// three, resorts are added to make three. A split the group no longer fits is
+// worked out again, and an adults-only resort comes off when there are now
+// children. Returns the options, how many were added, and the names that came
+// off. `from` and `to` are the trip before and after.
+export function rebuildOptions(options, from, to) {
+  const ctx = mvCtx(to);
+  const sameGroup = JSON.stringify(mvParty(from)) === JSON.stringify(mvParty(to));
+  const gone = options.filter((o) => !mvAllows(mvResort(o.resortId), ctx));
+  const kept = options.filter((o) => !gone.includes(o)).map((o) => {
     const r = mvResort(o.resortId);
-    const split = oldNights === nights ? o.split : rescaleSplit(r, o.split, nights);
-    return { ...o, split, requested: !splitStatus(r, split).priced };
+    let split = from.nights === to.nights ? o.split : rescaleSplit(r, o.split, to.nights);
+    if (splitStatus(r, split, ctx).unavailable || (!sameGroup && !splitFits(r, split, ctx))) split = groupSplit(r, ctx);
+    return { ...o, split, requested: !splitStatus(r, split, ctx).priced };
   });
   const have = new Set(kept.map((o) => o.resortId));
-  const added = STARTER_ORDER.filter((id) => !have.has(id)).slice(0, Math.max(0, OPTIONS_TARGET - kept.length)).map((id) => optionOf(id, nights));
-  return { options: [...kept, ...added], added: added.length };
+  const added = starterIds(ctx).filter((id) => !have.has(id)).slice(0, Math.max(0, OPTIONS_TARGET - kept.length)).map((id) => groupOption(id, ctx));
+  return { options: [...kept, ...added], added: added.length, removed: gone.map((o) => mvResort(o.resortId).name) };
 }
 
-export function newMaldivesDeal({ id = `mv_${Date.now()}`, name, adults, children, childAges = [], start, nights }) {
+export function newMaldivesDeal({ id = `mv_${Date.now()}`, name, adults, children, childAges = [], rooms = 1, start, nights }) {
   const now = Date.now();
-  const mv = { start, nights, adults, children, childAges, options: starterOptions(nights), flights: null };
+  const trip = { start, nights, adults, children, childAges, rooms };
+  const mv = { ...trip, options: starterOptions(mvCtx(trip)), flights: null };
   return {
     id, kind: "maldives", status: "active", dest: "Maldives", title: "Maldives", img: mvHero(mvResort("oblu-ailafushi")),
     itineraryId: 16, customItinerary: null, createdAt: now, traveller: { name },
@@ -590,7 +720,7 @@ export function mvDemoDeals() {
     ]),
     // One version, several quotes.
     plan("demo_mv_onev", 2, [
-      { ago: 2, mv: mv(startIn(60), 4, ["anantara-veli", "ozen-life-maadhoo", "centara-grand"], { adults: 2, children: 1 }) },
+      { ago: 2, mv: mv(startIn(60), 4, ["centara-mirage", "ozen-life-maadhoo", "centara-grand"], { adults: 2, children: 1, childAges: [6], rooms: 1 }) },
     ]),
     // Several versions, one quote in the latest.
     plan("demo_mv_kept", 9, [
@@ -612,6 +742,7 @@ export function changeItems(base, draft) {
   const out = [];
   const name = (id) => mvResort(id)?.name;
   const who = (m) => `${m.adults} adult${m.adults === 1 ? "" : "s"}${m.children ? `, ${m.children} child${m.children === 1 ? "" : "ren"}` : ""}`;
+  const ctx = mvCtx(draft);
   if (base.start !== draft.start) out.push({ key: "start", title: "Travel dates", detail: `${dayMonth(base.start)} to ${dayMonth(draft.start)}`, undo: (m) => ({ ...m, start: base.start }) });
   if (base.nights !== draft.nights) out.push({ key: "nights", title: "Nights", detail: `${base.nights} to ${draft.nights} nights`, undoable: false });
   if (base.adults !== draft.adults || (base.children || 0) !== (draft.children || 0)) {
@@ -632,7 +763,7 @@ export function changeItems(base, draft) {
     if (splitKey(b.split) !== splitKey(o.split)) {
       const r = mvResort(o.resortId);
       out.push({
-        key: `rooms-${o.resortId}`, title: `Rooms at ${name(o.resortId)}`, detail: `${splitLabel(r, b.split)} to ${splitLabel(r, o.split)}`,
+        key: `rooms-${o.resortId}`, title: `Rooms at ${name(o.resortId)}`, detail: `${stayLabel(r, b.split, ctx)} to ${stayLabel(r, o.split, ctx)}`,
         undo: (m) => ({ ...m, options: m.options.map((x) => (x.resortId === o.resortId ? { ...x, split: b.split, meal: b.meal, requested: b.requested } : x)) }),
       });
     }

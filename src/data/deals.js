@@ -170,9 +170,38 @@ function load() {
       localStorage.setItem(KEY, JSON.stringify(deals));
     }
   } catch { /* ignore */ }
+  // Plans the travel team made for New Zealand, Japan and Singapore, added once
+  // beside whatever is already here.
+  try {
+    if (!localStorage.getItem(TEAM_KEY)) {
+      const have = new Set(deals.map((d) => d.id));
+      deals = [...teamDemoDeals().filter((d) => !have.has(d.id)), ...deals];
+      localStorage.setItem(TEAM_KEY, "1");
+      localStorage.setItem(KEY, JSON.stringify(deals));
+    }
+  } catch { /* ignore */ }
   return deals;
 }
 const MV_KEY = "30s_mv_plans_v2";
+const TEAM_KEY = "30s_team_plans_v1";
+function teamDemoDeals() {
+  const now = Date.now(), DAY = 24 * 60 * 60 * 1000;
+  return [["japan", 600, 60, 1], ["singapore", 700, 40, 2], ["new_zealand", 22, 75, 3]].map(([key, itinId, inDays, ago]) => {
+    const it = allItineraries.find((x) => x.id === itinId);
+    const pp = Number(String(it.price).replace(/[^0-9]/g, ""));
+    const title = it.route.map((r) => r.city).join(" · ");
+    return {
+      id: `demo_${key}`, status: "active", itineraryId: itinId, dest: it.dest, title, img: it.img,
+      customItinerary: null, createdAt: now - ago * DAY,
+      versions: [{
+        id: `demo_${key}_v1`, num: 1, status: "quote", parentId: null, createdBy: "consultant",
+        destination: it.dest, itineraryId: itinId, title,
+        customizations: { travelDates: { fromDate: new Date(now + inDays * DAY).toISOString(), nights: it.nights, travelers: 2 }, selectedDayOptions: {}, selectedHotels: {} },
+        indicativePrice: pp, livePrice: pp, pricedAt: now - ago * DAY, createdAt: now - ago * DAY,
+      }],
+    };
+  });
+}
 function persist(deals) {
   try { localStorage.setItem(KEY, JSON.stringify(deals)); } catch { /* ignore */ }
 }

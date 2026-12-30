@@ -30,7 +30,7 @@ export function picksFromDays(days = []) {
 // The length is no longer fixed. A copy taken for five nights instead of seven
 // shares the nights out over the same cities, which is what the itinerary
 // screen does when the dates change, so the two behave the same way.
-export function copyOf(it, { startIso, adults = 2, kids = 0, nights, swaps = [] }) {
+export function copyOf(it, { startIso, adults = 2, kids = 0, rooms = null, nights, swaps = [] }) {
   const base = (it.route?.length ? it.route : (it.days || [])).map((r) => ({ city: r.city, n: r.n }));
   const want = nights || it.nights;
   const route = want && want !== it.nights ? respread(base, want) : base;
@@ -41,7 +41,7 @@ export function copyOf(it, { startIso, adults = 2, kids = 0, nights, swaps = [] 
     picksByCity: picksFromDays(it.days),
     vibes: it._vibes || [],
     startDate: startIso,
-    party: { couples: 0, adults, kids },
+    party: { couples: 0, adults, kids, rooms },
   });
   // Where it came from, so the new screen can say so and so the same source
   // can be copied again without the two being confused for each other.

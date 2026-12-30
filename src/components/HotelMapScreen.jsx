@@ -50,7 +50,8 @@ function placeHotels(all, centre) {
 // the same mark it has in the list, and sits above the pins around it.
 const PIN_HEART = `<svg width="11" height="11" viewBox="0 0 24 24" fill="${C.p600}" stroke="${C.p600}" stroke-width="2" style="flex-shrink:0"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>`;
 
-function pricePin({ delta, selected, saved }) {
+// `price` is what the pin says when there is no hotel to compare with.
+function pricePin({ delta, price, selected, saved }) {
   const up = delta > 0;
   const flat = !delta;
   const col = flat ? C.sub : up ? "#B42318" : "#027A48";
@@ -61,7 +62,7 @@ function pricePin({ delta, selected, saved }) {
     : `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="${fg}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
          <path d="M12 ${up ? "19V5" : "5v14"}"/><path d="${up ? "m5 12 7-7 7 7" : "m19 12-7 7-7-7"}"/>
        </svg>`;
-  const label = flat ? "Same" : `₹${formatHotelPrice(Math.abs(delta))}`;
+  const label = delta === null ? `₹${formatHotelPrice(price)}` : flat ? "Same" : `₹${formatHotelPrice(Math.abs(delta))}`;
   return L.divIcon({
     className: "",
     html: `<div style="display:flex;align-items:center;gap:3px;background:${bg};border:1.5px solid ${col};
@@ -88,7 +89,8 @@ function Fit({ points }) {
 }
 
 // ─── The card a pin raises: the list card, small enough to sit over a map ───
-function MiniCard({ hotel, nights, rooms = 1, delta, onOpen }) {
+function MiniCard({ hotel, nights, stay, delta, onOpen }) {
+  const rooms = stay?.count || 1;
   const up = delta > 0;
   return (
     <div
@@ -135,7 +137,7 @@ function MiniCard({ hotel, nights, rooms = 1, delta, onOpen }) {
         <div style={{ marginTop: 6 }}>
           {delta === null ? (
             <span style={{ fontSize: 12.5, fontWeight: 700, color: C.head }}>
-              ₹{formatHotelPrice(hotel.pricePerNight * nights * rooms)}
+              ₹{formatHotelPrice(stay.pricePerNight * nights)}
             </span>
           ) : !delta ? (
             <span style={{ fontSize: 12, fontWeight: 600, color: C.sub }}>No change in price</span>
@@ -160,14 +162,15 @@ function MiniCard({ hotel, nights, rooms = 1, delta, onOpen }) {
   );
 }
 
-// `rooms` is how many rooms the party needs: every price here is for all of them.
-export default function HotelMapScreen({ hotels, allHotels, city, nights, rooms = 1, currentHotel, onOpen, onClose, isSaved }) {
+// `stayOf` gives the rooms the party gets at a hotel: every price here is for
+// all of them. `basePrice` is a night of the rooms on the trip now.
+export default function HotelMapScreen({ hotels, allHotels, city, nights, stayOf, basePrice = null, onOpen, onClose, isSaved }) {
   const [sel, setSel] = useState(null);
   const centre = useMemo(() => coordsFor(city) || { lat: -8.5069, lng: 115.2625 }, [city]);
   const spots = useMemo(() => placeHotels(allHotels || hotels, centre), [allHotels, hotels, centre]);
   const placed = useMemo(() => hotels.map((h) => ({ ...h, ...spots[h.id] })), [hotels, spots]);
   const points = placed.map((h) => [h.lat, h.lng]);
-  const deltaOf = (h) => (currentHotel ? (h.pricePerNight - currentHotel.pricePerNight) * nights * rooms : null);
+  const deltaOf = (h) => (basePrice !== null ? (stayOf(h).pricePerNight - basePrice) * nights : null);
 
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") (sel ? setSel(null) : onClose()); };
@@ -192,7 +195,7 @@ export default function HotelMapScreen({ hotels, allHotels, city, nights, rooms 
           <Marker
             key={h.id}
             position={[h.lat, h.lng]}
-            icon={pricePin({ delta: deltaOf(h) ?? 0, selected: sel === h.id, saved: isSaved?.(h) })}
+            icon={pricePin({ delta: deltaOf(h), price: stayOf(h).pricePerNight * nights, selected: sel === h.id, saved: isSaved?.(h) })}
             zIndexOffset={sel === h.id ? 1000 : isSaved?.(h) ? 500 : 0}
             eventHandlers={{ click: () => setSel((s) => (s === h.id ? null : h.id)) }}
           />
@@ -254,7 +257,7 @@ export default function HotelMapScreen({ hotels, allHotels, city, nights, rooms 
       )}
 
       {selected && (
-        <MiniCard hotel={selected} nights={nights} rooms={rooms} delta={deltaOf(selected)} onOpen={onOpen} />
+        <MiniCard hotel={selected} nights={nights} stay={stayOf(selected)} delta={deltaOf(selected)} onOpen={onOpen} />
       )}
     </div>
   );

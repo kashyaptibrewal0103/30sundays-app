@@ -1,3 +1,4 @@
+import { actPhoto } from "./japanSingapore";
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, createElement } from "react";
 
 // ─── One wishlist ───
@@ -45,6 +46,7 @@ const OLD_SAVES_KEY = "30s_saves_v1";
 const MEMBERS_KEY = "30s_wishlist_members_v1";
 const COPLAN_KEY = "30s_wishlist_coplan_v1";
 const MORE_KEY = "30s_wishlist_more_v5";
+const JPSG_KEY = "30s_wishlist_jpsg_v1";
 const ITIN_KEY = "30s_wishlist_itins_v1";
 const ACTS_KEY = "30s_wishlist_acts_v1";
 
@@ -162,6 +164,26 @@ function moreSeed(data) {
   return out;
 }
 
+// Japan and Singapore came later, so they have their own one-time seed and a
+// phone that already has a wishlist gets their boards too.
+function jpsgSeed(data) {
+  const out = { ...data };
+  const day = 24 * 60 * 60000;
+  const add = (dest, kind, id, meta, ago) => {
+    const k = wishKey(kind, dest, id);
+    if (!out[k]) out[k] = { ...meta, key: k, kind, dest, id, by: "you", lovedBy: ["you"], savedAt: Date.now() - ago * day };
+  };
+  const act = (dest, city, name, ago) => add(dest, "activity", `${city}::${name}`, { name, city, sub: city, img: actPhoto(name) }, ago);
+  add("Japan", "region", "Kyoto", { name: "Kyoto", city: "Kyoto" }, 2);
+  add("Japan", "region", "Tokyo", { name: "Tokyo", city: "Tokyo" }, 2.1);
+  act("Japan", "Kyoto", "Fushimi Inari gates", 2.2);
+  act("Japan", "Osaka", "Universal Studios Japan", 2.3);
+  add("Singapore", "region", "Sentosa", { name: "Sentosa", city: "Sentosa" }, 4);
+  act("Singapore", "Marina Bay", "Gardens by the Bay", 4.1);
+  act("Singapore", "Orchard", "Singapore Zoo and Night Safari", 4.2);
+  return out;
+}
+
 // Two ready-made Bali itineraries saved to the Bali board, so the board shows
 // what planning from a saved itinerary looks like. Both are real ones from the
 // itinerary list (Swing & Sanur, Cliffs & Coast).
@@ -203,6 +225,11 @@ function load() {
     if (!localStorage.getItem(MORE_KEY)) {
       data = moreSeed(data || {});
       localStorage.setItem(MORE_KEY, "1");
+      localStorage.setItem(KEY, JSON.stringify(data));
+    }
+    if (!localStorage.getItem(JPSG_KEY)) {
+      data = jpsgSeed(data || {});
+      localStorage.setItem(JPSG_KEY, "1");
       localStorage.setItem(KEY, JSON.stringify(data));
     }
     if (!localStorage.getItem(ITIN_KEY)) {

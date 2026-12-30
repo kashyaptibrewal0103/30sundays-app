@@ -1,21 +1,21 @@
+import { actPhoto, cityPhoto } from "../data/japanSingapore";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Share2, ShieldCheck, ThumbsUp, ThumbsDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, Share2, ShieldCheck, ThumbsUp, ThumbsDown } from "lucide-react";
 import { C, destData, reviews as ALL_REVIEWS, customerPhotos, couplePhotoNames } from "../data";
 import { useSaves } from "../data/saves";
 import SaveHeart from "../components/SaveHeart";
-import BookedCard from "../components/booked_lab/BookedCard";
+import TripCard, { Stars, GOLD_DK, FlightsNote } from "../components/TripCard";
 import EduMultiCarousel from "../components/home_v2/EduMultiCarousel";
 import { ActivityScreen } from "./DayDetailLab";
 import { ListSheet, ActCard } from "./RegionDetail";
-import { BOOKED_TRIPS } from "../data/bookedTrips";
 import { weatherData, monthSky } from "../data/weatherData";
 import { activitiesFor } from "../data/discoverData";
 import { buildActivityDetail } from "../data/activityData";
 import {
-  V7, V7_DESTS, AS_OF, seasonsFor, areasFor, galleryFor, tilesFor, faqFor, priceShort, isBanned, itineraryRows, tripsByArea, tripsForActs,
+  V7, V7_DESTS, AS_OF, seasonsFor, areasFor, galleryFor, tilesFor, faqFor, priceShort, isBanned, tripsByArea, tripsForActs, tripRows, underLabel, soldByTown, offbeatFor, luxuryFor, budgetFilters,
 } from "../data/destV7Data";
 import SectionNav from "../components/SectionNav";
 import { DestWishlistBand } from "../components/wishlist/WishlistEntry";
@@ -23,12 +23,13 @@ import { Sun, Compass, MapPin, Plane, Route, Star as StarIcon } from "lucide-rea
 
 // ─── The destination page, v7 ───
 //
-// The design signed off on the canvas, built for every destination. One
-// scroll, in this order: photos, the title and intro, the vibes out of the
-// plane windows, recently booked itineraries, places with their trips, best
-// time, the wishlist, then things to do, getting there, Sunday School,
-// compare, questions, and the reviews last. One fuchsia action: Plan my trip,
-// in the bar at the foot.
+// The design signed off on the canvas (v14), built for every destination.
+// One scroll, in this order: photos, the title and intro, the vibes out of
+// the plane windows, then the trip rows (most booked, recently booked, the
+// wishlist, relaxed, offbeat), Explore with its map and places, best time
+// with trips for the season, budget and luxury trips, then things to do,
+// getting there, Sunday School, compare, questions, and the reviews last.
+// One fuchsia action: Plan my trip, in the bar at the foot.
 
 const PAD = 16;
 const INK = "#181E4C";
@@ -52,7 +53,6 @@ const SKY = {
   rainy: { bg: "#E4EBFD", fg: "#1E4FA8", word: "Light rain" },
   heavy: { bg: "#EAE7FA", fg: "#4B35A8", word: "Rainy" },
 };
-const SKY_ORDER = ["sunny", "cloudy", "rainy", "heavy"];
 
 function SkyIcon({ sky, size = 13 }) {
   const c = SKY[sky]?.fg || SUB;
@@ -117,20 +117,6 @@ function rangeText(idx) {
   return runs.map(one).join(", ");
 }
 
-function seasonRows(dest) {
-  const w = weatherData[dest];
-  return ["peak", "shoulder", "off"].map((key) => {
-    const idx = [...Array(12).keys()].filter((m) => ratingOf(dest, m) === key);
-    if (!idx.length) return null;
-    const tally = {};
-    idx.forEach((m) => { const k = monthSky(dest, m); tally[k] = (tally[k] || 0) + 1; });
-    const shown = [Object.keys(tally).sort((a, b) => tally[b] - tally[a] || SKY_ORDER.indexOf(a) - SKY_ORDER.indexOf(b))[0]];
-    const lo = Math.min(...idx.map((m) => w.low[m]));
-    const hi = Math.max(...idx.map((m) => w.high[m]));
-    return { key, months: rangeText(idx), skies: shown, temp: `${lo}° / ${hi}°` };
-  }).filter(Boolean);
-}
-
 // ─── 1. Photos, dots, vibe tiles ───
 function Hero({ imgs, onBack, onGallery }) {
   const track = useRef(null);
@@ -157,7 +143,7 @@ function Hero({ imgs, onBack, onGallery }) {
         <button onClick={onBack} aria-label="Back" style={pill(12)}><ArrowLeft size={20} color="#fff" /></button>
         <div style={{ position: "absolute", top: 14, right: 12, display: "flex", gap: 8 }}>
           <button aria-label="Share" style={{ ...pill(), position: "static" }}><Share2 size={18} color="#fff" /></button>
-          <SaveHeart saved={saved} onToggle={() => setSaved((s) => !s)} size={40} style={{ background: "rgba(255,255,255,0.96)", borderRadius: "50%", boxShadow: "0 2px 8px rgba(16,24,40,0.22)" }} />
+          <SaveHeart saved={saved} onToggle={() => setSaved((s) => !s)} size={40} iconSize={20} onPhoto style={{ ...pill(), position: "static" }} />
         </div>
         {/* The dots sit low, just above the title, on a small dark pill so they read over the fade. */}
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 58, display: "flex", justifyContent: "center", pointerEvents: "none" }}>
@@ -176,7 +162,9 @@ function Hero({ imgs, onBack, onGallery }) {
 }
 const pill = (left) => ({
   position: "absolute", top: 14, left, width: 40, height: 40, borderRadius: "50%", border: "none",
-  background: "rgba(16,24,40,0.42)", display: "flex", alignItems: "center", justifyContent: "center", padding: 0, cursor: "pointer",
+  // Glass: the photo shows through, softened.
+  background: "rgba(16,24,40,0.34)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)",
+  display: "flex", alignItems: "center", justifyContent: "center", padding: 0, cursor: "pointer",
 });
 
 // ─── The photos, all at once ───
@@ -237,6 +225,8 @@ function TitleBlock({ dest, v, tiles, onGallery }) {
         <h1 style={{ margin: 0, fontSize: dest.length > 9 ? 40 : 52, lineHeight: 1.1, fontWeight: 800, color: INK, letterSpacing: "-1px" }}>{dest}</h1>
         <span style={{ fontSize: 26 }} aria-hidden="true">{destData[dest]?.flag}</span>
       </div>
+      {/* No rating until travellers of ours have been there and left one. */}
+      {v.rating && (
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginTop: 6 }}>
         <GoogleMark />
         <span style={{ fontSize: 15, fontWeight: 700, color: INK }}>{v.rating}</span>
@@ -244,6 +234,7 @@ function TitleBlock({ dest, v, tiles, onGallery }) {
         <span style={{ color: "#D5D7DA" }}>|</span>
         <span style={{ fontSize: 14, color: BODY }}>{v.reviews} reviews</span>
       </div>
+      )}
       <p style={{ margin: "10px 0 0", fontSize: 14.5, lineHeight: "22px", color: BODY, ...(more ? {} : { display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }) }}>{v.intro}</p>
       <button onClick={() => setMore((m) => !m)} style={{ marginTop: 6, alignSelf: "flex-start", padding: 0, border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13.5, fontWeight: 600, color: TEXT, textDecoration: "underline", textUnderlineOffset: 3 }}>{more ? "Read less" : "Read more"}</button>
       <Vibes dest={dest} tiles={tiles} onGallery={onGallery} />
@@ -406,42 +397,142 @@ function Vibes({ dest, tiles, onGallery }) {
   );
 }
 
-const SEASON_LINE = { peak: "#EBCDF3", shoulder: "#E9D6BC", off: "#E2DEDA" };
-function BestTime({ dest }) {
-  const rows = seasonRows(dest);
-  const [open, setOpen] = useState(rows[0]?.key);
+// ─── Itineraries by weather ───
+// A bar for each month, as tall as its rain, blue in the wet months and sand
+// in the dry ones. Tap a month for its weather, its season and the trips
+// that suit it. It opens on the current month.
+const WET_BLUE = "#7FA6E0";
+const DRY_SAND = "#E9D6A8";
+const SKY_LINE = {
+  sunny: "Dry, sunny days.",
+  cloudy: "Mostly dry, with a shower here and there.",
+  rainy: "Some rain, worth packing for.",
+  heavy: "Afternoon downpours.",
+};
+const SEASON_CHIP = {
+  peak: { name: "Peak season", bg: "#F6E6FA", dot: "#8B1FA8" },
+  shoulder: { name: "Mid-season", bg: "#F5EADB", dot: "#6B3E0A" },
+  off: { name: "Off season", bg: "#EEEDEB", dot: "#6B6764" },
+};
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const isDry = (sky) => sky === "sunny" || sky === "cloudy";
+function WeatherTrips({ dest, trips }) {
+  const w = weatherData[dest];
+  const [pick, setPick] = useState(new Date().getMonth());
+  if (!w) return null;
+  const top = Math.max(...w.rain);
+  const skies = MONTHS.map((_, m) => monthSky(dest, m));
+  const dry = rangeText(skies.map((k, m) => (isDry(k) ? m : -1)).filter((m) => m >= 0));
+  const sky = skies[pick];
+  const season = ratingOf(dest, pick);
+  const chip = SEASON_CHIP[season];
+  const cards = trips?.[season] || [];
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <Title>Best time to visit</Title>
-      <div style={{ margin: `0 ${PAD}px`, display: "flex", flexDirection: "column", gap: 8 }}>
-        {rows.map((r) => {
-          const s = SEASON[r.key];
-          const on = open === r.key;
-          return (
-            <div key={r.key} style={{ border: `1px solid ${SEASON_LINE[r.key]}`, borderRadius: 12, overflow: "hidden" }}>
-              <button onClick={() => setOpen(on ? null : r.key)} aria-expanded={on} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: 14, border: "none", background: s.tint, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-                <span style={{ width: 8, height: 8, borderRadius: "50%", background: s.color, flexShrink: 0 }} />
-                <span style={{ flex: 1, fontSize: 15, fontWeight: 700, color: TEXT }}>{s.name}</span>
-                <span style={{ fontSize: 13, fontWeight: 600, color: TEXT }}>{r.months}</span>
-                {on ? <ChevronUp size={18} color={TEXT} /> : <ChevronDown size={18} color={TEXT} />}
+    <div style={{ background: "linear-gradient(180deg, #EAF2FB 0%, #F4F8FD 100%)", padding: "20px 0 18px", display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ padding: `0 ${PAD}px`, display: "flex", flexDirection: "column", gap: 12 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <div data-tiprow style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, margin: `0 -${PAD}px`, padding: `0 ${PAD}px` }}>
+            <h2 style={H2}>Itineraries by weather</h2>
+            <InfoTip text="Trips that suit the weather of the month you pick." />
+          </div>
+          <p style={{ margin: 0, fontSize: 13, color: SUB }}>Tap your travel month to see trips that suit its weather.</p>
+        </div>
+        <div role="tablist" aria-label="Travel month" style={{ display: "flex", gap: 2, alignItems: "flex-end", paddingTop: 6 }}>
+          {w.rain.map((mm, m) => {
+            const on = m === pick;
+            const h = Math.max(12, Math.round((mm / top) * 44));
+            return (
+              <button key={m} role="tab" aria-selected={on} aria-label={MONTH_NAMES[m]} onClick={() => setPick(m)} style={{
+                flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, border: "none", cursor: "pointer", fontFamily: "inherit",
+                background: on ? INK : "transparent", borderRadius: 10, padding: on ? "6px 0 5px" : "0 0 5px", marginTop: on ? -6 : 0,
+              }}>
+                <span style={{ height: 44, display: "flex", alignItems: "flex-end" }}>
+                  <span style={{ display: "block", width: on ? 14 : 16, height: h, borderRadius: 4, background: on ? "#fff" : isDry(skies[m]) ? DRY_SAND : WET_BLUE, transition: "height 0.2s" }} />
+                </span>
+                <span style={{ fontSize: 12, fontWeight: on ? 800 : 700, color: on ? "#fff" : SUB }}>{MONTHS[m][0]}</span>
               </button>
-              {on && (
-                <div style={{ padding: "12px 14px 14px 32px", background: "#fff", display: "flex", flexDirection: "column", gap: 8 }}>
-                  <p style={{ margin: 0, fontSize: 13, color: SUB }}>{s.meaning}</p>
-                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-                    {r.skies.map((k) => (
-                      <span key={k} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "3px 8px", borderRadius: 999, background: SKY[k].bg, fontSize: 11.5, fontWeight: 600, color: SKY[k].fg }}>
-                        <SkyIcon sky={k} />{SKY[k].word}
-                      </span>
-                    ))}
-                    <span style={{ fontSize: 12.5, fontWeight: 600, color: TEXT, marginLeft: 2 }}>{r.temp}</span>
-                  </div>
-                </div>
-              )}
+            );
+          })}
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 11, color: SUB }}>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: WET_BLUE }} />Taller bar = more rain</span>
+          {dry && <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 9, height: 9, borderRadius: 2, background: DRY_SAND }} />Dry season: {dry}</span>}
+        </div>
+        <div key={pick} style={{ display: "flex", gap: 12, alignItems: "flex-start", animation: "v7in 0.25s ease-out" }}>
+          <span style={{ flexShrink: 0, width: 44, height: 44, borderRadius: 12, background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 1px 4px rgba(0,0,0,0.08)" }}><SkyIcon sky={sky} size={22} /></span>
+          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+              <p style={{ margin: 0, fontSize: 16, color: INK, whiteSpace: "nowrap" }}><b style={{ fontWeight: 800 }}>{MONTH_NAMES[pick]}</b> · {w.low[pick]}-{w.high[pick]}°C</p>
+              <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6, padding: "4px 10px", borderRadius: 999, background: chip.bg, fontSize: 12, fontWeight: 600, color: TEXT }}>
+                <span style={{ width: 7, height: 7, borderRadius: "50%", background: chip.dot }} />{chip.name}
+              </span>
             </div>
-          );
-        })}
+            <p style={{ margin: 0, fontSize: 13, lineHeight: "18px", color: TEXT }}>{SKY_LINE[sky]} {SEASON[season].meaning.charAt(0) + SEASON[season].meaning.slice(1).toLowerCase()}.</p>
+          </div>
+        </div>
       </div>
+      {cards.length > 0 && (
+        <>
+          <div key={season} className="hs" style={{ gap: 13, paddingLeft: PAD, paddingRight: PAD, alignItems: "stretch", animation: "v7in 0.35s ease-out" }}>
+            {cards.slice(0, 8).map((t) => <TripCard key={t.key} t={t} />)}
+          </div>
+          <FlightsNote />
+        </>
+      )}
+    </div>
+  );
+}
+
+// ─── Offbeat ───
+// The forest green band: towns most trips skip, from what we have sold. Tap a
+// town to bring its trip into view.
+const FOREST = "#1C3533";
+function InstaIcon() {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flexShrink: 0 }}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" fill="#fff" /></svg>;
+}
+
+function OffbeatBand({ dest, data }) {
+  return (
+    <div style={{ background: FOREST, padding: "20px 0 22px", display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ padding: `0 ${PAD}px`, display: "flex", flexDirection: "column", gap: 6 }}>
+        <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 11, fontWeight: 800, letterSpacing: "1.1px", color: "rgba(255,255,255,0.85)" }}>
+          <span style={{ background: C.p600, color: "#fff", borderRadius: 4, padding: "2px 6px" }}>NEW</span>{data.sample ? "OFF THE USUAL ROUTE" : "TRENDING ON OUR INSTAGRAM"}
+        </p>
+        <h2 style={{ margin: 0, fontFamily: "'DM Serif Display', serif", fontWeight: 400, fontSize: 30, lineHeight: "34px", color: "#fff" }}>Offbeat {dest}</h2>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: "18px", color: "rgba(255,255,255,0.72)" }}>{data.sample ? `Trips with a stop most ${dest} itineraries skip.` : `Real trips with a stop most ${dest} itineraries skip.`}</p>
+      </div>
+      <div className="hs" style={{ gap: 12, paddingLeft: PAD, paddingRight: PAD }}>
+        {data.trips.slice(0, 8).map((t) => <TripCard key={t.key} t={t} look="offbeat" />)}
+      </div>
+      <FlightsNote color="rgba(255,255,255,0.6)" />
+      {data.quote && (
+        <div style={{ padding: `2px ${PAD}px 0`, display: "flex", gap: 10 }}>
+          <InstaIcon />
+          <div>
+            <p style={{ margin: 0, fontFamily: "'DM Serif Display', serif", fontStyle: "italic", fontSize: 16, lineHeight: "21px", color: "#fff" }}>&ldquo;{data.quote.text}&rdquo;</p>
+            <p style={{ margin: "4px 0 0", fontSize: 12.5, color: "rgba(255,255,255,0.7)" }}>{data.quote.by}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Luxury Escapes ───
+// The gold band. Each card names the 5-star hotel at every stop.
+function LuxuryBand({ dest, trips }) {
+  if (!trips.length) return null;
+  return (
+    <div style={{ background: "linear-gradient(180deg, #FBF3E2 0%, #F3E2BF 100%)", padding: "20px 0 18px", display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ padding: `0 ${PAD}px`, display: "flex", flexDirection: "column", gap: 6 }}>
+        <p style={{ margin: 0, display: "flex", alignItems: "center", gap: 8, fontSize: 11, fontWeight: 800, letterSpacing: "1.1px", color: GOLD_DK }}><Stars />5-STAR HOTELS ONLY</p>
+        <h2 style={{ margin: 0, fontFamily: "'DM Serif Display', serif", fontWeight: 400, fontSize: 30, lineHeight: "34px", color: INK }}>Luxury Escapes</h2>
+        <p style={{ margin: 0, fontSize: 13, lineHeight: "18px", color: SUB }}>{["Japan", "Singapore"].includes(dest) ? "Every night in a 5-star hotel." : "Every night in a 5-star resort or private pool villa."}</p>
+      </div>
+      <div className="hs" style={{ gap: 12, paddingLeft: PAD, paddingRight: PAD, alignItems: "stretch" }}>
+        {trips.slice(0, 8).map((t) => <TripCard key={t.key} t={t} look="luxury" />)}
+      </div>
+      <FlightsNote />
     </div>
   );
 }
@@ -517,7 +608,7 @@ function useLoop(rail, n, on, { center = true, onJump } = {}) {
     return () => { el.removeEventListener("scroll", onScroll); clearTimeout(t); };
   }, [rail, n, on]);
 }
-function LedTrips({ spot, word, cards, lift = 14 }) {
+function LedTrips({ spot, word, cards, tip, lift = 14 }) {
   if (!spot || !cards.length) return null;
   return (
     <>
@@ -532,7 +623,7 @@ function LedTrips({ spot, word, cards, lift = 14 }) {
         <path d={`M${spot.l} 0 L0 ${SPOT_H} M${spot.r} 0 L${spot.w} ${SPOT_H}`} stroke={LAGOON} strokeOpacity="0.45" strokeWidth="1" vectorEffect="non-scaling-stroke" />
       </svg>
       <div style={{ background: "linear-gradient(180deg, rgba(0,126,114,0.05) 0%, rgba(0,126,114,0) 100%)", padding: "12px 0 4px" }}>
-        <TripRail title="Trips with" word={word} cards={cards} />
+        <TripRail title="Trips with" word={word} cards={cards} tip={tip} />
       </div>
     </>
   );
@@ -561,7 +652,7 @@ function ThingsToDo({ dest, gallery, onOpen }) {
   });
   // The ones that have trips come first, so the trips under the row are
   // there for as many cards as we can.
-  const tripsOf = tripsForActs(dest, gallery, acts);
+  const tripsOf = soldByTown(dest, gallery, acts.map((a) => a.city)) || tripsForActs(dest, gallery, acts);
   const order = acts.map((a, i) => i).sort((x, y) => (tripsOf[y].length > 0) - (tripsOf[x].length > 0));
   const shown = order.slice(0, 5).map((i) => acts[i]);
   const shownTrips = order.slice(0, 5).map((i) => tripsOf[i]);
@@ -600,7 +691,7 @@ function ThingsToDo({ dest, gallery, onOpen }) {
           );
         })}
       </div>
-      <div style={{ marginTop: -12 }}><LedTrips spot={spot} word={shown[k]?.name} cards={shownTrips[k] || []} /></div>
+      <div style={{ marginTop: -12 }}><LedTrips spot={spot} word={shown[k]?.name} cards={shownTrips[k] || []} tip="Trips that include the activity shown above." /></div>
       {/* The same list the city page opens: every activity, one under the
           other, each one opening its own screen. */}
       <ListSheet open={all} title={`Things to do in ${dest}`} count={acts.length} onClose={() => setAll(false)}>
@@ -618,32 +709,89 @@ function ThingsToDo({ dest, gallery, onOpen }) {
 }
 
 // ─── 6. Places to visit ───
-function FitAll({ points }) {
+function FitAll({ points, top = 0, bottom = 0 }) {
   const map = useMap();
   useEffect(() => {
     const id = setTimeout(() => {
       map.invalidateSize();
       if (points.length === 1) map.setView(points[0], 9);
-      else if (points.length > 1) map.fitBounds(points, { padding: [36, 36], animate: false });
+      else if (points.length > 1) map.fitBounds(points, { paddingTopLeft: [36, 36 + top], paddingBottomRight: [36, 36 + bottom], animate: false });
     }, 60);
     return () => clearTimeout(id);
-  }, [map, points]);
+  }, [map, points, top, bottom]);
   return null;
 }
-const dotIcon = (on, label) => L.divIcon({
-  className: "",
-  html: `<div style="display:flex;align-items:center;gap:5px;white-space:nowrap"><span style="width:${on ? 16 : 12}px;height:${on ? 16 : 12}px;border-radius:50%;background:${on ? C.p600 : INK};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>${on ? `<span style="font:700 12px Figtree,system-ui,sans-serif;color:${INK};background:#fff;padding:2px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">${label}</span>` : ""}</div>`,
-  iconSize: [12, 12], iconAnchor: [6, 6],
-});
+// A pin, and its name to the right or left of it, or no name when the name
+// would sit on another pin or name (side null). The picked place always has
+// its name, on a white pill.
+const dotIcon = (on, label, side) => {
+  const d = on ? 16 : 12;
+  const name = !side ? "" : on
+    ? `<span style="position:absolute;top:50%;${side}:calc(100% + 5px);transform:translateY(-50%);white-space:nowrap;font:700 12px Figtree,system-ui,sans-serif;color:${INK};background:#fff;padding:2px 7px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.2)">${label}</span>`
+    : `<span style="position:absolute;top:50%;${side}:calc(100% + 4px);transform:translateY(-50%);white-space:nowrap;font:600 11.5px Figtree,system-ui,sans-serif;color:${INK};text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 2px #fff">${label}</span>`;
+  return L.divIcon({
+    className: "",
+    html: `<div style="position:relative;width:${d}px;height:${d}px"><span style="position:absolute;inset:0;box-sizing:border-box;border-radius:50%;background:${on ? C.p600 : INK};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35)"></span>${name}</div>`,
+    iconSize: [d, d], iconAnchor: [d / 2, d / 2],
+  });
+};
 
-// The place in view leads (see useLead): its pin is lit on the map and the
-// trips under the row are the trips that stay there.
+// The places on the map, each named where its name has room. The base map
+// carries no names of its own, so the only names on it are the places on
+// this page. Names are placed one by one, the picked place first: to the
+// right of the pin, else to the left, else left off (the card below names it).
+function AreaPins({ areas, sel, onPick }) {
+  const map = useMap();
+  const [sides, setSides] = useState({});
+  useEffect(() => {
+    const place = () => {
+      const size = map.getSize();
+      const pts = Object.fromEntries(areas.map((a) => [a.city, map.latLngToContainerPoint([a.lat, a.lng])]));
+      const taken = areas.map((a) => { const p = pts[a.city]; const r = a.city === sel ? 9 : 7; return { x1: p.x - r, x2: p.x + r, y1: p.y - r, y2: p.y + r, own: a.city }; });
+      const hit = (b, own) => b.x1 < 4 || b.x2 > size.x - 4 || taken.some((t) => t.own !== own && b.x1 < t.x2 && b.x2 > t.x1 && b.y1 < t.y2 && b.y2 > t.y1);
+      const out = {};
+      [...areas].sort((a, b) => (b.city === sel) - (a.city === sel)).forEach((a) => {
+        const on = a.city === sel;
+        const p = pts[a.city];
+        const w = a.city.length * (on ? 7.4 : 6.6) + (on ? 14 : 2);
+        const h = on ? 20 : 15;
+        const gap = (on ? 8 : 6) + 5;
+        const right = { x1: p.x + gap, x2: p.x + gap + w, y1: p.y - h / 2, y2: p.y + h / 2 };
+        const left = { x1: p.x - gap - w, x2: p.x - gap, y1: p.y - h / 2, y2: p.y + h / 2 };
+        const side = !hit(right, a.city) ? "left" : !hit(left, a.city) ? "right" : on ? "left" : null;
+        // "left"/"right" is the CSS edge the name hangs from: left edge = name on the right.
+        const box = side === "left" ? right : side === "right" ? left : null;
+        if (box) taken.push({ ...box, own: `${a.city} name` });
+        out[a.city] = side;
+      });
+      setSides(out);
+    };
+    const t = setTimeout(place, 120);
+    map.on("moveend zoomend resize", place);
+    return () => { clearTimeout(t); map.off("moveend zoomend resize", place); };
+  }, [map, areas, sel]);
+  return areas.map((a) => (
+    <Marker key={a.city} position={[a.lat, a.lng]} icon={dotIcon(a.city === sel, a.city, sides[a.city])} eventHandlers={{ click: () => onPick(a.city) }} />
+  ));
+}
+
+// One map, with "Explore Bali" and the dashed flight path from the vibes on
+// top of it. The top of the map is soft and white under the title and comes
+// into focus further down, so the page turns from trips to the place without
+// a seam. The place in view leads (see useLead): its pin is lit on the map
+// and the trips under the row are the trips that stay there.
+const EXPLORE_H = 100; // the room the title takes at the top of the map
+const CLOSE_UP = ["Singapore"];
+const MAP_SKIP = { Bali: ["Labuan Bajo"] };
 function Places({ dest, gallery }) {
   const navigate = useNavigate();
   const { forDest, toggleRegion } = useSaves();
   const saved = forDest(dest).regions;
   const areas = useMemo(() => areasFor(dest).filter((a) => a.lat != null), [dest]);
-  const trips = useMemo(() => tripsByArea(dest, gallery), [dest, gallery]);
+  const trips = useMemo(() => {
+    const sold = soldByTown(dest, gallery, areas.map((a) => a.city));
+    return sold ? Object.fromEntries(areas.map((a, i) => [a.city, sold[i]])) : tripsByArea(dest, gallery);
+  }, [dest, gallery, areas]);
   const rail = useRef(null);
   // The card in the middle leads, and the row loops.
   const n = areas.length;
@@ -654,12 +802,9 @@ function Places({ dest, gallery }) {
   const sel = areas[at % Math.max(1, n)]?.city;
   const bring = (city) => bringCard(rail, (loop ? n : 0) + areas.findIndex((a) => a.city === city), true);
   const list = trips[sel] || [];
-  const points = useMemo(() => {
-    const all = areas.map((a) => [a.lat, a.lng]);
-    const mid = (k) => [...all].map((p) => p[k]).sort((x, y) => x - y)[Math.floor(all.length / 2)];
-    const near = all.filter((p) => Math.abs(p[0] - mid(0)) < 2.5 && Math.abs(p[1] - mid(1)) < 2.5);
-    return near.length > 1 ? near : all;
-  }, [areas]);
+  // The map frames every place, so the one picked below is on it, except a
+  // place a flight away that would shrink the rest to a speck.
+  const points = useMemo(() => areas.filter((a) => !(MAP_SKIP[dest] || []).includes(a.city)).map((a) => [a.lat, a.lng]), [areas, dest]);
   const counts = useMemo(() => {
     const all = activitiesFor(dest, 999);
     return Object.fromEntries(areas.map((a) => [a.city, all.filter((x) => x.city === a.city).length]));
@@ -668,15 +813,29 @@ function Places({ dest, gallery }) {
   if (!areas.length) return null;
   return (
     <div style={{ display: "flex", flexDirection: "column", isolation: "isolate" }}>
-      <div style={{ padding: `0 ${PAD}px 12px` }}><h2 style={H2}>Places to visit</h2></div>
-      <div style={{ position: "relative", height: 240 }}>
-        <MapContainer center={points[0]} zoom={8} zoomControl={false} attributionControl={false} dragging={false} scrollWheelZoom={false} doubleClickZoom={false} touchZoom={false} keyboard={false} style={{ position: "absolute", inset: 0, background: "#EAF2F4" }}>
-          <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
-          <FitAll points={points} />
-          {areas.map((a) => (
-            <Marker key={a.city} position={[a.lat, a.lng]} icon={dotIcon(a.city === sel, a.city)} eventHandlers={{ click: () => bring(a.city) }} />
-          ))}
+      <style>{".v7tiles { filter: hue-rotate(28deg) saturate(1.35) brightness(0.97); } .v7relief { filter: saturate(0.85) brightness(1.13); }"}</style>
+      <div className="v7map" style={{ position: "relative", height: 240 + EXPLORE_H }}>
+        <MapContainer center={points[0]} zoom={8} zoomControl={false} attributionControl={false} dragging={false} scrollWheelZoom={false} doubleClickZoom={false} touchZoom={false} keyboard={false} style={{ position: "absolute", inset: 0, background: "#AAD3DF" }}>
+          {/* A base map with no names on it: the only names are our places. Its
+              sea is mint, so the tiles are turned to a sea blue; the land is
+              white and grey and barely moves. */}
+          {/* The terrain map stops at a wide view over Singapore, so a city gets the relief map. */}
+          {CLOSE_UP.includes(dest)
+            ? <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Shaded_Relief/MapServer/tile/{z}/{y}/{x}" maxNativeZoom={12} className="v7relief" />
+            : <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Terrain_Base/MapServer/tile/{z}/{y}/{x}" maxNativeZoom={13} className="v7tiles" />}
+          <FitAll points={points} top={EXPLORE_H + 30} bottom={40} />
+          <AreaPins areas={areas} sel={sel} onPick={bring} />
         </MapContainer>
+        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: EXPLORE_H + 20, zIndex: 400, pointerEvents: "none", backdropFilter: "blur(3px) saturate(0.6)", WebkitBackdropFilter: "blur(3px) saturate(0.6)", maskImage: "linear-gradient(180deg, #000 0%, #000 35%, transparent 100%)", WebkitMaskImage: "linear-gradient(180deg, #000 0%, #000 35%, transparent 100%)" }} />
+        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: EXPLORE_H + 40, zIndex: 401, pointerEvents: "none", background: "linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.75) 45%, rgba(255,255,255,0) 100%)" }} />
+        <div style={{ position: "absolute", left: 0, right: 0, top: 22, zIndex: 402, pointerEvents: "none", display: "flex", flexDirection: "column", alignItems: "center", gap: 10 }}>
+          <h2 style={{ margin: 0, fontFamily: "'DM Serif Display', Georgia, serif", fontWeight: 400, fontSize: 30, lineHeight: "34px", color: INK }}>Explore {dest}</h2>
+          <span aria-hidden style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <PlaneIcon size={16} color={INK} />
+            <span style={{ width: 150, borderTop: `1.5px dashed ${INK}`, opacity: 0.45 }} />
+            <span style={{ width: 7, height: 7, borderRadius: "50%", background: INK }} />
+          </span>
+        </div>
         <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 64, background: "linear-gradient(180deg, rgba(255,255,255,0) 0%, #fff 100%)", zIndex: 400, pointerEvents: "none" }} />
       </div>
       {/* Side room enough that the first and last cards can sit in the middle too. */}
@@ -684,7 +843,7 @@ function Places({ dest, gallery }) {
         {cards.map(({ a, i, copy }, idx) => {
           const on = idx === at;
           const chips = (a.tag || "").split(/,\s*|\s+and\s+/).filter(Boolean).slice(0, 3);
-          const img = gallery[(i + 2) % gallery.length];
+          const img = cityPhoto(a.city) || gallery[(i + 2) % gallery.length];
           return (
             <div key={`${copy}-${a.city}`} onClick={() => bringCard(rail, idx, true)} style={{ scrollSnapAlign: "center", flex: "0 0 246px", height: 162, boxSizing: "border-box", background: "#fff", borderRadius: 18, padding: 14, border: on ? `2px solid ${C.p600}` : `1px solid ${LINE}`, boxShadow: "0 4px 14px rgba(16,24,40,0.08)", display: "flex", flexDirection: "column", cursor: "pointer" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
@@ -710,7 +869,7 @@ function Places({ dest, gallery }) {
           );
         })}
       </div>
-      <LedTrips spot={spot} word={sel} cards={list} />
+      <LedTrips spot={spot} word={sel} cards={list} tip="Trips that stay in the place shown above." />
     </div>
   );
 }
@@ -769,71 +928,77 @@ function GettingThere({ dest, v }) {
   );
 }
 
-// ─── 8. Real itineraries, titled the way the home page does ───
-// The trip row. One title style everywhere, See all on the right. When the
-// row has choices, the activity or place sits at the end of the title with an
-// arrow; tapping it lists what this country's trips include, and picking one
-// loads those trips in place.
-// Only the recently booked rail says who booked each trip and when. Trips
-// with a place, Most loved, Relaxed and the rest are chosen for what they
-// are, not how recent they are, so their cards carry no booked line.
-function TripRail({ title, cards, choices, word, showBooked = false }) {
-  const [pick, setPick] = useState(0);
-  const [picking, setPicking] = useState(false);
-  const [all, setAll] = useState(false);
-  const current = choices ? choices[Math.min(pick, choices.length - 1)] : null;
-  const trips = current ? current.cards : cards;
-  if (!trips || !trips.length) return null;
-  const full = current ? `${title} ${current.label}` : word ? `${title} ${word}` : title;
+// ─── Every trip row ───
+// One template for every row of trips: the title, a grey i that says in a
+// line what the row is, the cards, and a note that prices leave out flights.
+const TIP_GREY = "#A4A7AE";
+const TIP_EDGE = 8; // the bubble sits this close to the row's right edge, so its arrow reaches the i
+function InfoTip({ text }) {
+  const [open, setOpen] = useState(false);
+  const [arrow, setArrow] = useState(0);
+  const btn = useRef(null);
+  const toggle = () => {
+    const b = btn.current?.getBoundingClientRect();
+    const row = btn.current?.closest("[data-tiprow]")?.getBoundingClientRect();
+    if (b && row) setArrow(row.right - TIP_EDGE - (b.left + b.width / 2) - 5);
+    setOpen((v) => !v);
+  };
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12, position: "relative" }}>
-      <div style={{ padding: `0 ${PAD}px`, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
-        <h2 style={{ ...H2, minWidth: 0, position: "relative" }}>
-          {title}
-          {word && <span key={word} style={{ marginLeft: 6, fontWeight: 600, color: LAGOON, display: "inline-block", animation: "v7in 0.35s ease-out" }}>{word}</span>}
-          {current && (
-            <button onClick={() => setPicking((v) => !v)} aria-haspopup="listbox" aria-expanded={picking} style={{ marginLeft: 6, display: "inline-flex", alignItems: "center", gap: 2, padding: 0, border: "none", background: "none", font: "inherit", fontWeight: 600, color: LAGOON, cursor: "pointer", whiteSpace: "nowrap" }}>
-              {current.label}{picking ? <ChevronUp size={17} strokeWidth={2.4} /> : <ChevronDown size={17} strokeWidth={2.4} />}
-            </button>
-          )}
-        </h2>
-        <button onClick={() => setAll(true)} style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 3, padding: 0, border: "none", background: "none", cursor: "pointer", fontFamily: "inherit", fontSize: 13, fontWeight: 700, color: INK }}>
-          See all <ArrowRight size={14} />
-        </button>
-      </div>
-      {/* The choices open right under the title, over the cards. */}
-      {choices && picking && (
+    <>
+      <button ref={btn} onClick={toggle} aria-label="What is this row?" aria-expanded={open} style={{ flexShrink: 0, width: 24, height: 24, marginRight: -6, border: "none", background: "none", padding: 0, display: "inline-flex", alignItems: "center", justifyContent: "center", color: TIP_GREY, font: "italic 400 14px/1 Georgia, serif", cursor: "pointer" }}>i</button>
+      {open && (
         <>
-          <div onClick={() => setPicking(false)} style={{ position: "fixed", inset: 0, zIndex: 29 }} />
-          <div role="listbox" style={{ position: "absolute", top: 34, left: PAD, width: 250, maxHeight: 320, overflowY: "auto", zIndex: 30, background: "#fff", borderRadius: 14, border: `1px solid ${LINE}`, boxShadow: "0 12px 32px rgba(16,24,40,0.16)", padding: "4px 0" }} className="hide-scrollbar">
-            {choices.map((c, k) => {
-              const on = k === pick;
-              return (
-                <button key={c.label} role="option" aria-selected={on} onClick={() => { setPick(k); setPicking(false); }} style={{ width: "100%", display: "flex", alignItems: "center", gap: 10, padding: "11px 14px", border: "none", background: on ? "#F4F2F0" : "none", cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-                  <span style={{ flex: 1, fontSize: 14.5, fontWeight: on ? 700 : 500, color: TEXT }}>{c.label}</span>
-                  <span style={{ fontSize: 12.5, color: SUB }}>{c.cards.length} trips</span>
-                  <span style={{ width: 16, display: "flex" }}>{on && <Check size={16} color={LAGOON} strokeWidth={2.6} />}</span>
-                </button>
-              );
-            })}
-          </div>
+          <span onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, zIndex: 29 }} />
+          <span role="tooltip" onClick={() => setOpen(false)} style={{ position: "absolute", right: TIP_EDGE, top: 32, zIndex: 30, minWidth: 200, maxWidth: `calc(100% - ${2 * PAD}px)`, boxSizing: "border-box", background: INK, color: "#fff", font: "500 12.5px/17px Figtree, system-ui, sans-serif", letterSpacing: 0, padding: "8px 12px", borderRadius: 10, boxShadow: "0 6px 18px rgba(24,30,76,0.22)", animation: "v7in 0.2s ease-out" }}>
+            <span style={{ position: "absolute", right: Math.max(6, arrow), top: -5, width: 10, height: 10, background: INK, transform: "rotate(45deg)" }} />
+            {text}
+          </span>
         </>
       )}
+    </>
+  );
+}
+
+function TripRail({ title, cards, word, wordColor = LAGOON, tip, who = false, look, filters }) {
+  if (!cards || !cards.length) return null;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10, position: "relative" }}>
+      <div data-tiprow style={{ padding: `0 ${PAD}px`, position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
+        <h2 style={{ ...H2, minWidth: 0 }}>
+          {title}
+          {word && <span key={word} style={{ marginLeft: 6, fontWeight: 600, color: wordColor, display: "inline-block", animation: "v7in 0.35s ease-out" }}>{word}</span>}
+        </h2>
+        {tip && <InfoTip text={tip} />}
+      </div>
+      {filters}
       <style>{"@keyframes v7in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }"}</style>
       <div key={word} className="hs" style={{ gap: 13, paddingLeft: PAD, paddingRight: PAD, alignItems: "stretch", animation: word ? "v7in 0.35s ease-out" : undefined }}>
-        {trips.slice(0, 6).map((t) => <BookedCard key={t.key} t={t} inDest showBooked={showBooked} />)}
+        {cards.slice(0, 8).map((t) => <TripCard key={t.key} t={t} who={who} look={look} />)}
       </div>
-      <ListSheet open={all} title={full} count={trips.length} onClose={() => setAll(false)}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {trips.map((t) => <BookedCard key={t.key} t={t} wide inDest showBooked={showBooked} />)}
-        </div>
-      </ListSheet>
+      <FlightsNote />
     </div>
   );
 }
 
-function Itineraries({ dest }) {
-  return <TripRail title="Recently booked itineraries" cards={BOOKED_TRIPS.filter((t) => t.dest === dest)} showBooked />;
+// ─── Budget, with price filters ───
+// Price ranges that never overlap, as pills under the title. One is always on.
+const FILTER_CHIP = (on) => ({ flexShrink: 0, padding: "7px 13px", borderRadius: 999, border: on ? `1.5px solid ${TEXT}` : `1px solid ${LINE}`, background: "#fff", fontSize: 13, fontWeight: on ? 700 : 500, color: TEXT, whiteSpace: "nowrap", cursor: "pointer", fontFamily: "inherit" });
+function BudgetRail({ dest, gallery, fallback }) {
+  const bands = useMemo(() => budgetFilters(dest, gallery), [dest, gallery]);
+  const [at, setAt] = useState(0);
+  if (bands.length < 2) return <TripRail title={`${dest} on a budget`} cards={fallback} tip={`Our lowest-priced ${dest} trips, under ${underLabel(fallback)} per person.`} />;
+  const band = bands[Math.min(at, bands.length - 1)];
+  return (
+    <TripRail title={`${dest} on a budget`} cards={band.trips} word={null} tip={`${dest} trips ${band.label.startsWith("Under") ? `under ${band.label.slice(6)}` : `at ${band.label}`} per person.`}
+      filters={(
+        <div className="hs" role="tablist" aria-label="Price" style={{ gap: 8, paddingLeft: PAD, paddingRight: PAD }}>
+          {bands.map((b, i) => (
+            <button key={b.cap} role="tab" aria-selected={i === at} onClick={() => setAt(i)} style={FILTER_CHIP(i === at)}>{b.label}</button>
+          ))}
+        </div>
+      )}
+      key={band.cap} />
+  );
 }
 
 // The section bar, as on the itinerary page.
@@ -856,7 +1021,7 @@ function SundaySchool({ dest, gallery }) {
       valueTitle={`${dest} [activities], compared`}
       lessons={acts.map((act, i) => ({
         tag: act, hook: act,
-        poster: gallery[(i + 1) % gallery.length],
+        poster: actPhoto(act) || gallery[(i + 1) % gallery.length],
         duration: `${1 + (i % 2)}:${String(20 + i * 7).padStart(2, "0")}`,
         videoUrl: "",
         topics: [{ dest, kind: "activity", key: act }],
@@ -1052,30 +1217,32 @@ export default function DestinationV7() {
     );
   }
   const tiles = tilesFor(dest).map((x) => ({ ...x, at: Math.max(0, gallery.indexOf(x.img)), ats: x.imgs.map((i) => Math.max(0, gallery.indexOf(i))) }));
-  const rows = itineraryRows(dest, gallery);
-  const row = (after) => rows.filter((r) => r.after === after).map((r) => <TripRail key={dest + r.after} title={r.title} cards={r.cards} choices={r.choices} />);
+  const rows = tripRows(dest, gallery);
+  const offbeat = offbeatFor(dest, gallery);
+  const luxury = luxuryFor(dest, gallery);
 
   return (
     <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", background: "#fff", fontFamily: "Figtree, system-ui, sans-serif" }}>
       <div ref={scroller} className="hide-scrollbar" style={{ flex: 1, overflowY: "auto", minHeight: 0 }}>
-        <SectionNav sections={NAV} elFor={elFor} variant="soft" inset={framed ? 44 : 0} />
+        <SectionNav sections={v.rating ? NAV : NAV.filter((n) => n.key !== "reviews")} elFor={elFor} variant="soft" inset={framed ? 44 : 0} />
         <Hero imgs={gallery} onBack={() => (window.history.length > 1 ? navigate(-1) : navigate("/"))} onGallery={setGalleryAt} />
         <TitleBlock dest={dest} v={v} tiles={tiles} onGallery={setGalleryAt} />
         <div style={{ display: "flex", flexDirection: "column", gap: 22, padding: "8px 0 24px" }}>
-          <div ref={mark("trips")}><Itineraries dest={dest} /></div>
-          <div ref={mark("places")}><Places dest={dest} gallery={gallery} /></div>
-          <div ref={mark("best")}><BestTime dest={dest} /></div>
+          <div ref={mark("trips")}><TripRail title={`Most booked ${dest} itineraries`} look="ranked" cards={rows.most} tip={`The ${dest} routes our travellers book most often.`} /></div>
+          <TripRail title="Recently booked itineraries" who cards={rows.recent} tip={`${dest} trips other travellers booked with us lately.`} />
           <DestWishlistBand dest={dest} forceEmpty={wishEmpty} headStyle={H2} style={{ margin: `0 ${PAD}px` }} />
-          {row("facts")}
+          <TripRail title={`Relaxed ${dest} itineraries`} cards={rows.relaxed} tip="Fewer hotel changes, more time to slow down." />
+          {offbeat ? <OffbeatBand dest={dest} data={offbeat} /> : <TripRail title="Offbeat itineraries" cards={rows.offbeat} tip="Quieter islands and corners, away from the usual crowds." />}
+          <div ref={mark("places")}><Places dest={dest} gallery={gallery} /></div>
+          <div ref={mark("best")}><WeatherTrips dest={dest} trips={rows.season} /></div>
+          <BudgetRail dest={dest} gallery={gallery} fallback={rows.budget} />
+          {luxury.length ? <LuxuryBand dest={dest} trips={luxury} /> : <TripRail title="Luxury Escapes" cards={rows.luxury} tip="Every night in a 5-star hotel." />}
           <div ref={mark("todo")}><ThingsToDo dest={dest} gallery={gallery} onOpen={setActivity} /></div>
           <div ref={mark("getting")}><GettingThere dest={dest} v={v} /></div>
           <SundaySchool dest={dest} gallery={gallery} />
-          {row("school")}
           <Compare dest={dest} />
-          {row("compare")}
           <Questions dest={dest} />
-          <div ref={mark("reviews")}><Reviews dest={dest} v={v} /></div>
-          <p style={{ margin: `0 ${PAD}px`, fontSize: 11, color: SUB }}>Flights, visa and rates as of {AS_OF}. Prices, counts and reviews are samples.</p>
+          {v.rating && <div ref={mark("reviews")}><Reviews dest={dest} v={v} /></div>}
         </div>
       </div>
       <StickyBar dest={dest} />

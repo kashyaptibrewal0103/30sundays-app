@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { ChevronRight, Plane, Ship, Utensils } from "lucide-react";
 import { C } from "../../data";
-import { MV_RESORTS, mvHero, cheapestSplit, fmtINR, MEALS } from "../../data/maldivesPlan";
+import { MV_RESORTS, mvHero, cheapestSplit, fmtINR, MEALS, mvCtx, mvGroup, mvAllows, roomsCount } from "../../data/maldivesPlan";
 import { Stars, ScoreChip } from "../../pages/HotelListing";
 
 // ─── Similar resorts ───
@@ -12,10 +12,12 @@ import { Stars, ScoreChip } from "../../pages/HotelListing";
 // full list.
 export default function SimilarResorts({ mv, onOpen, onViewAll }) {
   const rows = useMemo(() => {
-    const ctx = { nights: mv.nights, adults: mv.adults, children: mv.children, start: mv.start };
+    const ctx = mvCtx(mv);
     const onPlan = new Set(mv.options.map((o) => o.resortId));
-    return MV_RESORTS.filter((r) => !onPlan.has(r.id))
-      .map((r) => ({ r, p: cheapestSplit(r, ctx).p }));
+    // A group sees the resorts that can do it in the rooms they asked for first.
+    return MV_RESORTS.filter((r) => !onPlan.has(r.id) && mvAllows(r, ctx))
+      .map((r) => { const c = cheapestSplit(r, ctx); return { r, p: c.p, extra: c.extra || 0, rooms: mvGroup(ctx) ? roomsCount(r, c.split, ctx) : null }; })
+      .sort((a, b) => a.extra - b.extra);
   }, [mv]);
   if (!rows.length) return null;
 
@@ -28,7 +30,7 @@ export default function SimilarResorts({ mv, onOpen, onViewAll }) {
         </button>
       </div>
       <div className="hide-scrollbar" style={{ display: "flex", gap: 12, overflowX: "auto", padding: "0 16px 6px", scrollSnapType: "x mandatory" }}>
-        {rows.map(({ r, p }) => {
+        {rows.map(({ r, p, rooms }) => {
           const TIcon = r.transfer.type === "seaplane" ? Plane : Ship;
           return (
             <button key={r.id} data-testid={`mv-similar-${r.id}`} onClick={() => onOpen(r.id)} style={{
@@ -51,6 +53,7 @@ export default function SimilarResorts({ mv, onOpen, onViewAll }) {
                   <span style={{ fontSize: 11.5, color: C.sub }}>Starting from</span>
                   <span style={{ fontSize: 14.5, fontWeight: 700, color: C.head }}>{fmtINR(p.total)}</span>
                 </p>
+                {rooms && <p style={{ margin: "-3px 0 0", fontSize: 11.5, color: C.sub }}>for {rooms}, {mv.nights} nights</p>}
               </div>
             </button>
           );

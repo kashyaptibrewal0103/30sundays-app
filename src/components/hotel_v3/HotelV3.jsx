@@ -192,9 +192,6 @@ export default function HotelV3({
   similarTitle,
   // A page with nothing to say about the neighbourhood leaves Location out.
   hideLocation = false,
-  // How many rooms the trip holds at this hotel. More than one and the rooms
-  // section says so, on every card.
-  roomCount = 1,
   // The Maldives resort page reads rooms, then inclusions and exclusions, and
   // only then amenities and reviews.
   reviewsAfterExtras = false,
@@ -305,7 +302,6 @@ export default function HotelV3({
             title={roomsTitle}
             currentId={currentRoomId}
             nights={nights}
-            roomCount={roomCount}
           />}
         </div>
         {extras}

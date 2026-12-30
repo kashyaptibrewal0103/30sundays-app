@@ -52,7 +52,7 @@ export default function MvFlights({ sel, people, start, nights, total, onSet, au
         <button onClick={() => setOpen(true)} data-testid="flights-change-city" style={{ border: "none", background: "none", padding: 0, fontFamily: "inherit", fontSize: 12, fontWeight: 600, cursor: "pointer", color: "#E31B53" }}>Change city</button>
       </div>
 
-      <SectionHead title="International flights" note="Save the itinerary to see the latest fares and pricing." />
+      <SectionHead title="International flights" note="Save the itinerary to see the latest fares and availability." />
       {!f ? (
         <MissingLeg testId="mv-add-flights" text="International flights not added" sub={`${city} to ${MLE} and back`} onAdd={() => setOpen(true)} />
       ) : (

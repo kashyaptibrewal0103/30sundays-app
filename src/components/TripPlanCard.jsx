@@ -7,7 +7,7 @@ import { C, allItineraries } from "../data";
 import { useDeals, versionLabel } from "../data/deals";
 import PlanRef from "./PlanRef";
 
-const destFlags = { Thailand: "🇹🇭", Vietnam: "🇻🇳", Bali: "🇮🇩", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿" };
+const destFlags = { Thailand: "🇹🇭", Vietnam: "🇻🇳", Bali: "🇮🇩", Maldives: "🇲🇻", "Sri Lanka": "🇱🇰", "New Zealand": "🇳🇿", Mauritius: "🇲🇺", Japan: "🇯🇵", Singapore: "🇸🇬" };
 
 // A version (or a Maldives property quote) is a DRAFT (editable) or a QUOTE
 // (a generated PDF, locked). Draft → continue editing; quote → view the PDF.
