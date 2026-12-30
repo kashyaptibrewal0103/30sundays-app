@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Singapore launch readiness</title>
+<meta name="claude:search" content="Requirements and readiness page for launching Singapore as a destination in the 30 Sundays travel app: the app requirements for this release with acceptance criteria, the pages Singapore needs, destination, city and itinerary data in the Trailix CMS, where the prototype differs from Trailix, Singapore-only needs, and open questions. White page with pink accents, status chips and ruled tables. Also called a launch spec, PRD or Jira ticket attachment.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --pink: #E31B53; --ink: #181D27; --sub: #535862; --line: #E9EAEB; --bg: #FFFFFF; --soft: #FAFAFA; --green: #027A48; --gfill: #ECFDF3; --amber: #B54708; --afill: #FFFAEB; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; }
+  }
+  :root[data-theme="dark"] { --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; --green: #4EAC7E; --gfill: #14261D; --amber: #FDA201; --afill: #2A2112; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; line-height: 22px; overflow-x: clip; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 72px; }
+  .kicker { font-size: 11px; font-weight: 800; letter-spacing: .7px; color: var(--pink); margin: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin: 6px 0 8px; letter-spacing: -.4px; }
+  h2 { font-size: 21px; margin: 0 0 6px; letter-spacing: -.2px; }
+  h3 { font-size: 15.5px; margin: 22px 0 6px; }
+  p { margin: 0 0 10px; }
+  a { color: var(--pink); }
+  .lead { color: var(--sub); max-width: 800px; }
+  .muted { color: var(--sub); }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 4px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 13.5px; text-decoration: none; }
+  .btn.solid { background: var(--pink); color: #fff; }
+  .btn.outline { border: 1.5px solid var(--pink); color: var(--pink); }
+  .url { font-size: 12.5px; color: var(--sub); margin-top: 6px; word-break: break-all; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 18px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; font-size: 13px; }
+  .toc a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  .toc a:hover { color: var(--pink); }
+  section { margin-top: 40px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .box { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .box b.t { display: block; font-size: 14px; margin-bottom: 4px; }
+  ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0 6px; font-size: 13.5px; line-height: 19px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 11.5px; letter-spacing: .4px; text-transform: uppercase; color: var(--sub); font-weight: 800; }
+  .tablewrap { overflow-x: auto; }
+  .row { display: flex; gap: 16px; overflow-x: auto; padding: 14px 2px 10px; scroll-snap-type: x mandatory; }
+  .shot { flex: 0 0 220px; scroll-snap-align: start; margin: 0; }
+  .shot img { width: 100%; display: block; border-radius: 20px; border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(16,24,40,.10); background: #fff; }
+  figcaption { margin-top: 8px; font-size: 12.5px; color: var(--sub); line-height: 18px; }
+  figcaption b { color: var(--ink); display: block; font-size: 13.5px; }
+  .note { border-left: 3px solid var(--pink); padding: 2px 0 2px 12px; margin: 10px 0; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+  .chip.g { background: var(--gfill); color: var(--green); border: 1px solid rgba(2,122,72,.25); }
+  .chip.a { background: var(--afill); color: var(--amber); border: 1px solid rgba(181,71,8,.25); }
+  .chip.n { background: var(--soft); color: var(--sub); border: 1px solid var(--line); }
+  .quote { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; }
+  code { font-size: 12.5px; background: var(--soft); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+  @media (max-width: 760px) { .grid2, .grid3 { grid-template-columns: 1fr; } h1 { font-size: 24px; line-height: 30px; } }
+  .chip.r { background: #FEF3F2; color: #B42318; border: 1px solid rgba(180,35,24,.25); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.r { background: #2A1514; color: #F97066; } }
+  :root[data-theme="dark"] .chip.r { background: #2A1514; color: #F97066; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px 0 0; }
+  .kpi { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+  .kpi b { display: block; font-size: 22px; line-height: 28px; }
+  .kpi span { font-size: 12.5px; color: var(--sub); }
+  td.n { white-space: nowrap; }
+  @media (max-width: 760px) { .kpis { grid-template-columns: 1fr 1fr; } }
+  .req { counter-reset: r; list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 12px; }
+  .req > li { counter-increment: r; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 10px 52px; position: relative; margin: 0; }
+  .req > li::before { content: counter(r); position: absolute; left: 16px; top: 13px; width: 24px; height: 24px; border-radius: 50%; background: var(--pink); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .req b.t { display: block; font-size: 15px; margin-bottom: 4px; }
+  .req ul { margin: 6px 0 4px; }
+  .split { border-left: 3px solid var(--ink); padding: 4px 0 4px 12px; margin: 12px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">REQUIREMENTS · SINGAPORE ON THE APP · 30 DEC 2026</p>
+  <h1>Singapore: what the app needs, and what Trailix already has</h1>
+  <p class="lead">Singapore can launch as a lead-form country now: people discover it, read its destination and city pages, send a request, and see the plan a seller makes. This page lists every screen it needs, every data point each screen reads, what Bali, Vietnam and Thailand have, and what Trailix holds for Singapore as of 30 December. The prototype already shows Singapore, with sample content.</p>
+  <div class="links">
+    <a class="btn solid" href="https://30sundays-app-two.vercel.app/destination/Singapore">Destination page</a>
+    <a class="btn outline" href="https://30sundays-app-two.vercel.app/destination/Singapore/region/Sentosa">City page</a>
+    <a class="btn outline" href="https://30sundays-app-two.vercel.app/plan?dest=Singapore">Lead form</a>
+  </div>
+  <p class="url">Prototype: https://30sundays-app-two.vercel.app/destination/Singapore</p>
+
+  <div class="kpis">
+    <div class="kpi"><b>Complete</b><span>Singapore's destination profile in Trailix (facts, 12 months, 7 vibes, 12 FAQs, 26 photos)</span></div>
+    <div class="kpi"><b>2 of 2</b><span>base cities with full profiles and photos (Singapore, Sentosa Island)</span></div>
+    <div class="kpi"><b>141 · 22 · 91</b><span>tours, transfers and sights in Trailix (none rated yet)</span></div>
+    <div class="kpi"><b>0</b><span>sold trips, ready itineraries, day-plan templates, restaurants, shops and travel times</span></div>
+  </div>
+
+  <nav class="toc">
+    <a href="#release">App requirements for this release</a><a href="#verdict">The short answer</a><a href="#pages">Pages Singapore needs</a><a href="#dest">Destination data</a><a href="#city">City data</a><a href="#trip">Builder and itinerary data</a>
+    <a href="#only">Singapore-only needs</a><a href="#proto">Prototype vs Trailix</a><a href="#fixes">Trailix fixes</a><a href="#app">What the app needs</a><a href="#demand">Singapore demand today</a><a href="#questions">Open questions</a>
+  </nav>
+
+  <section id="release">
+    <h2>App requirements for this release</h2>
+    <p class="lead">Singapore launches the same way as Japan, Mauritius and New Zealand: with its pages and a lead form, without the in-app builder.</p>
+    <p class="split"><b>Who does what.</b> Product fills all Singapore content in Trailix (photos, text, itineraries, months, FAQs, cities). Tech shows that content on the app exactly as it does for the other countries. No Singapore content should be typed into the app.</p>
+    <ol class="req">
+      <li><b class="t">Singapore is listed as a destination</b>
+        <ul>
+          <li>Singapore appears with its photo, name and flag 🇸🇬 everywhere the app lists countries: home destination cards, explore, search and Select destination.</li>
+          <li>On Select destination it carries the tag "E-Visa required", and the trending tag only when it is trending.</li>
+          <li>Tapping Singapore on home opens the Singapore destination page.</li>
+        </ul></li>
+      <li><b class="t">Destination page shows every section that has data</b>
+        <ul>
+          <li>Filled from Trailix: hero and gallery, intro, vibes, places map, itineraries by weather, things to do, getting there (flights, airport, visa, currency), FAQs.</li>
+          <li>Trip rows (Relaxed, Budget, Luxury Escapes, by weather) use ready-made Singapore itineraries. Tapping one opens its itinerary detail page.</li>
+          <li>"Most booked" and "Recently booked" stay hidden until Singapore has real bookings.</li>
+          <li>Rating and reviews stay hidden until we have them.</li>
+          <li>A section with no Singapore data is hidden, never shown empty or with another country's content.</li>
+        </ul></li>
+      <li><b class="t">City pages show every section that has data</b>
+        <ul>
+          <li>Two city pages, Singapore and Sentosa Island, open from the destination page and the places map.</li>
+          <li>Each shows: photos, the honest bit, top things to do with map, when to go, how to reach, getting around, where to stay, pairs with, FAQs.</li>
+          <li>Where to eat, Where to shop and Real trips stay hidden until they are filled.</li>
+          <li>The Singapore Cruise page is not shown in this release.</li>
+        </ul></li>
+      <li><b class="t">A Singapore lead can be created from the app</b>
+        <ul>
+          <li>Choosing Singapore, or tapping "Plan my trip" on its pages, opens the lead form with Singapore already picked. It does not go into the in-app builder.</li>
+          <li>The form takes travellers, dates, nights, phone and OTP. A signed-in user is not asked for the OTP again.</li>
+          <li>Submitting creates a lead with destination Singapore in the CRM, and it reaches the Singapore sales team.</li>
+          <li>After sending, My Plans shows the request, so the user knows it went through.</li>
+        </ul></li>
+      <li><b class="t">The seller's itinerary is visible on the app</b>
+        <ul>
+          <li>When a seller creates a Singapore itinerary, it shows in My Plans and opens on the itinerary detail page.</li>
+          <li>It shows every section other countries show: at a glance, day plans, hotels, transfers, flights, consultant and cost breakdown.</li>
+          <li>It is view only: change hotel, change day plan and change flight are hidden. The user can call the consultant or download the PDF.</li>
+          <li>A tour sold as "Ticket only" says so, and says the couple makes their own way there.</li>
+        </ul></li>
+      <li><b class="t">Booked trip details are populated for Singapore</b>
+        <ul>
+          <li>A booked trip opens with every section populated: itinerary, hotels, flights, documents and payments.</li>
+          <li>The visa section shows Singapore's e-visa and its documents, never Maldives content.</li>
+          <li>The SG Arrival Card shows as a to-do from 3 days before landing, with a link to the official form.</li>
+        </ul></li>
+    </ol>
+    <p class="note"><b>Out of scope for this release:</b> the in-app builder for Singapore, changing a Singapore itinerary in the app, and cruises.</p>
+  </section>
+
+  <section id="verdict">
+    <h2>The short answer</h2>
+    <div class="grid2">
+      <div class="box"><b class="t">Nearly ready: Singapore as a lead-form country</b>
+        <p class="muted">The destination profile and both city pages are filled. Before launch: write 5 to 6 ready itineraries, set a starting price, agree the visa price, and name the sales team that gets the leads.</p>
+      </div>
+      <div class="box"><b class="t">Not ready yet: Singapore built in the app</b>
+        <p class="muted">Three things block it: no day-plan templates, no travel times, and 52 live tours not linked to a sight. It is an easier build than Japan: two bases, one airport, no trains between cities, and hotels already linked.</p>
+      </div>
+    </div>
+    <h3>Next to Japan</h3>
+    <div class="tablewrap"><table>
+<tr><th></th><th>Singapore</th><th>Japan (21 Dec)</th></tr>
+<tr><td>Bases</td><td>2, twenty minutes apart</td><td>6, joined by train</td></tr>
+<tr><td>Usual trip</td><td>4 to 5 nights</td><td>7 to 10 nights</td></tr>
+<tr><td>Sold so far</td><td>None</td><td>About 25 deals</td></tr>
+<tr><td>Hotels linked to cities</td><td>Yes, all 1,346</td><td>No, blocks the builder</td></tr>
+<tr><td>Getting between cities</td><td>Cab, already in the app</td><td>Bullet train, new to the app</td></tr>
+<tr><td>Tours, transfers, sights</td><td>141, 22, 91</td><td>185, 207, 174</td></tr>
+<tr><td>Visa</td><td>E-visa, 3 to 5 working days</td><td>Sticker visa at VFS</td></tr>
+<tr><td>Biggest gap</td><td>No sold trips, no ready itineraries</td><td>Hotels not linked, trains, day plans</td></tr>
+</table></div>
+    <p class="note">Suggested order: launch the pages and the lead form, learn from the first bookings, then turn on the in-app builder.</p>
+  </section>
+
+  <section id="pages"><h2>Pages Singapore needs</h2><div class="tablewrap"><table>
+<tr><th>Page</th><th>What it shows</th><th>Lead-form launch</th><th>In-app builder</th></tr>
+<tr><td>Home, destination card</td><td>Photo, name, flag; from-price on older cards</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>Destination page</td><td>Hero and gallery, rating, intro, vibes, trip rows (most booked, recently booked, relaxed, offbeat, budget, luxury), places map, itineraries by weather, things to do, getting there (flights, airport, visa, currency), compare, FAQs, reviews</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>City pages (Singapore, Sentosa Island)</td><td>Photos, honest bit, top things to do with map, when to go, real trips, how to reach, getting around, where to stay, where to eat, where to shop, pairs with, FAQs</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>Cruise page</td><td>The same city page for Singapore Cruise. It has text but no photos and no activities.</td><td>Hide for now</td><td>Decide later</td></tr>
+<tr><td>Lead form</td><td>Name, destination chip with flag, travellers, dates, nights, phone and OTP</td><td><span class="chip g">Needed</span></td><td>Replaced by the builder</td></tr>
+<tr><td>Builder: travellers, dates, cities, activities, loader</td><td>Season and weather per month, nights rules, cities with crowd and tags, routes, activities per city</td><td>Not needed</td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>Itinerary (seller-made)</td><td>At a glance, day plans, transfers, hotels, flights, consultant, cost breakdown</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>Change hotel, hotel page, rooms</td><td>Hotels per city with photos, ratings, rooms, price difference</td><td>Not needed</td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>Change day plan, activity detail</td><td>Day options from day-plan templates, ratings, photos</td><td>Not needed</td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>Flights</td><td>Flights for your trip, steps per flight, fares</td><td>Not needed</td><td><span class="chip g">Needed</span></td></tr>
+<tr><td>My Plans, booked trip, visa section</td><td>Plan card, booked trip, visa documents and status</td><td><span class="chip g">Needed</span></td><td><span class="chip g">Needed</span></td></tr>
+</table></div></section>
+  <section id="dest"><h2>Destination data</h2><div class="tablewrap"><table>
+<tr><th>Data point</th><th>Where the app shows it</th><th>Bali, Vietnam, Thailand today</th><th>Singapore in Trailix (30 Dec)</th><th>Status</th><th>What to do</th></tr>
+<tr><td>Caption and description</td><td>Home card, destination page intro</td><td>Written per country</td><td>"Skyline gardens, hawker food and island theme parks" plus a 45-word description</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Hero and gallery photos</td><td>Home card, destination hero, gallery</td><td>38 to 49 photos each</td><td>26 photos, hero set</td><td class='n'><span class="chip g">Ready</span></td><td>Enough to launch. Add 10 or more to match the others.</td></tr>
+<tr><td>Vibes with photos</td><td>Destination page vibe windows</td><td>5 to 8 vibes</td><td>7 vibes (Futuristic skyline, Garden city, Hawker food, Theme parks, Night safari, Shopping, Heritage quarters), 3 to 4 photos each</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Months: season, weather, low and high °C, note</td><td>Itineraries by weather, travel dates step, city pages</td><td>12 of 12</td><td>12 of 12, with Chinese New Year, school holidays, Formula 1 and monsoon notes</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Ideal and default nights</td><td>Travel dates step (pre-fills nights)</td><td>Set per country</td><td>4 to 5 nights, pre-fills 4</td><td class='n'><span class="chip a">Partial</span></td><td>Add a minimum nights rule. Suggest 3.</td></tr>
+<tr><td>Bases (cities the app offers) with nights</td><td>Places map, cities step, routes</td><td>7 to 11 bases</td><td>2: Singapore 3N, Sentosa Island 1 to 2N. Singapore Cruise (2 to 5N) exists as a city but is not a base.</td><td class='n'><span class="chip g">Ready</span></td><td>Confirm the two bases. Decide on the cruise (see Open questions).</td></tr>
+<tr><td>Flights from India</td><td>Getting there, compare, flights</td><td>Filled for Bali and Vietnam</td><td>9 direct routes: Delhi, Mumbai, Bengaluru, Chennai, Hyderabad, Kolkata, Ahmedabad, Kochi, Pune</td><td class='n'><span class="chip a">Partial</span></td><td>Pune is marked "not confirmed": check it or remove it. Jaipur and Indore have no route: add one-stop lines.</td></tr>
+<tr><td>International airport</td><td>Getting there, flight legs</td><td>Filled</td><td>Changi (SIN) listed, "no line yet"</td><td class='n'><span class="chip a">Partial</span></td><td>Write the one line. Suggested: "About 25 minutes from the city by cab."</td></tr>
+<tr><td>Visa for Indian passports</td><td>Getting there, compare, FAQs, booked trip visa section</td><td>Filled (e-visa or on arrival)</td><td>E-visa through an authorised agent, 3 to 5 working days, about ₹3,400 in all, SG Arrival Card within 3 days before landing. Last checked 29 Dec.</td><td class='n'><span class="chip a">Partial</span></td><td>The text agrees with the FAQ. The price does not agree with the visa add-on (₹5,040). Add the documents checklist.</td></tr>
+<tr><td>Currency</td><td>Getting there, FAQ</td><td>Rupiah, dong, baht with a conversion line</td><td>Only inside the FAQ (carry dollars, change to SGD, cards work almost everywhere)</td><td class='n'><span class="chip a">Partial</span></td><td>Add a structured currency row: Singapore dollar, ₹ rate, card note.</td></tr>
+<tr><td>Common questions</td><td>Destination FAQ</td><td>5 to 12</td><td>12, including the arrival card, veg and Jain food, rules and fines, Universal Studios, families and seniors</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Compare with</td><td>Compare band (two peers)</td><td>Two peers each</td><td>"Nothing to compare with yet"</td><td class='n'><span class="chip r">Missing</span></td><td>Pick two peers. Suggested: Thailand (short and lower priced) and Bali.</td></tr>
+<tr><td>Google rating and review cards</td><td>Title block, reviews band</td><td>No destination has them in Trailix</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Add for every destination. Until then hide the rating and reviews for Singapore.</td></tr>
+<tr><td>Starting price per person</td><td>Home card, sticky bar, compare, trip rows</td><td>Hand-typed in the prototype</td><td>Not in the destination profile</td><td class='n'><span class="chip r">Missing</span></td><td>No sold trips to work it out from. Set it from a costed 4-night plan.</td></tr>
+<tr><td>Most booked and Recently booked rows</td><td>Destination page, home rail</td><td>Built from sold itineraries</td><td>0 sold trips, 0 sold nights</td><td class='n'><span class="chip r">Missing</span></td><td>Hide both rows until there are real bookings. Do not show samples to customers.</td></tr>
+<tr><td>Curated itineraries (Relaxed, Budget, Luxury, by weather)</td><td>Destination page trip rows</td><td>9 to 16 per country</td><td>None as templates</td><td class='n'><span class="chip r">Missing</span></td><td>Write 5 to 6: city 3N; city 3N and Sentosa 1N; city 3N and Sentosa 2N; Sentosa 3N; a budget 3N in Little India or Bugis; a 5-star 4N.</td></tr>
+<tr><td>Offbeat band</td><td>Destination page</td><td>Towns most trips skip</td><td>No city is marked offbeat. 8 sights are (Pulau Ubin, Tiong Bahru, Haw Par Villa and others)</td><td class='n'><span class="chip a">Partial</span></td><td>The band works by town, so hide it for Singapore, or let it use sights.</td></tr>
+<tr><td>Traveller photos and videos</td><td>Traveller moments, day photos, real trips</td><td>15 per country in the prototype</td><td>0 submissions</td><td class='n'><span class="chip r">Missing</span></td><td>Collect after the first trips.</td></tr>
+</table></div>
+    <p class="muted">Bali, Vietnam and Thailand figures are from the Japan check on 21 December.</p></section>
+  <section id="city"><h2>City data (the 2 bases)</h2><div class="tablewrap"><table>
+<tr><th>Data point</th><th>Where the app shows it</th><th>Bali, Vietnam, Thailand today</th><th>Singapore in Trailix (30 Dec)</th><th>Status</th><th>What to do</th></tr>
+<tr><td>Tagline, description, coordinates</td><td>City page header, cities step</td><td>Filled for bases</td><td>Filled for both bases and the cruise</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Honest bit, positives, negatives</td><td>City page "…, honestly"</td><td>Filled for bases</td><td>Filled. Plain about small rooms, ticket costs and man-made beaches.</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Nights, crowd level, themes, tags</td><td>Cities step chips, route picker</td><td>Filled</td><td>Filled (Singapore 3N, gets busy, Family, Culture, Walkable)</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>How to reach (from India and between cities)</td><td>City page</td><td>Filled</td><td>Filled: flight, then cab. City to Sentosa is 20 minutes by cab.</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Getting around</td><td>City page</td><td>Filled</td><td>Filled: MRT, Grab, walking, bus; Sentosa Express, cable car, free island buses</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Where to stay: area, note, rooms to ask for, suggested hotels</td><td>City page</td><td>Filled</td><td>Filled, with 12 suggested hotels for each base</td><td class='n'><span class="chip g">Ready</span></td><td>Suggested hotels are the default pick, and the top ones are all luxury. Choose a mix of prices.</td></tr>
+<tr><td>Months per city</td><td>City when to go</td><td>Filled</td><td>None of its own; both use the country months</td><td class='n'><span class="chip g">Ready</span></td><td>None. The weather is the same across the island.</td></tr>
+<tr><td>City FAQs</td><td>City common questions</td><td>Filled</td><td>7 generated plus 5 extra for each base</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>City photos</td><td>City hero, cities step, route picker</td><td>13 of 25 Vietnam cities, 27 of 85 Bali</td><td>Singapore 13, Sentosa 10, Cruise 0</td><td class='n'><span class="chip g">Ready</span></td><td>Photos for the cruise before showing its page.</td></tr>
+<tr><td>Sight photos (city gallery)</td><td>City gallery, things to do</td><td>Hanoi 12, Bangkok 11, Ubud 14</td><td>84 of 91 sights have 3 to 5 photos</td><td class='n'><span class="chip g">Ready</span></td><td>Add the 7 missing: Clarke Quay, Raffles Hotel, Tiong Bahru, Joo Chiat, MacRitchie, Rainforest Wild Asia, iFly.</td></tr>
+<tr><td>Where to eat</td><td>City page restaurants with map pins</td><td>Bali 210, Vietnam 141, Thailand 70 restaurants</td><td>0 restaurants. 3 hawker centres exist as sights (Maxwell, Lau Pa Sat, Newton).</td><td class='n'><span class="chip r">Missing</span></td><td>Add about 5 per base, with veg and Indian options marked. Or hide the section.</td></tr>
+<tr><td>Where to shop</td><td>City page shops with map pins</td><td>Bali 17, Vietnam 20</td><td>0 shopping places. Orchard Road, Bugis Street, Mustafa and Chinatown market exist as sights.</td><td class='n'><span class="chip r">Missing</span></td><td>Add about 5 for the city from those sights. Or hide the section.</td></tr>
+<tr><td>Pairs with</td><td>City page "Travellers pair … with"</td><td>Filled</td><td>Filled (Singapore pairs with Sentosa Island and the cruise)</td><td class='n'><span class="chip g">Ready</span></td><td>Take the cruise out if its page is hidden.</td></tr>
+</table></div></section>
+  <section id="trip"><h2>Builder and itinerary data</h2><div class="tablewrap"><table>
+<tr><th>Data point</th><th>Where the app shows it</th><th>Bali, Vietnam, Thailand today</th><th>Singapore in Trailix (30 Dec)</th><th>Status</th><th>What to do</th></tr>
+<tr><td>Sights (individual activities) with coordinates</td><td>Things to do, map pins, activities step</td><td>Hundreds per country</td><td>91 sights, all 91 on the map: 76 in the city, 15 on Sentosa</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Sight scores and ratings</td><td>Ratings on activity cards, day ratings</td><td>Scored</td><td>All 91 "Unscored"</td><td class='n'><span class="chip r">Missing</span></td><td>Run the scoring. Until then hide ratings for Singapore.</td></tr>
+<tr><td>Bookable tours</td><td>Day plans, activity detail</td><td>Vietnam 545, Thailand 444, Bali 1,382</td><td>141, of which 25 are switched off. Mostly ticket combos: Gardens by the Bay, SkyPark, the Mandai parks, Sentosa rides.</td><td class='n'><span class="chip g">Ready</span></td><td>Delete the test tour (already switched off).</td></tr>
+<tr><td>Tours linked to their sights</td><td>Photos, map pins and ratings on day plans</td><td>Linked</td><td>52 of the 116 live tours are linked to no sight, including Universal Studios (ticket only), the Oceanarium and both Duck Tours entries</td><td class='n'><span class="chip a">Partial</span></td><td>Link them. Without a link the app has no photo or pin to show for that day.</td></tr>
+<tr><td>Tour reviews</td><td>Activity ratings and review counts</td><td>Hundreds of reviews</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Collect after trips. Hide counts until there are 5 or more.</td></tr>
+<tr><td>Leisure days</td><td>Free days in day plans</td><td>14 to 24</td><td>3 (Singapore, Sentosa Island, Cruise)</td><td class='n'><span class="chip g">Ready</span></td><td>None for launch</td></tr>
+<tr><td>Transfers</td><td>Transfer cards between and inside cities</td><td>159 to 208</td><td>22: airport day and night rates, city to Sentosa, cruise terminal, car for a half or full day, coach to Kuala Lumpur</td><td class='n'><span class="chip g">Ready</span></td><td>None. All are by road, which the app already shows.</td></tr>
+<tr><td>Day-plan templates (day combos)</td><td>Auto-built day plans, Change day plan options</td><td>Bali 19,419, Vietnam 5,836, Thailand 6,588</td><td>0. The recommender has no Singapore</td><td class='n'><span class="chip r">Missing</span></td><td>Blocking for the in-app builder. No sold trips to learn from, so make them by hand.</td></tr>
+<tr><td>Travel times between hotels, sights and the airport</td><td>Day timing, "X min away"</td><td>Bali 2,070, Thailand 1,413, Vietnam 1,165 cached routes</td><td>0</td><td class='n'><span class="chip r">Missing</span></td><td>Run the routes job. Can run now: sights are on the map, and the hotel we checked has its location.</td></tr>
+<tr><td>Transit points</td><td>Flight legs, transfers, map</td><td>28 to 40</td><td>1 (Changi), not enriched</td><td class='n'><span class="chip a">Partial</span></td><td>Enrich Changi. Add Marina Bay Cruise Centre and HarbourFront.</td></tr>
+<tr><td>Hotels linked to their city</td><td>Change hotel list per city, city "where to stay"</td><td>Vietnam cities show 3,584 hotels (Hanoi)</td><td>All 1,346 are linked: Singapore 1,308, Sentosa 29, Cruise 9</td><td class='n'><span class="chip g">Ready</span></td><td>None. This is a blocker for Japan, not here.</td></tr>
+<tr><td>Hotels picked by us</td><td>Stays, change hotel list</td><td>Handpicked per country</td><td>49 handpicked (3 on Sentosa), 125 in the collection, 0 sold</td><td class='n'><span class="chip a">Partial</span></td><td>14 of the 49 handpicked hotels have no rooms. Fix or replace them. Add 2 or 3 mid-priced Sentosa hotels.</td></tr>
+<tr><td>Room details (size, beds, photos, view)</td><td>Hotel page rooms, room sheet</td><td>Filled from supplier</td><td>Filled where rooms exist (Marina Bay Sands 81 rooms, Capella 13, Village Hotel Sentosa 4)</td><td class='n'><span class="chip g">Ready</span></td><td>None</td></tr>
+<tr><td>Hotel photos, star rating</td><td>Hotel cards, hotel page, Luxury row</td><td>Filled</td><td>The 3 hotels checked have 1 hotel photo each. 7 handpicked hotels have no star rating, Marina Bay Sands and Andaz among them.</td><td class='n'><span class="chip a">Partial</span></td><td>Add hotel photos and stars for the handpicked list. The Luxury row needs the stars.</td></tr>
+<tr><td>Room amenities</td><td>Hotel page</td><td>Almost empty everywhere</td><td>Empty</td><td class='n'><span class="chip a">Partial</span></td><td>Same gap as other countries</td></tr>
+<tr><td>Add-ons (visa, passes, SIM)</td><td>Add-ons on the itinerary, visa section</td><td>Vietnam 23, Bali 256 (21 Dec)</td><td>1: 30-day multi-entry visa at ₹5,040. The shared insurance and flight extras also apply.</td><td class='n'><span class="chip a">Partial</span></td><td>Fix the visa price. Add eSIM, Universal Studios Express and airport lounge if we sell them.</td></tr>
+<tr><td>Flight legs and fares</td><td>Flights section</td><td>Airports and fares in the flight engine</td><td>Changi exists as a transit point</td><td class='n'><span class="chip a">Partial</span></td><td>Confirm the flight engine has SIN with Singapore fares.</td></tr>
+<tr><td>Travel consultants for Singapore</td><td>Consultant card</td><td>Bali, Vietnam, Thailand teams</td><td>No Singapore travel avatar among the latest ones</td><td class='n'><span class="chip r">Missing</span></td><td>Name the Singapore sellers and approve their profiles.</td></tr>
+</table></div></section>
+
+  <section id="only">
+    <h2>Singapore-only needs</h2>
+    <p class="muted">Things other countries do not need, so the app or Trailix has no good place for them yet.</p>
+    <ul>
+      <li><b>Areas inside one city.</b> 1,308 hotels sit under one city, "Singapore". Couples choose between Marina Bay, Clarke Quay, Orchard, Little India and Bugis. On the hotel we checked, the area field also just says "Singapore", so the hotel list cannot filter by area yet.</li>
+      <li><b>Ticket only, shared or private.</b> The same visit is sold up to three ways: ticket only, with a shared transfer, or with a private transfer. The day plan must say which one it is.</li>
+      <li><b>Timed tickets.</b> The SkyPark deck and the Skyline Luge have prime and non-prime prices. The day plan should show the slot that was bought.</li>
+      <li><b>Combo days.</b> Most Sentosa tours are three or four rides sold as one (cable car, luge, Oceanarium, Wings of Time). The day card needs to list each part, not one long title.</li>
+      <li><b>Cruises.</b> 9 sailings are stored as hotels, with cabins as rooms (Disney Adventure, Penang, Melaka, Phuket, Bali). They have sailing dates, ports and boarding times that a hotel card cannot show. The ship leaves and comes back, so the visa must still be valid on the return day.</li>
+      <li><b>SG Arrival Card.</b> Free, online, within 3 days before landing. It is not a visa, and some websites charge for it, so link only to the official one.</li>
+      <li><b>Rules and fines.</b> Vapes are illegal, and there are fines for littering and for eating on trains. Worth a line in the booked trip's "before you go".</li>
+      <li><b>Families.</b> Much of the content is about theme parks and children. Ticket prices depend on a child's age, so the lead form's child ages must reach the seller.</li>
+      <li><b>Price jumps.</b> Formula 1 (late September or early October) raises hotel prices and closes roads. June, July and December are also peak season.</li>
+    </ul>
+  </section>
+
+  <section id="proto">
+    <h2>Where the prototype and Trailix disagree</h2>
+    <p class="muted">The prototype was filled before this check. Use it for the layout and the flow, and Trailix for the content.</p>
+    <div class="tablewrap"><table>
+<tr><th>What</th><th>Trailix says</th><th>Prototype shows</th><th>Do this in the app</th></tr>
+<tr><td>Cities</td><td>2 bases: Singapore and Sentosa Island, plus the cruise</td><td>5 places: Marina Bay, Sentosa, Orchard, Chinatown, Kampong Glam</td><td>Follow Trailix. Show the areas inside the Singapore city page (where to stay), not as cities.</td></tr>
+<tr><td>December and August</td><td>December is peak season (rainy but busy). August is mid-season.</td><td>December is off season, August is peak</td><td>Follow Trailix. "Quietest time" in December is wrong for prices.</td></tr>
+<tr><td>Best months</td><td>Go Feb to Mar. Skip Nov to Dec.</td><td>Go February to August</td><td>Follow Trailix</td></tr>
+<tr><td>Flights from India</td><td>9 cities, with Hyderabad, Ahmedabad, Kochi and Pune</td><td>5 cities; times differ by up to 30 minutes</td><td>Follow Trailix once Pune is confirmed</td></tr>
+<tr><td>Booked and sold trips</td><td>None sold</td><td>Sample "Most booked", "Recently booked" and a booked trip</td><td>Hide the rows until there are real bookings</td></tr>
+<tr><td>Food and shops</td><td>No restaurants or shops</td><td>Sample places</td><td>Hide, or fill in Trailix first</td></tr>
+<tr><td>Photos</td><td>26 of our own</td><td>Free stock photos that need a credit</td><td>Use the Trailix photos</td></tr>
+<tr><td>Prices</td><td>None</td><td>Samples, from ₹62,998</td><td>Set from costed plans</td></tr>
+</table></div>
+  </section>
+
+  <section id="fixes">
+    <h2>Trailix fixes found while checking</h2>
+    <ol>
+      <li><b>Two visa prices.</b> The destination profile says ₹2,100 plus about ₹1,300 (about ₹3,400). The visa add-on sells at ₹5,040. One of them should change, or the difference should be explained.</li>
+      <li><b>52 of 116 live tours are linked to no sight</b>, so they have no photo, pin or rating of their own.</li>
+      <li><b>14 of 49 handpicked hotels have no rooms</b>, including V Hotel Lavender, which is the most quoted Singapore hotel.</li>
+      <li><b>The same hotel appears twice</b>, once handpicked and once blacklisted: Raffles, JEN Tanglin and Crowne Plaza Changi Airport.</li>
+      <li><b>7 handpicked hotels have no star rating</b>, including Marina Bay Sands, Andaz and Frasers House.</li>
+      <li><b>All 91 sights are unscored</b>, and 7 have no photos.</li>
+      <li><b>The 3-night Disney sailing has no cabins</b>, and the 4-night one has no ship photos. The cruise city has no photos.</li>
+      <li><b>Small gaps:</b> the Changi line is empty, "Compare with" is empty, Pune's flight is not confirmed, and a test tour is still in the list (switched off).</li>
+    </ol>
+  </section>
+
+  <section id="app">
+    <h2>What the app needs</h2>
+    <p class="muted">For the engineering estimate. The prototype column is what you can click today.</p>
+    <div class="tablewrap"><table>
+<tr><th>What</th><th>In the prototype</th><th>What the real app needs</th></tr>
+<tr><td>Destination lists, picker, flag 🇸🇬, tags</td><td>Done. Home, Select destination, lead form, search and wishlist</td><td>Read the list from Trailix, with the visa tag and the trending tag</td></tr>
+<tr><td>Which countries build in the app</td><td>Done. Singapore opens the lead form, not the builder</td><td>A per-country switch, so the builder can be turned on later without a release</td></tr>
+<tr><td>Destination and city pages</td><td>Done, with sample content</td><td>Read from Trailix. Hide any section with no data.</td></tr>
+<tr><td>Lead form to CRM</td><td>Shown, not connected</td><td>Create the lead with destination Singapore and send it to the right sales team</td></tr>
+<tr><td>Seller-made plan</td><td>Done. View only, no change hotel, day or flight</td><td>Same rule for every lead-form country</td></tr>
+<tr><td>Flights</td><td>Changi and local arrival times added</td><td>Singapore is 2 h 30 min ahead of India; show local times</td></tr>
+<tr><td>Visa section on a booked trip</td><td>Done for Singapore (e-visa)</td><td>No fallback to Maldives content. Add the SG Arrival Card as a to-do, open 3 days before landing.</td></tr>
+<tr><td>Transfers</td><td>Road transfers, as today</td><td>Nothing new</td></tr>
+<tr><td>Cost breakdown</td><td>Same GST and TCS as Bali, Vietnam, Thailand</td><td>Finance to confirm for Singapore</td></tr>
+<tr><td>Cruise as a stay</td><td>Not built</td><td>A cruise has cabins, sailing dates and no address. Needs its own card before it can be shown well.</td></tr>
+</table></div>
+  </section>
+
+  <section id="demand">
+    <h2>Singapore demand today</h2>
+    <ul>
+      <li><b>Nothing sold yet.</b> Trailix shows 0 sold nights. Sellers have made Singapore itineraries only since 8 December: 54 deals, not counting tests, and none sold as of 29 December.</li>
+      <li>Trailix counts 16 quoted nights, all in Singapore city. Sentosa and the cruise have none.</li>
+      <li>Most quoted so far: leisure days (19), then single quotes for the Oceanarium, Madame Tussauds, Wings of Time, teamLab and the river cruise. Too few to pick favourites from.</li>
+      <li>Older bookings, from the revenue table (to 17 August): one Singapore booking in May 2025.</li>
+      <li>No Singapore ads appear in the ad data we have.</li>
+    </ul>
+    <p class="note">Sources: Trailix on 30 December, our analysis of seller itineraries on 29 December, and BigQuery. The main database (Postgres) could not be reached today, and the BigQuery leads table stops on 21 August, so Singapore lead numbers are not included.</p>
+  </section>
+
+  <section id="questions">
+    <h2>Open questions</h2>
+    <ol>
+      <li>Two cities (Singapore, Sentosa Island), as in Trailix, or areas like Marina Bay and Chinatown as separate places, as in the prototype?</li>
+      <li>Do we launch the cruise with Singapore, later, or not at all?</li>
+      <li>Which visa price is right: about ₹3,400 or ₹5,040?</li>
+      <li>Which sales team gets Singapore leads, and who are the consultants shown in the app?</li>
+      <li>What is the starting price per person?</li>
+      <li>Do we sell Singapore on its own, or also with Malaysia or Bali? Trailix already has a Singapore to Kuala Lumpur coach.</li>
+      <li>Show Where to eat and Where to shop from the food centres and markets we already have, or hide them until filled?</li>
+      <li>Is the main audience couples, or families too? Much of the content today is about theme parks.</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>
