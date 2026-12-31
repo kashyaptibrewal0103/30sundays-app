@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>One OTP on SMS and WhatsApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root { --pink: #E31B53; --ink: #181D27; --sub: #535862; --line: #E9EAEB; --bg: #FFFFFF; --soft: #FAFAFA; }
+  @media (prefers-color-scheme: dark) { :root { --pink: #FF5C85; --ink: #F5F5F6; --sub: #A4A7AE; --line: #2A2D33; --bg: #0F1115; --soft: #16181D; color-scheme: dark; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: Manrope, system-ui, sans-serif; font-size: 14.5px; line-height: 22px; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 28px 16px 40px; }
+  .kicker { font-size: 12px; font-weight: 700; color: var(--pink); margin: 0; }
+  h1 { font-size: 28px; line-height: 34px; margin: 6px 0 8px; letter-spacing: -.4px; }
+  h2 { font-size: 17px; margin: 0 0 6px; letter-spacing: -.2px; }
+  p { margin: 0 0 10px; }
+  a { color: var(--pink); }
+  .lead { color: var(--sub); max-width: 800px; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 0; }
+  .btn { padding: 10px 16px; border-radius: 999px; font-weight: 700; font-size: 13.5px; text-decoration: none; border: 1.5px solid #E31B53; }
+  .btn.solid { background: #E31B53; color: #fff; }
+  section { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+  ul, ol { margin: 6px 0 10px; padding-left: 20px; }
+  li { margin: 3px 0; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 13.5px; line-height: 19px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
+  th { font-size: 12.5px; color: var(--sub); font-weight: 700; }
+  td:first-child { font-weight: 700; width: 24%; }
+  .tablewrap { overflow-x: auto; }
+  .shots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 12px; }
+  .shot { margin: 0; }
+  .shot img { width: 100%; display: block; border-radius: 14px; border: 1px solid var(--line); }
+  figcaption { margin-top: 8px; font-size: 12.5px; color: var(--sub); line-height: 18px; }
+  figcaption b { color: var(--ink); display: block; font-size: 13.5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 760px) { .grid2 { grid-template-columns: 1fr; gap: 8px; } h1 { font-size: 24px; line-height: 30px; } .shots { display: flex; overflow-x: auto; padding-bottom: 8px; } .shot { flex: 0 0 200px; } td:first-child { width: 30%; } }
+  @media print { .links { display: none; } .grid2 { grid-template-columns: 1fr 1fr; gap: 14px; } @page { size: A4; margin: 9mm; } body { font-size: 10px; line-height: 14px; } .wrap { padding: 0; max-width: none; } h1 { font-size: 18px; line-height: 22px; } h2 { font-size: 12.5px; } section { margin-top: 7px; padding-top: 6px; } table, figcaption, figcaption b, th { font-size: 9px; line-height: 12px; } th, td { padding: 3px 6px 3px 0; } li { margin: 1px 0; } p, ul, ol { margin-bottom: 4px; } .shots { display: grid; gap: 8px; } .shot img { height: 165px; object-fit: contain; object-position: top; border: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Requirement, login, 31 Dec 2026</p>
+  <h1>One Get OTP button, same OTP on SMS and WhatsApp</h1>
+  <p class="lead">Today the customer picks SMS or WhatsApp when asking for the OTP, and picks again on every resend. We are removing that choice. One tap sends the same OTP on both, and the customer uses whichever arrives first.</p>
+  <div class="links">
+    <a class="btn solid" href="/otp-sms">Open the prototype</a>
+    <a class="btn" href="/otp-sms?step=otp&amp;wait=0">Resend</a>
+    <a class="btn" href="/otp-sms?step=otp&amp;wa=fail">Number not on WhatsApp</a>
+  </div>
+
+  <section>
+    <h2>What changes</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Screen</th><th>Today</th><th>New</th></tr>
+      <tr><td>Mobile number</td><td>Two buttons: Send OTP (SMS) and Get OTP on WhatsApp</td><td>One button: Get OTP. The line under it says the OTP comes on both SMS and WhatsApp.</td></tr>
+      <tr><td>Enter OTP</td><td>Says SMS or WhatsApp, whichever was picked</td><td>Always names SMS, WhatsApp and the mobile number</td></tr>
+      <tr><td>Resend</td><td>Two options: SMS or WhatsApp</td><td>One button: Resend OTP. No line under it, the top of the screen already says where the OTP goes.</td></tr>
+    </table></div>
+    <div class="shots">
+      <figure class="shot"><img src="otp-shots/02-number.jpg" alt="Mobile number entered, one Get OTP button" /><figcaption><b>1. Get OTP</b>One button, both named under it</figcaption></figure>
+      <figure class="shot"><img src="otp-shots/04-sms.jpg" alt="SMS arrives with the OTP" /><figcaption><b>2. The SMS arrives</b>One tap above the keyboard fills it</figcaption></figure>
+      <figure class="shot"><img src="otp-shots/05-whatsapp.jpg" alt="WhatsApp message arrives with the same OTP" /><figcaption><b>3. So does WhatsApp</b>Same OTP, with Copy code</figcaption></figure>
+      <figure class="shot"><img src="otp-shots/06-resend.jpg" alt="Countdown over, one Resend OTP button" /><figcaption><b>4. Resend OTP</b>One button, after 60 seconds</figcaption></figure>
+      <figure class="shot"><img src="otp-shots/10-nowa.jpg" alt="Number is not on WhatsApp, sent by SMS" /><figcaption><b>5. Not on WhatsApp</b>We say so, and SMS still works</figcaption></figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>Rules</h2>
+    <ul>
+      <li><b>Same OTP, sent together.</b> Each tap creates one OTP and sends it on both at the same time. Neither waits for the other.</li>
+      <li><b>Either one works.</b> The customer enters it once. After that, the OTP can't be used again.</li>
+      <li><b>Resend</b> opens after 60 seconds. It sends a new OTP on both, clears the boxes and restarts the 60 seconds.</li>
+      <li><b>Late messages still work.</b> Any OTP sent in the last 10 minutes is accepted until one is used.</li>
+      <li><b>If one fails,</b> the other carries on and the customer is not blocked. Show an error only if both fail, and let them resend at once.</li>
+      <li><b>Number not on WhatsApp:</b> say so, and send resends by SMS only until the number is changed.</li>
+      <li><b>Limits stay the same:</b> 5 OTPs per number in 10 minutes, and 5 wrong tries. One tap counts as one OTP, though two messages go out. After 5 wrong tries, Resend OTP opens at once.</li>
+      <li><b>Where:</b> every place in the app that asks for a mobile number and OTP to log in.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Copy</h2>
+    <div class="tablewrap"><table>
+      <tr><th>Where</th><th>Words</th></tr>
+      <tr><td>Under Get OTP</td><td>You'll get the OTP on both SMS and WhatsApp</td></tr>
+      <tr><td>Enter OTP</td><td>We've sent a 6-digit OTP on SMS and WhatsApp to +91 99710 19664</td></tr>
+      <tr><td>Resend button</td><td>Resend OTP in 45s, then Resend OTP</td></tr>
+      <tr><td>After a resend</td><td>New OTP sent on SMS and WhatsApp</td></tr>
+      <tr><td>Not on WhatsApp</td><td>This number isn't on WhatsApp. We've sent a 6-digit OTP by SMS to +91 99710 19664</td></tr>
+      <tr><td>Both failed</td><td>We couldn't send the OTP. Check your number and try again. (not in the prototype)</td></tr>
+      <tr><td>Wrong OTP</td><td>That OTP isn't right. Check it and try again.</td></tr>
+      <tr><td>5 wrong tries</td><td>Too many wrong tries. Resend the OTP to try again.</td></tr>
+      <tr><td>5 OTPs asked for</td><td>You've asked for too many OTPs. Try again in 10 minutes.</td></tr>
+    </table></div>
+  </section>
+
+  <section class="grid2">
+    <div>
+    <h2>Tracking</h2>
+    <ul>
+      <li><b>OTP requested:</b> first time or resend. No SMS or WhatsApp choice to record any more.</li>
+      <li><b>OTP delivered or failed:</b> one for SMS and one for WhatsApp, with the time taken and the reason if it failed.</li>
+      <li><b>OTP verified:</b> filled from SMS, pasted or typed, number of tries, and seconds since Get OTP.</li>
+    </ul>
+    </div>
+    <div>
+    <h2>To confirm</h2>
+    <ul>
+      <li><b>Cost:</b> every login now pays for an SMS and a WhatsApp message. Is that fine for the budget?</li>
+      <li><b>Numbers outside India:</b> do we send SMS to every country in the list, or only WhatsApp to some?</li>
+    </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

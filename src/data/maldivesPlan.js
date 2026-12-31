@@ -34,6 +34,26 @@ export const MEAL_COVERS = {
   aip: "Everything in all inclusive, plus premium drinks and the minibar.",
 };
 
+// The same in one short line, for a card.
+export const MEAL_LINE = {
+  bo: "Breakfast daily, other meals are extra",
+  hb: "Breakfast and dinner daily, lunch extra",
+  fb: "All three meals, soft drinks, no alcohol",
+  fbp: "All three meals and some drinks",
+  ai: "All meals, snacks and drinks, with alcohol",
+  aip: "All inclusive, with premium drinks too",
+};
+// The same, as lists: what each plan gives you, and what it leaves out.
+const MEAL_LISTS = {
+  bo: { yes: ["Breakfast every day"], no: ["Lunch and dinner", "Drinks and snacks"] },
+  hb: { yes: ["Breakfast and dinner every day"], no: ["Lunch", "Drinks and snacks"] },
+  fb: { yes: ["Breakfast, lunch and dinner every day", "Soft drinks at meals"], no: ["Alcohol", "Snacks between meals"] },
+  fbp: { yes: ["Breakfast, lunch and dinner every day", "A set list of drinks, some alcohol included"], no: ["Drinks outside the set list", "Snacks between meals"] },
+  ai: { yes: ["All meals and snacks", "House drinks all day, alcohol included"], no: ["Premium drinks"] },
+  aip: { yes: ["All meals and snacks", "House and premium drinks all day", "The minibar in your room"], no: [] },
+};
+export const mealLists = (id) => MEAL_LISTS[id] || MEAL_LISTS.fb;
+
 // ─── A room, said with what it looks out on ───
 // Whether the room gets the sunset, and its own pool or jacuzzi if it has
 // one, go in brackets after the name: "Water Villa (Sunset view, Private pool)".
@@ -58,7 +78,8 @@ const BASE_INCLUSIONS = {
   birthday: ["Room decoration", "Birthday cake"],
   anniversary: ["Room decoration", "Anniversary cake", "Sparkling wine"],
 };
-const BASE_EXCLUSIONS = ["Flights, unless you add them", "Spa treatments and excursions", "Drinks outside your meal plan", "Visa: free on arrival for Indians", "Travel insurance"];
+// What no room includes. What the meal plan leaves out goes above these.
+const BASE_EXCLUSIONS = ["Spa treatments and excursions not listed above", "Flights, unless you add them", "Travel insurance"];
 
 // ─── The resorts ───
 //
@@ -273,8 +294,39 @@ export const MV_TRIP_HERO = IMG(34);
 export const mvResort = (id) => MV_RESORTS.find((r) => r.id === id) || null;
 export const mvPhotos = (r) => (r?.photos || []).map(IMG);
 export const mvHero = (r) => IMG(r?.photos?.[0] ?? 30);
-export const mvInclusions = (r) => getResortById(r?.id)?.inclusions || BASE_INCLUSIONS;
-export const mvExclusions = () => BASE_EXCLUSIONS;
+const resortInclusions = (r) => getResortById(r?.id)?.inclusions || BASE_INCLUSIONS;
+
+// ─── What a room package comes with ───
+//
+// A package is a stay at the resort: its rooms, with the nights shared between
+// them, on one meal plan. Inclusions and exclusions are said once for it. The
+// meals and what they leave out come from the plan, so changing the plan
+// changes both lists; what is in the room is listed for each room.
+const SAID_BY_MEALS = /meal|all-inclusive plan|dining across|beverages/i;
+export function packageInclusions(r, split, planId) {
+  const inc = resortInclusions(r);
+  const meals = mealLists(planId);
+  const rooms = splitRooms(r, split).map((x) => x.room);
+  // The best room has nothing to be upgraded to.
+  const top = r.rooms.filter((x) => !x.family).reduce((a, b) => (b.perNight > a.perNight ? b : a));
+  const canUpgrade = rooms.some((x) => x.id !== top.id && !x.family);
+  return {
+    included: [
+      { key: "meals", title: `Meals: ${MEALS[planId]}`, items: meals.yes },
+      ...rooms.map((x) => ({ key: `room-${x.id}`, title: `In the ${x.name}`, items: x.amenities || [] })),
+      { key: "standard", title: "General inclusions", items: (inc.standard || []).filter((t) => !SAID_BY_MEALS.test(t)) },
+      { key: "special", title: "Special inclusions", items: (inc.special || []).filter((t) => canUpgrade || !/room upgrade/i.test(t)) },
+      { key: "honeymoon", title: "Honeymoon specials", items: inc.honeymoon || [] },
+      { key: "birthday", title: "Birthday specials", items: inc.birthday || [] },
+      { key: "anniversary", title: "Anniversary specials", items: inc.anniversary || [] },
+    ].filter((g) => g.items.length),
+    excluded: [...meals.no, ...BASE_EXCLUSIONS],
+  };
+}
+
+// The meal plan a package is on: the one chosen, or the resort's own.
+export const mealFor = (r, opt) => (r.meals.some((m) => m.id === opt?.meal) ? opt.meal : r.meal);
+
 export const mvFaqs = (r) => (getResortById(r?.id)?.faqs || []).map((f) => ({ q: f.question, a: f.answer }));
 
 // ─── Splits ───
@@ -514,7 +566,7 @@ export function priceOption(opt, ctx) {
   });
   childRooms = Math.round(childRooms);
   const rooms = roomLines.reduce((t, l) => t + l.amount, 0);
-  const plan = r.meals.find((m) => m.id === (opt.meal || r.meal)) || r.meals[0];
+  const plan = r.meals.find((m) => m.id === mealFor(r, opt));
   const meal = Math.round(plan.delta * people * nights * season * factor);
   const transfers = Math.round(r.transfer.perPerson * people * factor);
   const green = GREEN_TAX_PP_NIGHT * people * nights;
@@ -759,12 +811,20 @@ export function changeItems(base, draft) {
   }));
   draft.options.forEach((o) => {
     const b = base.options.find((x) => x.resortId === o.resortId);
+    if (b) {
+      const r = mvResort(o.resortId);
+      const was = mealFor(r, b); const now = mealFor(r, o);
+      if (was !== now) out.push({
+        key: `meals-${o.resortId}`, title: `Meal plan at ${r.name}`, detail: `${MEALS[was]} to ${MEALS[now]}`,
+        undo: (m) => ({ ...m, options: m.options.map((x) => (x.resortId === o.resortId ? { ...x, meal: b.meal } : x)) }),
+      });
+    }
     if (!b || base.nights !== draft.nights) return;
     if (splitKey(b.split) !== splitKey(o.split)) {
       const r = mvResort(o.resortId);
       out.push({
         key: `rooms-${o.resortId}`, title: `Rooms at ${name(o.resortId)}`, detail: `${stayLabel(r, b.split, ctx)} to ${stayLabel(r, o.split, ctx)}`,
-        undo: (m) => ({ ...m, options: m.options.map((x) => (x.resortId === o.resortId ? { ...x, split: b.split, meal: b.meal, requested: b.requested } : x)) }),
+        undo: (m) => ({ ...m, options: m.options.map((x) => (x.resortId === o.resortId ? { ...x, split: b.split, requested: b.requested } : x)) }),
       });
     }
   });
@@ -788,6 +848,14 @@ export const draftOf = (deal, version) => {
   const copy = { ...version.mv, options: version.mv.options.map(withoutLivePrice) };
   delete copy.flightsFactor;
   return copy;
+};
+
+// Another meal plan for a package. Nothing else about the trip moves, so unlike
+// other changes this keeps every price the version was saved at: the price goes
+// up or down by exactly what the new plan costs.
+export const withMeal = (deal, version, resortId, meal) => {
+  const cur = deal.draft?.baseId === version.id ? deal.draft.mv : version.mv;
+  return { ...cur, options: cur.options.map((o) => (o.resortId === resortId ? { ...o, meal } : o)) };
 };
 
 // The two-resort demo plan with some changes made and not yet saved: five

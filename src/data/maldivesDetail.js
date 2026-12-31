@@ -43,7 +43,7 @@ export function mvDetail(r, { nights = 4, similar = [] } = {}) {
     aboutSections: [
       { title: "The island", body: r.about },
       { title: "Getting there", body: `${r.transfer.label.replace(" · ", ", ")} from Malé airport, included in your price. ${r.transfer.type === "seaplane" ? "Seaplanes fly in daylight only, so a flight landing after 3 pm means a night near Malé first." : "Speedboats run day and night, so any flight works."}` },
-      { title: "Eating here", body: `${MEALS[r.meal]} is the plan that comes with this resort. ${r.meals.length > 1 ? "You can upgrade it for the whole stay below." : ""} The kitchen cooks Indian vegetarian food on request; tell them on day one.` },
+      { title: "Eating here", body: `${MEALS[r.meal]} is the plan that comes with this resort. ${r.meals.length > 1 ? "You can change it when you choose your rooms." : ""} The kitchen cooks Indian vegetarian food on request; tell them on day one.` },
       { title: "Good to know", body: r.honestNote },
     ],
     aboutCards: mvPhotos(r).slice(1, 4).map((url, i) => ({ url, caption: [r.atoll, r.transfer.label, r.tags[0]][i] })),

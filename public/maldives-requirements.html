@@ -59,7 +59,7 @@
 </head>
 <body>
 <div class="wrap">
-  <p class="kicker">REQUIREMENT · MALDIVES ITINERARY AND CUSTOMISATION · UPDATED 29 DEC 2026</p>
+  <p class="kicker">REQUIREMENT · MALDIVES ITINERARY AND CUSTOMISATION · UPDATED 30 DEC 2026</p>
   <h1>Maldives: one itinerary, resorts to compare, built and changed in the app</h1>
   <p class="lead">Bali, Vietnam and Thailand are built in the app and changed in the app. The Maldives is a lead form and a phone call: our sales team sends quotes, one per resort, and My Plans shows each quote as its own card with the same version and a different quote number. Customers cannot tell what they are looking at, and they cannot change anything. This makes a Maldives plan one itinerary, like every other trip: dates, nights and travellers, with resort options to compare in place of days, each with its own room split. Every change works the way it does on a Bali trip, and saving makes a new version with live prices.</p>
 
@@ -70,11 +70,13 @@
   <p class="url">Prototype link: <span id="proto-url">/maldives-prototype</span>. Every step down the left opens the real screen in the phone, in the state it describes, and you can keep tapping from there. Every screenshot below links to its step.</p>
   <p class="url"><b>Groups, families and rooms</b> (29 Dec): the customer now sets the number of rooms on Who is travelling, and every resort shows the rooms the group gets. The rules, screens and copy are in <a href="/rooms-requirements.html#maldives">the rooms requirement, section 7</a>. The screenshots here show a couple's trip, which has not changed.</p>
 
+  <p class="url"><b>Meal plan, inclusions and documents</b> (30 Dec): the meal plan and the inclusions and exclusions now belong to the room package, said once. The customer can change the meal plan on the resort page, and download the resort's documents. See <a href="#package">Room packages</a>.</p>
+
   <nav class="toc">
     <a href="#problem">The problem</a><a href="#scope">Scope</a><a href="#rules">The rules</a><a href="#cases">Every case</a>
     <a href="#start">1. Starting a trip</a><a href="#plans">2. My Plans</a><a href="#trip">3. The trip</a><a href="#edit">4. Customise</a>
     <a href="#save">5. Unsaved changes and saving</a><a href="#add">6. Add resort</a><a href="#resort">7. A resort on the trip</a><a href="#adding">8. Adding a resort</a><a href="#combo">9. Make your own combination</a>
-    <a href="#splits">Room splits</a><a href="#pricing">Pricing</a><a href="#data">What development needs</a><a href="#copy">Copy</a><a href="#corners">Corner cases</a><a href="#tracking">Tracking</a><a href="#questions">Open questions</a>
+    <a href="#splits">Room splits</a><a href="#package">Room packages: meal plan, inclusions</a><a href="#pricing">Pricing</a><a href="#data">What development needs</a><a href="#copy">Copy</a><a href="#corners">Corner cases</a><a href="#tracking">Tracking</a><a href="#questions">Open questions</a>
   </nav>
 
   <section id="problem">
@@ -110,11 +112,12 @@
           <li>After every change, the page goes to what changed and marks it.</li>
           <li>Add resort (list, sort, filters) and the resort page (room splits, replace, add, request a price).</li>
           <li>Make your own combination: any rooms, any nights, priced before it is chosen.</li>
+          <li>Changing the meal plan of a room package, with the price moving to match. <span class="chip g">New 30 Dec</span></li>
+          <li>Inclusions and exclusions for a room package, and the resort's documents to download. <span class="chip g">New 30 Dec</span></li>
         </ul>
       </div>
       <div class="box"><b class="t">Not in this release</b>
         <ul>
-          <li>Meal plan upgrades by the customer (the resort's own plan is shown; the consultant handles upgrades).</li>
           <li>Booking and paying for a Maldives trip in the app (as today, through the consultant).</li>
           <li>Seaplane timing checks against flights (the resort page says when seaplanes fly; the consultant adds a Malé night if needed).</li>
           <li>Mauritius and New Zealand, which keep today's lead form.</li>
@@ -131,8 +134,9 @@
       <li><b>Up to four.</b> A plan holds at most four resort options. With four, Add another resort is replaced by a line saying to remove one first.</li>
       <li><b>At least one.</b> The last resort cannot be removed; the sheet offers to add another instead.</li>
       <li><b>Price shown.</b> With several options, the plan's price is the lowest trip total among them, labelled <b>Starting from</b>. With one, it is that option's price, labelled <b>Final price</b> (or the exact price on the My Plans card).</li>
-      <li><b>Changes wait.</b> Removing or adding a resort, changing a room split, and adding, changing or removing flights are held as unsaved changes on the trip until <b>Save Itinerary</b>, which fetches live prices and saves the next version.</li>
+      <li><b>Changes wait.</b> Removing or adding a resort, changing a room split, changing a meal plan, and adding, changing or removing flights are held as unsaved changes on the trip until <b>Save Itinerary</b>, which fetches live prices and saves the next version.</li>
       <li><b>New dates rebuild.</b> Changing them through Customise, Travel dates runs the itinerary loader and saves a new version straight away. The resorts already on the plan stay, with their rooms re-split for the nights; with fewer than three, resorts are added to make three. Anything unsaved goes into that version too.</li>
+      <li><b>One package, one meal plan.</b> The rooms of a stay together are one package. It has one meal plan and one list of inclusions and exclusions, never one per room. <span class="chip g">New 30 Dec</span></li>
       <li><b>Newly added comes first.</b> A resort just added appears at the top of the options.</li>
       <li><b>Flights are shared.</b> One set of flights goes with every resort option and is added to each option's total.</li>
       <li><b>Nights.</b> 4 nights are laid out by default. Under 3 or over 6, the dates screen recommends 3 to 6 and offers to fix it, without blocking.</li>
@@ -236,15 +240,16 @@
     <ul>
       <li>The heading carries the count: "Your resort options (3)". No line of text under it. An "OPTION 1" label above each card, never on the photo.</li>
       <li>Each card is built like a change-hotel card: photos you swipe with the dots in the centre and the photo count (tap a photo for the gallery); the name, with a round chevron beside it that says the card opens; stars, Booking.com score and Google score (with the Google logo). <span class="chip g">Updated 9 Dec</span></li>
-      <li><b>Meal plan, with what it covers.</b> The plan in bold, then what it does and does not include: <i>Half board: Breakfast and dinner every day. Lunch and drinks are extra.</i> <i>Full board: All three meals, with soft drinks at meals. Alcohol is extra.</i> <i>All inclusive: All meals, snacks and house drinks all day, alcohol included.</i></li>
       <li><b>Transfer and amenities, as plain chips.</b> Seaplane or Speedboat first (no minutes), then the resort's amenities: Infinity pool, Pool, Spa, Gym, Minibar, Water park, Kids club, Dive centre and so on. Only things the resort has. Not places nearby or things to see (no Long beach, Whale sharks nearby, House reef).</li>
       <li>No description lines about the island on the card.</li>
       <li><b>Your rooms</b> sits in a panel of its own, with a bed icon and the heading in ink. Each room: photo, name, and in brackets whether it gets the sunset and whether it has its own pool, for example <i>Beach Villa (Sunset view)</i>, <i>Water Villa (No sunset view)</i>, <i>Overwater Pool Bungalow (Sunset view, Plunge pool)</i>, <i>Wind Villa with Pool (Sunset view, Private pool)</i>. The nights sit in a small outlined box: 2N.</li>
+      <li><b>Meal plan, once, under the rooms</b>: <i>Meal plan: All inclusive</i>, and one line on what it means, <i>All meals, snacks and drinks, with alcohol</i>. It is for all the rooms together. It cannot be changed here, only on the resort page. <span class="chip g">Updated 30 Dec</span></li>
+      <li><b>Inclusions and exclusions</b>, one row under the meal plan. It opens a bottom sheet for the whole package (see <a href="#package">Room packages</a>). <span class="chip g">New 30 Dec</span></li>
       <li>Then the price on its own (no "trip total" wording), Change rooms and the bin.</li>
       <li>Change rooms opens the resort at its room split. The bin asks first (see Remove). Tapping anywhere on the card opens the resort.</li>
       <li>Under the cards, <b>Similar resorts</b>: the resorts not on the plan, in a row that scrolls sideways, each with stars, score, Seaplane or Speedboat, the meal plan and Starting from. View all opens the full list (section 6).</li>
     </ul>
-    <div class="row" data-shots="trip-top:Top of the trip:trip|trip-card:A resort option, all inclusive:trip|trip-card-2:Your rooms, sunset and jacuzzi:trip|trip-card-hb:Half board, plunge pool:trip|trip-gallery:Gallery:trip|trip-remove:Remove, asks first:remove|trip-add-btn:Similar resorts:trip"></div>
+    <div class="row" data-shots="trip-top:Top of the trip:trip|trip-card:A resort option, all inclusive:trip|trip-card-2:Your rooms, sunset and jacuzzi:trip|trip-card-hb:Half board, plunge pool:trip|trip-inclusions:Inclusions and exclusions:trip|trip-gallery:Gallery:trip|trip-remove:Remove, asks first:remove|trip-add-btn:Similar resorts:trip"></div>
     <h3>Flights, consultant, reviews</h3>
     <ul>
       <li>Flights: the section every trip has. Flying from, with Change city; International flights; the app's flight card (airline and fare, outbound and return, Change and Remove, Tap to view flight details with luggage). With none, "International flights not added" with Add.</li>
@@ -255,11 +260,11 @@
     <div class="row" data-shots="trip-flights:Flights:flights|trip-flight-sheet:Choose flights:flights-add|trip-consultant-reviews:Consultant and reviews:trip"></div>
     <h3>Cost breakdown</h3>
     <ul>
-      <li>The rows every trip shows: Flights (if added, with the outdated-fare note), Hotels, Taxes, and a pink Total row.</li>
+      <li>The rows every trip shows: Flights (if added, with the outdated-fare note), Rooms, Transfers, Taxes, and a pink Total row. A plan above the resort's own adds a row with its name: <i>Meal plan (All inclusive premium)</i>. <span class="chip g">Updated 30 Dec</span></li>
       <li>With several resorts, a pill per resort above the rows; pick one and the rows are that resort's. With one resort, no pills.</li>
       <li>While there are unsaved changes, a line under it says it is an estimate until saved.</li>
     </ul>
-    <div class="row" data-shots="trip-cost:Several resorts:cost-one|trip-cost-single:One resort:cost-all|trip-v1:An earlier version:v1"></div>
+    <div class="row" data-shots="trip-cost:Several resorts:cost-one|trip-cost-meal:With a higher meal plan:cost-one|trip-cost-single:One resort:cost-all|trip-v1:An earlier version:v1"></div>
   </section>
 
   <section id="edit">
@@ -296,7 +301,7 @@
     <h2>5. Unsaved changes and saving</h2>
     <ul>
       <li>The same panel as a Bali trip, above the bar: a pink sparkle and "2 changes since your last version". Open it for each change with its title, detail and <b>Undo</b>, and <b>Discard all changes</b>.</li>
-      <li>Changes listed: Resort added, Resort removed, Rooms at a resort (old split to new), Flights added, changed or removed.</li>
+      <li>Changes listed: Resort added, Resort removed, Rooms at a resort (old split to new), Meal plan at a resort (old plan to new), Flights added, changed or removed.</li>
       <li>The bar: Indicative total (or Indicative, starting from), the price with an info icon that jumps to the cost breakdown, "Not saved yet" (with "flight prices are tentative" when flights are on), and <b>Save Itinerary</b>.</li>
       <li>Save Itinerary: the bar shows the spinner, "Fetching your price, please wait…" and rotating lines, then saves the next version and shows Final price or Starting from, "Quote generated on", PDF and Call consultant.</li>
     </ul>
@@ -306,6 +311,7 @@
       <tr><th>Change</th><th>Where the page goes</th><th>What marks it</th></tr>
       <tr><td>Resort added</td><td>The new resort, first in the list</td><td>The card settles into place with a ring. Tag: Added</td></tr>
       <tr><td>Rooms changed</td><td>That resort, with Your rooms in full view</td><td>A ring round Your rooms. Tag: Rooms changed</td></tr>
+      <tr><td>Meal plan changed on the resort page</td><td>That resort, with Your rooms in full view</td><td>A ring round Your rooms. Tag: Meal plan changed</td></tr>
       <tr><td>Resort removed</td><td>That card</td><td>The card closes up and the next resort slides into its place</td></tr>
       <tr><td>Flights added, changed or removed</td><td>Flights</td><td>A ring round the section</td></tr>
       <tr><td>Travel dates changed</td><td>The top of the trip</td><td>The dates are tinted pink</td></tr>
@@ -317,7 +323,7 @@
       <li>If the customer scrolls while the page is moving, the page stops and lets them.</li>
       <li>With reduced motion turned on in the phone's settings, the page jumps instead of gliding, and the ring and tag show without moving.</li>
     </ul>
-    <div class="row" data-shots="land-added:Resort added:adding|land-rooms:Rooms changed:rooms|land-removed:A card closing up:remove|land-flights:Flights changed:flights-add|land-back:Undo, added back:remove"></div>
+    <div class="row" data-shots="land-added:Resort added:adding|land-rooms:Rooms changed:rooms|land-meal:Meal plan changed:rooms|land-removed:A card closing up:remove|land-flights:Flights changed:flights-add|land-back:Undo, added back:remove"></div>
     <h3>The changes panel and saving</h3>
     <div class="row" data-shots="changes-bar:Changes since your last version:changes|changes-open:Each change with Undo:changes|saving:Fetching the latest prices:changes|saved:Saved as the next version:changes"></div>
   </section>
@@ -326,7 +332,7 @@
     <h2>6. Add resort</h2>
     <ul>
       <li>Opened from Customise, Add resort, or from View all under Similar resorts. Built like the change-hotel screen. Header: "<b>Add resort</b> · 6 options", with dates, nights and travellers. No line of text under it. <span class="chip g">Updated 29 Dec</span></li>
-      <li>Every resort not already on the plan. Each card: photos with dots (tap for the gallery), the name with a round chevron, stars, Booking.com and Google scores, the atoll, the meal plan with what it covers, Seaplane or Speedboat and the amenities as chips (the same as the cards on the trip), and Starting from with the nights. No honest bit here. <span class="chip g">Updated 9 Dec</span></li>
+      <li>Every resort not already on the plan. Each card: photos with dots (tap for the gallery), the name with a round chevron, stars, Booking.com and Google scores, the atoll, Seaplane or Speedboat and the amenities as chips, then <b>Rooms in this price</b>: the rooms, the meal plan and Inclusions and exclusions, the same as on the trip, with no Change. Then Starting from with the nights. No honest bit here. <span class="chip g">Updated 30 Dec</span></li>
       <li>A floating bar at the bottom: quick filters (5 star, 9+ rated, All inclusive, Seaplane, Speedboat) and one button for the Filters and Sort sheet.</li>
       <li>Sort: Recommended, Price low to high, Price high to low, Rating high to low. Filters: resort category, rating, meal plan.</li>
       <li>Tap a resort for its page, in the add flow (section 8).</li>
@@ -338,15 +344,16 @@
     <h2>7. A resort on the trip</h2>
     <ul>
       <li>Opened by tapping a resort option card. The hotel page, for a resort: photos, name with stars and scores, then check-in and check-out with nights and travellers (no transfer line).</li>
-      <li>Then: the honest bit, about the stay, amenities, ratings and reviews (no AI summary), the room split, inclusions, exclusions, check-in times, policies, legal notes and questions. No Where you'll be, no food and drink, and <b>no Similar resorts</b>: another resort is added from Add resort.</li>
+      <li>Then: the honest bit, about the stay, the room split, amenities, <b>Resort documents</b>, ratings and reviews (no AI summary), check-in times, policies, legal notes and questions. There is no list of inclusions for the whole resort: they are on each room package. <span class="chip g">Updated 30 Dec</span>  No Where you'll be, no food and drink, and <b>no Similar resorts</b>: another resort is added from Add resort.</li>
       <li><b>Your room split</b>: the split on the trip first, marked On your trip, with its price. Then <b>Other ways to stay</b>: the top four, straight away, each at its exact price. No second level to open.</li>
+      <li>Every package, the one on the trip and the others, has its own <b>Meal plan</b> line with <b>Change</b>, and one <b>Inclusions and exclusions</b> row (see <a href="#package">Room packages</a>). <span class="chip g">New 30 Dec</span></li>
       <li>Last in the list: <b>Make your own combination</b> (section 9).</li>
       <li>The bar: the current split and its price on the left, <b>Change room split</b> on the right, which scrolls to the other ways to stay.</li>
       <li>Tap a room for the hotel page's room sheet (photos, size, beds, sleeps, meals, cancellation, what is in the room).</li>
-      <li>Selecting another split opens a confirmation straight away: "Change your room split?" with NOW and NEW, each with its price, and Change room split. Go back leaves the split as it was.</li>
+      <li>Selecting another split opens a confirmation straight away: "Change your room split?" with NOW and NEW, each with its meal plan and price, and Change room split. Go back leaves the split as it was.</li>
       <li>After it, the change waits on the trip, ready for Save Itinerary.</li>
     </ul>
-    <div class="row" data-shots="resort-top:Resort page:resort|resort-stay:Stay and honest bit:resort|resort-reviews:Ratings and reviews:resort|resort-your-split:Your room split:rooms|resort-more:Other ways, and your own:rooms|resort-confirm:Change your room split?:rooms|resort-request:A split on request:request|resort-room-sheet:Room details:rooms|resort-inclusions:Inclusions:meal|resort-exclusions:Exclusions and policies:meal"></div>
+    <div class="row" data-shots="resort-top:Resort page:resort|resort-stay:Stay and honest bit:resort|resort-reviews:Ratings and reviews:resort|resort-your-split:Your room split:rooms|resort-meal:Change the meal plan:rooms|resort-meal-changed:Meal plan changed:rooms|resort-more:Other ways, and your own:rooms|resort-confirm:Change your room split?:rooms|resort-request:A split on request:request|resort-room-sheet:Room details:rooms|resort-documents:Resort documents:resort|resort-policies:Policies:resort"></div>
   </section>
 
   <section id="adding">
@@ -355,6 +362,7 @@
       <li>Opened from the Add resort list or a Similar resorts card. The room split with the lowest price is already chosen, so the resort can be added straight away.</li>
       <li>The bar: that split and its exact price, and <b>Add resort</b> (or <b>Request price &amp; add</b> when it is not priced). It used to say Add to plan. <span class="chip g">Updated 29 Dec</span></li>
       <li><b>Your room split</b> shows the chosen split first, then <b>Other ways to stay</b>: the top four, each at its exact price, then Make your own combination.</li>
+      <li>Change on the chosen package moves its price and the bar's price. The resort is added with that meal plan. <span class="chip g">New 30 Dec</span></li>
       <li>Pick another: the bar changes to that split and its price.</li>
       <li>Back on the trip, the new resort is the first option, as an unsaved change. The page goes to it and marks it Added (section 5). Save Itinerary fetches the latest prices and saves the version.</li>
     </ul>
@@ -368,9 +376,10 @@
       <li>Every room at the resort, one under the other, and nothing above them: photo, name, size and view. No price a night. Tap a room for its details in the room sheet.</li>
       <li>One control per room: <b>Select number of nights</b>, a dropdown. Opening it on a room with no nights yet fills in every night still free (4, then 2, then 1, as rooms are added). None takes a room out.</li>
       <li>Asking for more nights than are free says "Only 1 night left for this room." on the card and keeps what it had. With every night taken: "Every night already has a room. Take a night off another room first."</li>
+      <li>Only rooms and nights here. <b>No meal plan and no inclusions on this screen.</b> <span class="chip g">New 30 Dec</span></li>
       <li>A room below its minimum nights says the resort prices it on request.</li>
       <li>The bar: the rooms so far ("2N Beach Villa + 1N Water Retreat") and "2 of 4 nights chosen". <b>Fetch price</b> stays grey until every night has a room. Then "Fetching price…", then the price (or On request) and <b>Select</b>. Changing anything after that means fetching again.</li>
-      <li>Select: the combination leads the room split list as <b>Your combination</b>, chosen. Not on the trip: the bar shows Add resort. On the trip: the Now and New confirmation opens to replace the split.</li>
+      <li>Select: the combination leads the room split list as <b>Your combination</b>, chosen. It has its Meal plan with Change, and Inclusions and exclusions, like every package. It starts on the resort's own plan, or on the plan already on the trip. Not on the trip: the bar shows Add resort. On the trip: the Now and New confirmation opens to replace the split; Go back keeps the combination in the list, so its meal plan can be changed first.</li>
       <li>A split the trip already has costs here what it costs on the trip.</li>
     </ul>
     <div class="row" data-shots="combo-empty:Every room:combo|combo-error:Nights, and one too many:combo|combo-fetching:Fetching the price:combo|combo-fetched:Priced, Select:combo|combo-room-sheet:Room details:combo|combo-top:Your combination, at the top:combo"></div>
@@ -390,17 +399,63 @@
     </ul>
   </section>
 
+  <section id="package">
+    <h2>Room packages: meal plan, inclusions and documents <span class="chip g">New 30 Dec</span></h2>
+    <p>A package is the rooms of one stay together, for example 2N Beach Villa + 2N Water Villa. The meal plan and the inclusions and exclusions are for the package.</p>
+    <h3>Meal plan</h3>
+    <div class="tablewrap"><table>
+      <tr><th>Plan</th><th>The one line under it</th></tr>
+      <tr><td>Breakfast only</td><td class="quote">Breakfast daily, other meals are extra</td></tr>
+      <tr><td>Half board</td><td class="quote">Breakfast and dinner daily, lunch extra</td></tr>
+      <tr><td>Full board</td><td class="quote">All three meals, soft drinks, no alcohol</td></tr>
+      <tr><td>Full board plus</td><td class="quote">All three meals and some drinks</td></tr>
+      <tr><td>All inclusive</td><td class="quote">All meals, snacks and drinks, with alcohol</td></tr>
+      <tr><td>All inclusive premium</td><td class="quote">All inclusive, with premium drinks too</td></tr>
+    </table></div>
+    <ul>
+      <li>The line must fit on one line on a small phone (360 wide).</li>
+      <li>Every package starts on the resort's own plan. For a resort on the trip, the other packages start on the trip's plan, so prices compare fairly.</li>
+      <li><b>Change</b> opens a sheet: the plans this resort offers, what each covers, Current plan on the one in use, what each other adds or takes off, and the <b>New total</b>. <b>Update meal plan</b> applies it.</li>
+      <li>On the package that is on the trip, the change waits on the trip as unsaved, with Undo. On another package it changes that card's price only, until it is selected.</li>
+      <li>Only that package's price moves, by the amount the sheet showed. Other resorts keep their prices.</li>
+      <li>With one plan at the resort, there is no Change.</li>
+    </ul>
+    <div class="tablewrap"><table>
+      <tr><th>Screen</th><th>Meal plan</th><th>Change</th><th>Inclusions and exclusions</th></tr>
+      <tr><td>Trip, resort card</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Add resort, resort card</td><td>Yes</td><td>No</td><td>Yes</td></tr>
+      <tr><td>Resort page, every package</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Make your own combination</td><td>No</td><td>No</td><td>No</td></tr>
+      <tr><td>Your combination, back on the resort page</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+    </table></div>
+    <h3>Inclusions and exclusions</h3>
+    <ul>
+      <li>A bottom sheet, with the resort and the rooms under the title.</li>
+      <li><b>Included</b>, in groups that open: Meals (open at first), one group for what is in each room, General, Special, Honeymoon, Birthday and Anniversary. A group with nothing in it is left out.</li>
+      <li><b>Not included</b>, one list: what the meal plan leaves out, spa treatments and excursions not listed, flights unless added, travel insurance.</li>
+      <li>Changing the meal plan changes the Meals group and the Not included list.</li>
+      <li>A room upgrade is not listed when the package only has the resort's best room.</li>
+    </ul>
+    <h3>Resort documents</h3>
+    <ul>
+      <li>On the resort page, after the amenities. Each row: the document's name, one line on what is in it, and a download icon. Tap to download.</li>
+      <li>In the prototype: Resort fact sheet, Rooms guide, Meal plans and drinks. These are samples made by the prototype. The real ones come from the resort.</li>
+      <li>A resort with no documents does not show the section.</li>
+    </ul>
+    <div class="row" data-shots="resort-meal:Change the meal plan:rooms|resort-meal-changed:Price moved to match:rooms|trip-inclusions:Inclusions and exclusions:trip|resort-documents:Resort documents:resort"></div>
+  </section>
+
   <section id="pricing">
     <h2>Pricing</h2>
     <div class="tablewrap"><table>
       <tr><th>Part</th><th>How it is worked out</th><th>Where it shows</th></tr>
-      <tr><td>Rooms</td><td>Each room's rate per night for two, times its nights; more for extra adults and children; adjusted by season.</td><td>In Hotels</td></tr>
-      <tr><td>Meal plan</td><td>The resort's base plan is included.</td><td>In Hotels</td></tr>
-      <tr><td>Transfers</td><td>Speedboat or seaplane, return, per person.</td><td>In Hotels</td></tr>
+      <tr><td>Rooms</td><td>Each room's rate per night for two, times its nights; more for extra adults and children; adjusted by season.</td><td>Rooms row</td></tr>
+      <tr><td>Meal plan</td><td>The resort's own plan is in the room price. Another plan adds its difference per person per night.</td><td>Meal plan row, only when it is not the resort's own</td></tr>
+      <tr><td>Transfers</td><td>Speedboat or seaplane, return, per person.</td><td>Transfers row</td></tr>
       <tr><td>Green tax</td><td>USD 6 per person per night, Maldives government.</td><td>In Taxes</td></tr>
       <tr><td>GST</td><td>5% on the package.</td><td>In Taxes</td></tr>
       <tr><td>Flights</td><td>Return fare per person, times travellers. Same for every option.</td><td>Flights row</td></tr>
-      <tr><td>Option total</td><td>Hotels + Taxes + Flights.</td><td>Card price, Total row</td></tr>
+      <tr><td>Option total</td><td>Rooms + Meal plan + Transfers + Taxes + Flights.</td><td>Card price, Total row</td></tr>
       <tr><td>Plan price</td><td>Lowest priced option total; exact when there is one option.</td><td>My Plans, the bar</td></tr>
     </table></div>
     <p class="muted">Before saving, prices are estimates. Saving asks each resort and the airline for the live price and keeps it on the version. A version's prices do not change once saved.</p>
@@ -411,9 +466,10 @@
     <div class="grid2">
       <div class="box"><b class="t">Resort catalogue</b>
         <ul>
-          <li>Name, stars, atoll, transfer (seaplane or speedboat, cost per person), base meal plan, Booking.com and Google scores with counts, photos, about, honest bit, inclusions by group, exclusions, policies, FAQs.</li>
+          <li>Name, stars, atoll, transfer (seaplane or speedboat, cost per person), its own meal plan, Booking.com and Google scores with counts, photos, about, honest bit, inclusions by group, exclusions, policies, FAQs.</li>
           <li>Amenities: what the resort has (pools, spa, gym, minibar, water park, kids club, dive centre), kept apart from things nearby or to see. The card shows all of them as chips.</li>
-          <li>What each meal plan covers and what is extra, one line per plan.</li>
+          <li>The meal plans the resort offers, the price per person per night of each, one line on what each means, and the lists of what it covers and leaves out.</li>
+          <li>Documents: name, one line on what is in it, and the file.</li>
           <li>Room types: name, size, view, <b>sunset view or not</b>, private pool, plunge pool or jacuzzi, sleeps, beds, photos, amenities, rate per night for two, minimum nights.</li>
         </ul>
       </div>
@@ -426,7 +482,7 @@
       </div>
       <div class="box"><b class="t">Plans and versions</b>
         <ul>
-          <li>A Maldives plan holds versions. A version holds start date, nights, adults, children, options (resort, split, meal plan, requested) and flights.</li>
+          <li>A Maldives plan holds versions. A version holds start date, nights, adults, children, options (resort, split, one meal plan for the split, requested) and flights.</li>
           <li>Unsaved changes are held per plan until saved or discarded.</li>
           <li>A version also holds each child's age and the number of rooms asked for.</li>
           <li>A rebuild (Customise, Travel dates) keeps the options, re-splits rooms, tops up to three and saves.</li>
@@ -451,9 +507,12 @@
       <tr><td>New trip note</td><td class="quote">Your Maldives itinerary is ready. It's saved in My Plans.</td></tr>
       <tr><td>Customise</td><td class="quote">Customise · What would you like to change? · Travel dates · Add resort · Change rooms · You have 4 resorts, the most one plan compares. Remove one to add another.</td></tr>
       <tr><td>Add resort</td><td class="quote">Add resort · 6 options · Add resort (the button) · Request price &amp; add</td></tr>
-      <tr><td>Tags after a change</td><td class="quote">Added · Added back · Rooms changed · Rooms changed back</td></tr>
+      <tr><td>Tags after a change</td><td class="quote">Added · Added back · Rooms changed · Rooms changed back · Meal plan changed · Meal plan changed back</td></tr>
       <tr><td>Flights, under the heading</td><td class="quote">Save the itinerary to see the latest fares and availability.</td></tr>
-      <tr><td>Resort card</td><td class="quote">Your resort options (3) · Half board: Breakfast and dinner every day. Lunch and drinks are extra. · Full board: All three meals, with soft drinks at meals. Alcohol is extra. · All inclusive: All meals, snacks and house drinks all day, alcohol included. · Seaplane · Speedboat · YOUR ROOMS · Beach Villa (Sunset view) · Water Villa (No sunset view, Private pool) · 2N · Change rooms</td></tr>
+      <tr><td>Resort card</td><td class="quote">Your resort options (3) · Seaplane · Speedboat · YOUR ROOMS · Beach Villa (Sunset view) · Water Villa (No sunset view, Private pool) · 2N · Meal plan: All inclusive · All meals, snacks and drinks, with alcohol · Inclusions and exclusions · Change rooms</td></tr>
+      <tr><td>Meal plan</td><td class="quote">Meal plan: Full board · Change · For your whole stay: 4N Beach Villa. · Current plan · New total · Update meal plan · Meal plan changed on your trip</td></tr>
+      <tr><td>Inclusions and exclusions</td><td class="quote">Inclusions and exclusions · Included · Meals: All inclusive · In the Beach Villa · General inclusions · Special inclusions · Honeymoon specials · Birthday specials · Anniversary specials · Not included</td></tr>
+      <tr><td>Resort documents</td><td class="quote">Resort documents · Resort fact sheet · Rooms guide · Meal plans and drinks · Tap one to download it.</td></tr>
       <tr><td>Similar resorts</td><td class="quote">Similar resorts · View all · Starting from</td></tr>
       <tr><td>Room split</td><td class="quote">Your room split · On your trip · Other ways to stay · Make your own combination · Pick the rooms and the nights in each</td></tr>
       <tr><td>Your combination</td><td class="quote">Make your own combination · Select number of nights · Select · None · Only 1 night left for this room. · Every night already has a room. Take a night off another room first. · 2 of 4 nights chosen · Fetch price · Fetching price… · Select · Your combination</td></tr>
@@ -478,6 +537,7 @@
       <tr><td>Rebuild on a plan the customer cut to one resort</td><td>Topped back up to three (see Open questions).</td></tr>
       <tr><td>Four resorts on the plan</td><td>Add another resort is replaced by a line to remove one first.</td></tr>
       <tr><td>Change split, then Go back on the confirmation</td><td>The split stays as it was.</td></tr>
+      <tr><td>Meal plan changed on a split that is On request</td><td>The sheet says On request in place of the new total. The plan goes with the request.</td></tr>
       <tr><td>Undo a change</td><td>Only that change goes back; the others stay. With none left, the bar returns to the saved state.</td></tr>
       <tr><td>Open an earlier version and change it</td><td>Saving makes the next version number; the earlier one is kept.</td></tr>
       <tr><td>Seaplane resort with a late flight</td><td>The resort page says seaplanes fly in daylight; the consultant adds a night near Malé.</td></tr>
@@ -507,6 +567,10 @@
       <tr><td><code>mv_combo_nights_set</code></td><td>A nights dropdown changes</td><td>resort_id, room_id, nights, rejected (too many)</td></tr>
       <tr><td><code>mv_combo_price_fetched</code> / <code>mv_combo_selected</code></td><td>Fetch price, Select</td><td>resort_id, split, priced</td></tr>
       <tr><td><code>mv_split_selected</code></td><td>A split is picked</td><td>resort_id, split, priced</td></tr>
+      <tr><td><code>mv_meal_opened</code></td><td>Change on a meal plan</td><td>resort_id, split, on_trip, plan</td></tr>
+      <tr><td><code>mv_meal_changed</code></td><td>Update meal plan</td><td>resort_id, split, on_trip, from, to, price_delta</td></tr>
+      <tr><td><code>mv_inclusions_opened</code></td><td>Inclusions and exclusions</td><td>resort_id, split, plan, from (trip, add_list, resort_page)</td></tr>
+      <tr><td><code>mv_document_downloaded</code></td><td>A resort document is tapped</td><td>resort_id, document</td></tr>
       <tr><td><code>mv_split_changed</code></td><td>Change room split confirmed</td><td>resort_id, from, to, price_delta</td></tr>
       <tr><td><code>mv_price_requested</code></td><td>Request price</td><td>resort_id, split</td></tr>
       <tr><td><code>mv_resort_added</code></td><td>Add resort on the resort page</td><td>resort_id, split, priced</td></tr>
@@ -527,7 +591,8 @@
       <li>Should a nights note below 3 or above 6 block Build my trip, rather than only recommend?</li>
       <li>The My Plans card says "quotes"; the trip says "resort options". Should both use one word?</li>
       <li>Is 2 hours the right promise for a requested price?</li>
-      <li>Should customers be able to upgrade the meal plan themselves, or keep that with the consultant?</li>
+      <li>A package starts on the resort's own meal plan. Should Your combination start on the highest plan instead? It would open at a higher price.</li>
+      <li>Which documents can we get from each resort, and who keeps them up to date?</li>
       <li>The consultant's team lead sheet is shared data and still describes a Bali team; it needs a Maldives version.</li>
       <li>Resort videos: none exist yet, so the resort page leads with a photo. Do we have footage for the top resorts?</li>
     </ol>
@@ -538,7 +603,7 @@
   document.querySelectorAll("[data-shots]").forEach((row) => {
     row.innerHTML = row.dataset.shots.split("|").map((x) => {
       const [file, name, step] = x.split(":");
-      return `<figure class="shot"><img src="maldives-shots/${file}.jpg?v=3" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="/maldives-prototype?step=${step}">Open in prototype</a></figcaption></figure>`;
+      return `<figure class="shot"><img src="maldives-shots/${file}.jpg?v=5" alt="${name}" loading="lazy" /><figcaption><b>${name}</b><a href="/maldives-prototype?step=${step}">Open in prototype</a></figcaption></figure>`;
     }).join("");
   });
   document.getElementById("proto-url").textContent = location.origin + "/maldives-prototype";

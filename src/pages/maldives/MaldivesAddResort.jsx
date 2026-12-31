@@ -1,21 +1,22 @@
 import { Fragment, useMemo, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { ArrowLeft, ChevronRight, Ship, Plane, Utensils, MapPin, Images, SlidersHorizontal, Sparkles, BedDouble, X as XIcon } from "lucide-react";
+import { ArrowLeft, ChevronRight, Ship, Plane, MapPin, Images, SlidersHorizontal, Sparkles, X as XIcon } from "lucide-react";
 import { C } from "../../data";
 import { useDeals } from "../../data/deals";
-import { MV_RESORTS, mvPhotos, latestVersion, describeChanges, cheapestSplit, dateRange, fmtINR, MEALS, MEAL_COVERS, mvCtx, mvGroup, mvAllows, mvWho, mvWanted, stayLabel, roomsCount } from "../../data/maldivesPlan";
+import { MV_RESORTS, mvPhotos, latestVersion, describeChanges, cheapestSplit, dateRange, fmtINR, MEALS, mvCtx, mvGroup, mvAllows, mvWho, mvWanted, roomsCount } from "../../data/maldivesPlan";
 import { roomsLabel } from "../../data/rooms";
 import CardReel from "../../components/CardReel";
 import { Stars, ScoreChip, FilterChip } from "../HotelListing";
 import { GoogleChip, PhotoGallery } from "../../components/maldives/mvKit";
+import { RoomsPanel, InclusionsSheet } from "../../components/maldives/MvRoomOffer";
 
 // ─── Add resort (from Customise, or View all under Similar resorts) ───
 //
 // The change-hotel screen, for the Maldives: every resort not already on the
 // plan, as the same card (photos with the dots under them, tap for the
-// gallery; name, stars and scores; where it is; the meal plan and what it
-// covers; seaplane or speedboat and the amenities as chips, the same as the
-// options on the trip; the price), with the same floating bar of
+// gallery; name, stars and scores; where it is; seaplane or speedboat and the
+// amenities as chips; the rooms its price is for, with the meal plan and the
+// inclusions and exclusions said once, the same as the options on the trip; the price), with the same floating bar of
 // quick filters at the bottom and one sheet for the rest and the sort. Tap a
 // resort for its page, choose a room split there, and add it.
 
@@ -62,6 +63,7 @@ export default function MaldivesAddResort() {
   const [filters, setFilters] = useState({ stars: new Set(), minRating: 0, meals: new Set(), sort: "recommended" });
   const [sheet, setSheet] = useState(null); // "Filters" | "Sort"
   const [gallery, setGallery] = useState(null);
+  const [inc, setInc] = useState(null); // the stay whose inclusions are open
 
   const version = deal ? (deal.versions.find((v) => v.id === params.get("v")) || latestVersion(deal)) : null;
   const draftHere = deal?.draft?.baseId === version?.id ? deal.draft.mv : null;
@@ -132,7 +134,7 @@ export default function MaldivesAddResort() {
                     <span style={{ fontSize: 10.5, fontWeight: 700, color: "#fff" }}>{photos.length} photos</span>
                   </button>
                 </CardReel>
-                <div style={{ padding: "10px 12px 11px", display: "flex", flexDirection: "column", gap: 7 }}>
+                <div style={{ padding: "10px 12px 0", display: "flex", flexDirection: "column", gap: 7 }}>
                   <div style={{ display: "flex", alignItems: "flex-start", gap: 8 }}>
                     <p style={{ margin: 0, flex: 1, minWidth: 0, fontSize: 14.5, fontWeight: 700, color: C.head, lineHeight: 1.3 }}>{r.name}</p>
                     {/* The whole card opens the resort; the chevron says so. */}
@@ -146,24 +148,14 @@ export default function MaldivesAddResort() {
                     <GoogleChip score={r.google} />
                   </div>
                   <Fact icon={MapPin}>{r.atoll}</Fact>
-                  {/* The meal plan, and what it does and does not cover. */}
-                  <div data-testid={`mv-add-meal-${r.id}`} style={{ display: "flex", gap: 7, alignItems: "flex-start" }}>
-                    <Utensils size={13} color={C.sub} style={{ flexShrink: 0, marginTop: 3 }} />
-                    <p style={{ margin: 0, fontSize: 12.5, color: C.sub, lineHeight: "18px" }}>
-                      <b style={{ color: C.head, fontWeight: 700 }}>{MEALS[r.meal]}</b>{MEAL_COVERS[r.meal] ? `: ${MEAL_COVERS[r.meal]}` : ""}
-                    </p>
-                  </div>
                   <div data-testid={`mv-add-amenities-${r.id}`} style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <Chip icon={TIcon}>{r.transfer.type === "seaplane" ? "Seaplane" : "Speedboat"}</Chip>
                     {(r.amenities || r.facts).map((f) => <Chip key={f} icon={Sparkles}>{f}</Chip>)}
                   </div>
-                  {group && (
-                    <div data-testid={`mv-add-rooms-${r.id}`} style={{ display: "flex", gap: 7, alignItems: "flex-start" }}>
-                      <BedDouble size={14} color={C.head} style={{ flexShrink: 0, marginTop: 2 }} />
-                      <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: C.head, lineHeight: "18px" }}>{stayLabel(r, row.split, ctx)}</p>
-                    </div>
-                  )}
-                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: `1px solid ${C.div}`, paddingTop: 9, marginTop: 1 }}>
+                </div>
+                <RoomsPanel title="ROOMS IN THIS PRICE" testid={`mv-add-rooms-${r.id}`} resort={r} option={{ resortId: r.id, split: row.split }} ctx={ctx} group={group} onInclusions={setInc} />
+                <div style={{ padding: "10px 12px 11px" }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
                     <span>
                       <span style={{ display: "block", fontSize: 10.5, color: C.sub }}>Starting from</span>
                       <span style={{ fontSize: 15, fontWeight: 700, color: C.head }}>{fmtINR(p.total)}</span>
@@ -241,6 +233,7 @@ export default function MaldivesAddResort() {
         </div>
       )}
 
+      <InclusionsSheet target={inc} onClose={() => setInc(null)} />
       {gallery && <PhotoGallery title={gallery.r.name} photos={mvPhotos(gallery.r)} start={gallery.start} onClose={() => setGallery(null)} />}
     </div>
   );

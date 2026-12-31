@@ -4,7 +4,7 @@ import { C } from "../../data";
 import { RoomSheet } from "../hotel_refined/sections";
 import { Tag } from "../hotel_refined/kit";
 import { R, SHADOW, T, A } from "../hotel_refined/tokens";
-import { splitNights, splitStatus, priceOption, fmtINR, stayLabel, roomsOffered, roomStay, roomShort, roomNames, mvGroup } from "../../data/maldivesPlan";
+import { splitNights, splitStatus, priceOption, fmtINR, stayLabel, roomsOffered, roomStay, roomShort, roomNames, mvGroup, mealFor, splitKey, MEALS } from "../../data/maldivesPlan";
 import { guestsLabel } from "../../data/rooms";
 
 // ─── Make your own combination ───
@@ -15,15 +15,18 @@ import { guestsLabel } from "../../data/rooms";
 // are free says so on the card and keeps what it had. Tapping a room opens its
 // details in the room sheet the resort page uses.
 //
+// The rooms are all there is to choose. The meal plan, and what is included,
+// are on the package once it is made, back on the resort page.
+//
 // No price until every night has a room. Then Fetch price asks for it, and
 // once it is back, Select hands the combination to the resort page (added to
 // the plan, or replacing the split there). Changing anything after the price
 // came back means fetching it again.
 const FETCH_MS = 1600;
 
-// `factor` is the trip's saved price level for this resort, so a split it
-// already has costs here what it costs on the trip.
-export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, factor = 1, initial, onBack, onDone }) {
+// `saved` is the stay on the trip: put together again here, it costs what it
+// costs there. `meal` is the plan the combination is priced on.
+export default function MvRoomBuilder({ resort, detail, nights, ctx, saved = null, initial, meal, onBack, onDone }) {
   const [split, setSplit] = useState(() => ({ ...(initial || {}) }));
   const [sheet, setSheet] = useState(null); // room id whose details are open
   const [error, setError] = useState(null); // { id, text } on the card that asked for too much
@@ -34,7 +37,8 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
   const complete = used === nights;
   const status = splitStatus(resort, split, ctx);
   const group = mvGroup(ctx);
-  const p = complete ? priceOption({ resortId: resort.id, split, meal, factor }, { ...ctx, nights }) : null;
+  const option = { resortId: resort.id, split, meal, factor: saved && splitKey(saved.split) === splitKey(split) ? saved.factor : 1 };
+  const p = complete ? priceOption(option, { ...ctx, nights }) : null;
 
   // Any change to the rooms means the price has to be fetched again.
   const change = (next) => { setSplit(next); setFetchState("idle"); };
@@ -165,7 +169,7 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
             )}
           </div>
           {fetchState === "done" ? (
-            <button data-testid="mv-build-select" onClick={() => onDone(split)} style={btn(true)}>Select</button>
+            <button data-testid="mv-build-select" onClick={() => onDone(split, mealFor(resort, option))} style={btn(true)}>Select</button>
           ) : (
             <button data-testid="mv-build-fetch" disabled={!complete || fetchState === "fetching"} onClick={() => { setError(null); setFetchState("fetching"); }} style={btn(complete && fetchState !== "fetching")}>
               Fetch price
@@ -174,7 +178,7 @@ export default function MvRoomBuilder({ resort, detail, nights, ctx, meal, facto
         </div>
       </div>
 
-      <RoomSheet room={sheet ? detail.rooms.find((r) => r.id === sheet) : null} chosen onClose={() => setSheet(null)} />
+      <RoomSheet room={sheet ? { ...detail.rooms.find((r) => r.id === sheet), mealPlan: MEALS[mealFor(resort, option)] } : null} chosen onClose={() => setSheet(null)} />
     </div>
   );
 }

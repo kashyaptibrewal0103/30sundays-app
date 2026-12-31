@@ -192,9 +192,12 @@ export default function HotelV3({
   similarTitle,
   // A page with nothing to say about the neighbourhood leaves Location out.
   hideLocation = false,
-  // The Maldives resort page reads rooms, then inclusions and exclusions, and
-  // only then amenities and reviews.
+  // The Maldives resort page reads rooms (each with its own inclusions) and only
+  // then amenities and reviews.
   reviewsAfterExtras = false,
+  // Something that belongs with the amenities, right under them: a resort's
+  // documents.
+  afterFacilities = null,
   // A page that already shows check-in and check-out at the top leaves the
   // check-in block lower down out.
   hideStayBasics = false,
@@ -308,7 +311,7 @@ export default function HotelV3({
         {reviewsAfterExtras && (
           <>
             <Rule />
-            <div ref={setEl("offers")}><Facilities hotel={hotel} /></div>
+            <div ref={setEl("offers")}><Facilities hotel={hotel} />{afterFacilities}</div>
             <div ref={setEl("reviews")} style={{ marginTop: GAP }}><Ratings hotel={hotel} /></div>
           </>
         )}

@@ -23,6 +23,7 @@ import { RoomsNote } from "../../components/GroupRooms";
 import { roomsLabel } from "../../data/rooms";
 import { Sheet } from "../../components/hotel_refined/kit";
 import { Toast, DoneChip, primaryBtn, Confirm, PhotoGallery } from "../../components/maldives/mvKit";
+import { InclusionsSheet } from "../../components/maldives/MvRoomOffer";
 import SimilarResorts from "../../components/maldives/MvSimilarResorts";
 
 const NAV = [
@@ -75,6 +76,7 @@ export default function MaldivesTrip() {
   const [barH, setBarH] = useState(84);
   const [gallery, setGallery] = useState(null); // { resortId, start }
   const [removing, setRemoving] = useState(null);
+  const [incOf, setIncOf] = useState(null); // the stay whose inclusions are open
   const [saving, setSaving] = useState(null);
   const [showChanges, setShowChanges] = useState(false);
   const [toast, setToast] = useState(null);
@@ -191,7 +193,7 @@ export default function MaldivesTrip() {
       if (run !== landRun.current || !spots.length) return;
       spots.sort((a, b) => a.el.getBoundingClientRect().top - b.el.getBoundingClientRect().top);
       const { k, el } = spots[0];
-      const rooms = /^Rooms/.test(next[k]) ? el.querySelector('[data-testid^="mv-yourrooms-"]') : null;
+      const rooms = /^(Rooms|Meal)/.test(next[k]) ? el.querySelector('[data-testid^="mv-yourrooms-"]') : null;
       glideTo(el, rooms, () => {
         if (run !== landRun.current) return;
         setMarks(next);
@@ -203,8 +205,9 @@ export default function MaldivesTrip() {
   const marksFor = (list, back = false) => {
     const out = {};
     list.forEach(({ key }) => {
-      const id = key.replace(/^(add|rm|rooms)-/, "");
+      const id = key.replace(/^(add|rm|rooms|meals)-/, "");
       if (key.startsWith("rooms-")) out[id] = back ? "Rooms changed back" : "Rooms changed";
+      else if (key.startsWith("meals-")) out[id] = back ? "Meal plan changed back" : "Meal plan changed";
       else if (key.startsWith(back ? "rm-" : "add-")) out[id] = back ? "Added back" : "Added";
       else if (key === "flights") out.flights = "Updated";
       else if (key === "start" || key === "nights" || key === "who") out.dates = "Updated";
@@ -435,14 +438,15 @@ export default function MaldivesTrip() {
                 <div style={{ height: i ? 18 : 0 }} />
                 <div style={{ margin: "0 0 7px", minHeight: 20, display: "flex", alignItems: "center", gap: 8 }}>
                   <span style={{ fontSize: 11.5, fontWeight: 800, letterSpacing: ".6px", color: C.sub }}>OPTION {i + 1}</span>
-                  {marks[o.resortId] && !/^Rooms/.test(marks[o.resortId]) && (
+                  {marks[o.resortId] && !/^(Rooms|Meal)/.test(marks[o.resortId]) && (
                     <DoneChip testid={`mv-mark-${o.resortId}`}>{marks[o.resortId]}</DoneChip>
                   )}
                 </div>
                 <MvOptionCard landed={marks[o.resortId]} option={o} ctx={ctx} group={group} forWho={mvWho(ctx)}
                   note={noneFit ? null : mvRoomsNote(mvResort(o.resortId), o.split, ctx)} noteKey={`mv:${deal.id}:${o.resortId}`}
                   onOpen={() => openResort(o.resortId)} onRooms={() => openResort(o.resortId, true)}
-                  onRemove={() => setRemoving(o.resortId)} onGallery={(start) => setGallery({ resortId: o.resortId, start })} />
+                  onRemove={() => setRemoving(o.resortId)} onGallery={(start) => setGallery({ resortId: o.resortId, start })}
+                  onInclusions={setIncOf} />
                 </div>
               </div>
             ))}
@@ -466,7 +470,7 @@ export default function MaldivesTrip() {
         <section ref={setEl("flights")} style={{ padding: "0 16px" }}>
           <div className={marks.flights ? "mv-land-ring" : undefined} style={{ borderRadius: 14 }}>
           <MvFlights autoOpen={flightsOpen} sel={mv.flights} people={numbers.people} start={mv.start} nights={mv.nights} total={numbers.flights}
-            onSet={(sel) => { edit((m) => ({ ...m, flights: sel })); flash(sel ? `Flights from ${sel.city} added to every option` : "Flights removed"); landOn({ flights: "Updated" }, 260); }} />
+            onSet={(sel) => { edit((m) => ({ ...m, flights: sel, flightsFactor: 1 })); flash(sel ? `Flights from ${sel.city} added to every option` : "Flights removed"); landOn({ flights: "Updated" }, 260); }} />
           </div>
         </section>
 
@@ -667,6 +671,8 @@ export default function MaldivesTrip() {
             onClose={() => setRemoving(null)} />
         );
       })()}
+
+      <InclusionsSheet target={incOf} onClose={() => setIncOf(null)} />
 
       {gallery && (
         <PhotoGallery title={mvResort(gallery.resortId)?.name} photos={mvPhotos(mvResort(gallery.resortId))} start={gallery.start} onClose={() => setGallery(null)} />

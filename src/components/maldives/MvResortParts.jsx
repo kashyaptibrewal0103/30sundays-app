@@ -1,12 +1,13 @@
 import { useMemo, useState } from "react";
-import { Check, ChevronDown, ChevronRight, Shuffle, Users } from "lucide-react";
+import { Check, ChevronRight, Shuffle, Users } from "lucide-react";
 import { C } from "../../data";
 import { Section, Tag } from "../hotel_refined/kit";
 import { RoomSheet } from "../hotel_refined/sections";
 import { R, SHADOW, T, A } from "../hotel_refined/tokens";
 import { RoomsNote } from "../GroupRooms";
 import { guestsLabel } from "../../data/rooms";
-import { allSplits, rankedSplits, splitKey, legsOf, roomNames, roomsCount, mvGroup, mvWho, priceOption, fmtINR, mvInclusions, mvExclusions } from "../../data/maldivesPlan";
+import { PackageOffer } from "./MvRoomOffer";
+import { allSplits, rankedSplits, splitKey, legsOf, roomNames, roomsCount, mvGroup, mvWho, priceOption, fmtINR, mealFor, MEALS } from "../../data/maldivesPlan";
 
 // ─── Room split, the way the hotel page does rooms ───
 //
@@ -17,6 +18,9 @@ import { allSplits, rankedSplits, splitKey, legsOf, roomNames, roomsCount, mvGro
 // On a resort already on the trip, the split you have comes next, marked, and
 // the top four follow. Under them, Make your own combination opens every room
 // at the resort. Tap a room for the room sheet the hotel page uses.
+//
+// Each card is a package: under its rooms, once, its meal plan with Change, and
+// its inclusions and exclusions, which open in a sheet.
 const TOP = 4;
 // In order: the ones in the rooms the group asked for, then the opening split
 // (beach then water), then two rooms with the nights shared most evenly, then a
@@ -29,20 +33,23 @@ function topSplits(resort, ctx, list, skip) {
 // leadKey: a resort being added opens with a split chosen for it. That split
 // leads the list the way the split on your trip does, and the rest follow
 // under Other ways to stay.
-export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentKey, currentPrice, custom = null, onCustom, leadKey = null, note = null, noteKey }) {
+//
+// mealOn(key): the meal plan that card is on. onMeal and onInclusions open the
+// sheets for it.
+export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentKey, currentPrice, custom = null, onCustom, leadKey = null, note = null, noteKey, mealOn, onMeal, onInclusions }) {
   const [room, setRoom] = useState(null);
   const group = mvGroup(ctx);
   const splits = useMemo(() => allSplits(resort, nights, ctx).map((split) => ({
     split, key: splitKey(split), size: Object.keys(split).length,
-    p: priceOption({ resortId: resort.id, split, meal: value.meal }, { ...ctx, nights }),
-  })), [resort, nights, ctx, value.meal]);
+    p: priceOption({ resortId: resort.id, split, meal: mealOn(splitKey(split)) }, { ...ctx, nights }),
+  })), [resort, nights, ctx, mealOn]);
   const selKey = value.split ? splitKey(value.split) : null;
   // The split on the trip costs what the trip was saved at.
   const found = currentKey ? splits.find((x) => x.key === currentKey) : null;
   const current = found && currentPrice ? { ...found, p: currentPrice } : found;
   const customKey = custom ? splitKey(custom) : null;
   const mine = customKey && customKey !== currentKey
-    ? { split: custom, key: customKey, size: Object.keys(custom).length, p: priceOption({ resortId: resort.id, split: custom, meal: value.meal }, { ...ctx, nights }) }
+    ? { split: custom, key: customKey, size: Object.keys(custom).length, p: priceOption({ resortId: resort.id, split: custom, meal: mealOn(customKey) }, { ...ctx, nights }) }
     : null;
   const lead = !currentKey && leadKey ? splits.find((x) => x.key === leadKey) || null : null;
   const top = topSplits(resort, ctx, splits, [currentKey, customKey, lead?.key].filter(Boolean));
@@ -50,7 +57,7 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
   // then leads the list, so what the bar says is always on screen.
   const chosenExtra = selKey && selKey !== currentKey && selKey !== customKey && selKey !== lead?.key && !top.some((x) => x.key === selKey)
     ? splits.find((x) => x.key === selKey) : null;
-  const pick = (x) => onChange({ ...value, split: x.split, requested: !x.p.priced });
+  const pick = (x) => onChange({ ...value, split: x.split, meal: mealOn(x.key), requested: !x.p.priced });
   const detailRoom = (id) => detail.rooms.find((r) => r.id === id);
 
   // Every way to stay says what it costs, the one on the trip included.
@@ -59,6 +66,8 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
   const card = (x, isCurrent = false, isMine = false, isLead = false) => {
     const chosen = x.key === selKey;
     const price = priceText(x);
+    const opt = { resortId: resort.id, split: x.split, meal: mealOn(x.key), factor: isCurrent ? currentPrice?.factor : 1 };
+    const meal = mealFor(resort, opt);
     return (
       <div key={x.key} data-testid={`mv-split-${x.key}`} style={{
         padding: 11, borderRadius: R.card, background: C.white,
@@ -67,7 +76,7 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
       }}>
         {(isCurrent || isMine || isLead) && <p style={{ margin: "0 0 9px", fontSize: 10.5, fontWeight: 800, letterSpacing: ".5px", color: isMine ? A.pink : C.sub }}>{isMine ? "YOUR COMBINATION" : isLead ? "PICKED FOR YOU" : "ON YOUR TRIP"}</p>}
         {legsOf(resort, x.split, ctx).map(({ room: rm, nights: n, stay }, i) => (
-          <div key={rm.id} role="button" tabIndex={0} onClick={() => setRoom(detailRoom(rm.id))}
+          <div key={rm.id} role="button" tabIndex={0} onClick={() => setRoom({ ...detailRoom(rm.id), mealPlan: MEALS[meal] })}
             style={{ display: "flex", gap: 12, padding: i ? "10px 0 0" : 0, marginTop: i ? 10 : 0, borderTop: i ? `1px solid ${C.bg}` : "none", cursor: "pointer" }}>
             <div style={{ position: "relative", width: 92, height: 80, flexShrink: 0 }}>
               <img src={rm.images[0]} alt="" style={{ width: "100%", height: "100%", borderRadius: R.well, objectFit: "cover", display: "block", background: A.photoBg }} />
@@ -90,7 +99,9 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
             </div>
           </div>
         ))}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, marginTop: 11, paddingTop: 10, borderTop: `1px solid ${C.bg}` }}>
+        <PackageOffer resort={resort} meal={meal} style={{ marginTop: 11 }}
+          onMeal={() => onMeal(x.key, opt)} onInclusions={() => onInclusions(x.split, meal)} />
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, paddingTop: 10, borderTop: `1px solid ${C.bg}` }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: price?.tone || C.sub }}>{price?.text || ""}</span>
           {chosen ? (
             <span style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 5, background: A.pink, color: "#fff", borderRadius: R.pill, padding: "6px 12px", fontSize: 12, fontWeight: 700 }}>
@@ -142,47 +153,5 @@ export function MvRooms({ resort, detail, nights, ctx, value, onChange, currentK
       </Section>
       <RoomSheet room={room} chosen onClose={() => setRoom(null)} />
     </>
-  );
-}
-
-// ─── Inclusions and exclusions ───
-const GROUPS = [
-  ["standard", "General inclusions"], ["special", "Special inclusions"], ["honeymoon", "Honeymoon specials"],
-  ["birthday", "Birthday specials"], ["anniversary", "Anniversary specials"],
-];
-export function MvInclusions({ resort }) {
-  const inc = mvInclusions(resort);
-  const [open, setOpen] = useState("standard");
-  const rows = GROUPS.filter(([k]) => inc[k]?.length);
-  return (
-    <Section title="Inclusions">
-      <div style={{ border: `1px solid ${C.div}`, borderRadius: 14, overflow: "hidden" }}>
-        {rows.map(([k, title], i) => (
-          <div key={k} style={{ borderTop: i ? `1px solid ${C.bg}` : "none" }}>
-            <button onClick={() => setOpen(open === k ? null : k)} style={{ display: "flex", alignItems: "center", width: "100%", padding: "13px 14px", border: "none", background: C.white, cursor: "pointer", fontFamily: "inherit", textAlign: "left" }}>
-              <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: C.head }}>{title}</span>
-              <ChevronDown size={16} color={C.sub} style={{ transform: open === k ? "rotate(180deg)" : "none", transition: "transform .15s" }} />
-            </button>
-            {open === k && (
-              <ul style={{ margin: 0, padding: "0 14px 12px 32px", listStyleType: "disc", fontSize: 12.5, color: C.sub, lineHeight: "20px" }}>
-                {inc[k].map((t) => <li key={t}>{t}</li>)}
-              </ul>
-            )}
-          </div>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-export function MvExclusions() {
-  return (
-    <Section title="Exclusions">
-      <div style={{ border: `1px solid ${C.div}`, borderRadius: 14, padding: "12px 14px" }}>
-        <ul style={{ margin: 0, padding: "0 0 0 18px", listStyleType: "disc", fontSize: 12.5, color: C.sub, lineHeight: "20px" }}>
-          {mvExclusions().map((t) => <li key={t}>{t}</li>)}
-        </ul>
-      </div>
-    </Section>
   );
 }
